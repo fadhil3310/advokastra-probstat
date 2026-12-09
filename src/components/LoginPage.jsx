@@ -13,7 +13,6 @@ import BrandMark from './BrandMark';
 function LoginPage({
   onLoginSuccess,
   onBackToLanding,
-  loginHint = null,
 }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -79,17 +78,6 @@ function LoginPage({
       {/* Kartu Login Utama di Tengah */}
       <main className="relative z-10 flex flex-1 items-center justify-center px-4 py-8">
         <div className="w-full max-w-[380px] rounded-2xl border border-zinc-200 bg-white p-7 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-          {/* Banner Ringkas Jika Baru Mengimpor CSV */}
-          {loginHint && (
-            <div className="mb-5 flex items-center gap-2 rounded-lg border border-zinc-200 bg-[#FAFAFA] px-3 py-2 text-xs text-zinc-700">
-              <span
-                className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600"
-                aria-hidden="true"
-              />
-              <span>{loginHint}</span>
-            </div>
-          )}
-
           {authError && (
             <div
               role="alert"

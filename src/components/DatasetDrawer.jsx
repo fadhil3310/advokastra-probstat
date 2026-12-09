@@ -67,6 +67,7 @@ function DatasetDrawer({
                 <th className="px-4 py-2.5">Prodi</th>
                 <th className="px-3 py-2.5">Angkatan</th>
                 <th className="px-4 py-2.5">Kategori</th>
+                <th className="px-4 py-2.5">Deskripsi</th>
                 <th className="px-4 py-2.5">Urgensi</th>
                 <th className="px-4 py-2.5">Status</th>
                 <th className="px-4 py-2.5 text-right">Durasi</th>
@@ -92,6 +93,11 @@ function DatasetDrawer({
                   </td>
                   <td className="whitespace-nowrap px-4 py-2 text-zinc-800">
                     {row.kategori}
+                  </td>
+                  <td className="px-4 py-2 text-zinc-700">
+                    <p className="min-w-56 max-w-xs whitespace-pre-wrap wrap-anywhere">
+                      {row.deskripsi || '—'}
+                    </p>
                   </td>
                   <td className="whitespace-nowrap px-4 py-2 text-zinc-700">
                     {row.urgensi}

@@ -27,6 +27,7 @@ function normalizeAspirasi(docSnapshot) {
     prodi: String(data.prodi || ''),
     angkatan: String(data.angkatan || ''),
     kategori: String(data.kategori || ''),
+    deskripsi: typeof data.deskripsi === 'string' ? data.deskripsi.trim() : '',
     urgensi: String(data.urgensi || ''),
     status: String(data.status || ''),
     durasi_hari:
@@ -83,6 +84,9 @@ function normalizeCsvTemplate(rawTemplate = {}) {
     throw new Error(
       `Kolom wajib template tidak ditemukan dalam columns: ${missingRequiredColumns.join(', ')}.`
     );
+  }
+  if (!template.columns.includes('deskripsi')) {
+    template.columns.push('deskripsi');
   }
 
   return template;

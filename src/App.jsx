@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
+import AspirasiForm from './components/AspirasiForm';
 import DatasetDrawer from './components/DatasetDrawer';
 import LandingPage from './components/LandingPage';
 import LoginPage from './components/LoginPage';
@@ -29,6 +30,7 @@ const MENU_TITLES = {
 
 const PAGE_DEPTH = {
   landing: 0,
+  aspiration: 1,
   login: 1,
   dashboard: 2,
 };
@@ -43,7 +45,6 @@ function App() {
   const [view, setView] = useState('landing');
   const [authUser, setAuthUser] = useState(null);
   const [pendingTab, setPendingTab] = useState('overview');
-  const [loginHint, setLoginHint] = useState(null);
 
   const [dataset, setDataset] = useState([]);
   const [firebaseDataset, setFirebaseDataset] = useState([]);
@@ -191,6 +192,19 @@ function App() {
     return `Periode: ${weeks} Minggu · ${prodis} Prodi`;
   }, [dataset]);
 
+  const handleOpenAspirationForm = () => {
+    if (!csvTemplate) {
+      setNotification({
+        type: 'error',
+        title: 'Formulir aspirasi belum dapat dibuka',
+        details: [appDataError || 'Konfigurasi aspirasi belum tersedia dari Firebase.'],
+      });
+      return;
+    }
+
+    transitionToView('aspiration');
+  };
+
   const handleOpenDashboard = (tabId = 'overview') => {
     const targetTab = MENU_TITLES[tabId] ? tabId : 'overview';
     if (isAppDataLoading) {
@@ -212,10 +226,7 @@ function App() {
     if (authUser) {
       transitionToView('dashboard', () => setActiveTab(targetTab));
     } else {
-      transitionToView('login', () => {
-        setPendingTab(targetTab);
-        setLoginHint(null);
-      });
+      transitionToView('login', () => setPendingTab(targetTab));
     }
   };
 
@@ -224,7 +235,6 @@ function App() {
     transitionToView('dashboard', () => {
       setAuthUser(user);
       setActiveTab(targetTab);
-      setLoginHint(null);
     });
   };
 
@@ -236,7 +246,6 @@ function App() {
       transitionToView('landing', () => {
         setAuthUser(null);
         setPendingTab('overview');
-        setLoginHint(null);
         setIsDrawerOpen(false);
       });
     } catch (error) {
@@ -249,7 +258,7 @@ function App() {
     }
   };
 
-  const handleImportCSV = async (file, { fromLanding = false } = {}) => {
+  const handleImportCSV = async (file) => {
     setIsImporting(true);
     try {
       const [result] = await Promise.all([
@@ -274,17 +283,6 @@ function App() {
             ...result.warnings,
           ],
         });
-        if (fromLanding) {
-          setPendingTab('overview');
-          flushSync(() => setIsImporting(false));
-          if (authUser) {
-            transitionToView('dashboard', () => setActiveTab('overview'));
-          } else {
-            transitionToView('login', () =>
-              setLoginHint('Dataset siap, silakan masuk untuk melihat hasil.')
-            );
-          }
-        }
       } else {
         setNotification({
           type: 'error',
@@ -386,13 +384,23 @@ function App() {
         >
           <LandingPage
             dataset={dataset}
-            datasetSource={datasetSource}
-            isImporting={isImporting}
             notification={notification}
             onDismissNotification={() => setNotification(null)}
             onOpenDashboard={handleOpenDashboard}
-            onImportCSV={(file) => handleImportCSV(file, { fromLanding: true })}
-            onDownloadTemplate={handleDownloadTemplate}
+            onOpenAspirationForm={handleOpenAspirationForm}
+          />
+        </div>
+      )}
+
+      {view === 'aspiration' && (
+        <div
+          key="aspiration"
+          className={`ios-page ${pageAnimationClass}`}
+        >
+          <AspirasiForm
+            analysisConfig={analysisConfig}
+            csvTemplate={csvTemplate}
+            onBackToLanding={() => transitionToView('landing')}
           />
         </div>
       )}
@@ -403,11 +411,8 @@ function App() {
           className={`ios-page ${pageAnimationClass}`}
         >
           <LoginPage
-            loginHint={loginHint}
             onLoginSuccess={handleLoginSuccess}
-            onBackToLanding={() =>
-              transitionToView('landing', () => setLoginHint(null))
-            }
+            onBackToLanding={() => transitionToView('landing')}
           />
         </div>
       )}
@@ -431,7 +436,7 @@ function App() {
             rowCount={dataset.length}
           />
 
-          <div className="flex flex-1 p-2.5 md:pl-0">
+          <div className="flex min-w-0 flex-1 p-2.5 md:pl-0">
             <main className="flex min-h-full w-full flex-1 flex-col rounded-xl border border-zinc-200 bg-white">
               <TopHeader
                 menuTitle={currentMenuTitle}

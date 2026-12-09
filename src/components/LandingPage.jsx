@@ -1,9 +1,7 @@
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import {
   AlertCircle,
-  ArrowUpRight,
   BarChart2,
-  Loader2,
   Table2,
   TrendingUp,
   X,
@@ -153,16 +151,11 @@ function HeroPaperIllustrations() {
  */
 function LandingPage({
   dataset = [],
-  datasetSource = { isDefault: true, name: 'Default' },
-  isImporting = false,
   notification = null,
   onDismissNotification,
   onOpenDashboard,
-  onImportCSV,
-  onDownloadTemplate,
+  onOpenAspirationForm,
 }) {
-  const fileInputRef = useRef(null);
-
   const previewStats = useMemo(() => {
     const descriptive = calculateDescriptive(dataset, 'kategori');
     const regression = calculateLinearRegression(dataset, 'ALL', 3);
@@ -179,14 +172,6 @@ function LandingPage({
       totalWeeks: poisson.totalWeeks,
     };
   }, [dataset]);
-
-  const handleFileChange = (event) => {
-    const file = event.target.files?.[0];
-    if (file && onImportCSV) {
-      onImportCSV(file);
-    }
-    event.target.value = '';
-  };
 
   const scrollToSection = (id) => {
     const element = document.getElementById(id);
@@ -307,11 +292,17 @@ function LandingPage({
                 >
                   Mulai Analisis
                 </button>
+                <button
+                  type="button"
+                  onClick={onOpenAspirationForm}
+                  className="glass-button glass-button-light cursor-pointer rounded-xl px-5 py-3 text-sm font-medium text-slate-800"
+                >
+                  Isi Aspirasi
+                </button>
               </div>
             </div>
           </div>
 
-          {/* Banner Error jika upload CSV dari halaman awal gagal validasi */}
           {notification && notification.type === 'error' && (
             <div
               role="alert"
