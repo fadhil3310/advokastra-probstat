@@ -11,8 +11,8 @@
 
 | Path | Purpose |
 | --- | --- |
-| `datasets/default` | Metadata for the seeded default dataset (`name`, `rowCount`, `schemaVersion`). |
-| `datasets/default/aspirations/{id}` | One aspiration record per document. Document ID and `id` should match. |
+| `datasets/default` | Metadata for the seeded public demo dataset (`name`, `rowCount`, `schemaVersion`). |
+| `datasets/default/aspirations/{id}` | One demo aspiration record per document. Document ID and `id` should match. |
 | `app_config/analysis` | `domains`, selector options, domain semantics, and default analysis parameters. |
 | `app_config/csv_template` | Template filename, columns, required columns, and sample rows. |
 
@@ -24,15 +24,16 @@ Aspiration fields are `id`, `tanggal`, `minggu_ke`, `prodi`, `angkatan`, `katego
 - When adding/changing analytical domain values or default rows, update the seed fixtures, rerun `npm run seed:firebase`, and keep the Firestore contract documented. The seed synchronizes and may delete stale documents inside `datasets/default/aspirations` only.
 - Runtime data access belongs in `src/services/firestoreService.js`; Firebase initialization belongs in `src/lib/firebase.js`.
 - Pass Firestore-loaded configuration into helpers/components. Do not reintroduce duplicate arrays for prodi, category, urgency, status, confidence levels, or alpha levels.
-- CSV imports are temporary in-memory analysis datasets. The aspiration form downloads a CSV for the user to share or import. Persisting an import to Firestore requires an explicit user request.
+- The public landing preview uses only the demo dataset. Signed-in workspaces start empty and load the demo on request.
+- CSV imports are temporary in-memory analysis datasets scoped to the current Firebase UID and tab. Clear them on sign-out, account change, or reload. The aspiration form downloads a CSV for the user to share or import. Persisting an import to Firestore requires an explicit user request.
 - Do not place service-account JSON or private keys in the repository. `.env.local`, `.env`, and service-account files are ignored.
 
 ## Authentication rules
 
-- Email/password login uses Firebase Auth.
+- Email/password registration and sign-in use Firebase Auth.
 - Guest access uses Firebase anonymous authentication.
 - Enable both providers and create at least one Email/Password user in Firebase Console before testing.
-- Firestore reads are public under the checked-in rules so the landing preview loads before authentication. Writes are denied to the client.
+- Firestore rules allow public reads of the demo dataset and the two documented configuration documents. All other reads and all client writes are denied.
 
 ## Local setup
 
@@ -52,5 +53,5 @@ npm run lint
 npm run build
 ```
 
-When Firebase credentials are available, also verify email/password login, anonymous login, Firestore loading, CSV import, template download, and reset-to-Firestore behavior.
+When Firebase credentials are available, also verify email/password registration and sign-in, anonymous sign-in, Firestore loading, CSV import, template download, loading and clearing the demo, and account switches in the same browser.
 

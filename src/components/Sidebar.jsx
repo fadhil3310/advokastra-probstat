@@ -19,6 +19,7 @@ function Sidebar({
   onBackToLanding,
   onLogout,
   onImportCSV,
+  isImporting = false,
   onOpenDrawer,
   authUser = null,
   datasetName = '',
@@ -181,6 +182,7 @@ function Sidebar({
             ref={fileInputRef}
             type="file"
             accept=".csv,text/csv"
+            disabled={isImporting}
             onChange={handleFileChange}
             className="hidden"
             aria-label="Ganti file CSV dari sidebar"
@@ -190,14 +192,16 @@ function Sidebar({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="cursor-pointer text-[11px] font-medium text-zinc-700 transition-colors hover:text-zinc-950"
+              disabled={isImporting}
+              className="cursor-pointer text-[11px] font-medium text-zinc-700 transition-colors hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Ganti CSV
             </button>
             <button
               type="button"
               onClick={onOpenDrawer}
-              className="cursor-pointer text-[11px] font-medium text-zinc-400 transition-colors hover:text-zinc-700"
+              disabled={rowCount === 0 || isImporting}
+              className="cursor-pointer text-[11px] font-medium text-zinc-400 transition-colors hover:text-zinc-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Pratinjau →
             </button>

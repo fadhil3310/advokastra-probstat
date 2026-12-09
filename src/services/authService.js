@@ -1,4 +1,5 @@
 import {
+  createUserWithEmailAndPassword,
   onAuthStateChanged,
   signInAnonymously,
   signInWithEmailAndPassword,
@@ -47,6 +48,10 @@ export async function loginWithEmail(email, password) {
   return mapFirebaseUser(credential.user);
 }
 
+export async function registerWithEmail(email, password) {
+  await createUserWithEmailAndPassword(requireFirebaseAuth(), email.trim(), password);
+}
+
 export async function loginAsGuest() {
   const credential = await signInAnonymously(requireFirebaseAuth());
   return mapFirebaseUser(credential.user);
@@ -57,10 +62,13 @@ export async function logoutFirebaseUser() {
 }
 
 const AUTH_ERROR_MESSAGES = {
+  'auth/email-already-in-use': 'Email ini sudah terdaftar. Masuk dengan akun yang sudah ada.',
   'auth/invalid-credential': 'Email atau kata sandi tidak valid.',
   'auth/invalid-email': 'Format email tidak valid.',
   'auth/missing-email': 'Email wajib diisi.',
   'auth/missing-password': 'Kata sandi wajib diisi.',
+  'auth/weak-password': 'Kata sandi harus memiliki minimal 6 karakter.',
+  'auth/password-does-not-meet-requirements': 'Kata sandi belum memenuhi persyaratan keamanan.',
   'auth/too-many-requests': 'Terlalu banyak percobaan masuk. Coba kembali beberapa saat lagi.',
   'auth/network-request-failed': 'Koneksi ke Firebase gagal. Periksa koneksi internet Anda.',
   'auth/operation-not-allowed': 'Metode autentikasi ini belum diaktifkan di Firebase Console.',

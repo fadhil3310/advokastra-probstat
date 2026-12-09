@@ -1,23 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
+import { matchRoutes, Navigate, useLocation, useNavigate, useNavigationType } from 'react-router';
 import AspirasiForm from './components/AspirasiForm';
-import DatasetDrawer from './components/DatasetDrawer';
+import AuthPage from './components/AuthPage';
+import DashboardWorkspace from './components/DashboardWorkspace';
 import LandingPage from './components/LandingPage';
-import LoginPage from './components/LoginPage';
-import Sidebar from './components/Sidebar';
-import TopHeader from './components/TopHeader';
 import TopProgressBar from './components/TopProgressBar';
-import ChiSquareView from './components/dashboard/ChiSquareView';
-import DatasetExplorerView from './components/dashboard/DatasetExplorerView';
-import OverviewView from './components/dashboard/OverviewView';
-import PoissonView from './components/dashboard/PoissonView';
-import ProportionView from './components/dashboard/ProportionView';
-import RegressionView from './components/dashboard/RegressionView';
-import { EMPTY_ANALYSIS_CONFIG } from './config/analysisDefaults';
 import { observeAuthState, logoutFirebaseUser } from './services/authService';
-import { loadApplicationData } from './services/firestoreService';
-import { downloadCSVTemplate, parseAspirasiCSV } from './utils/csvHelper';
+import { loadApplicationConfig, loadDemoDataset } from './services/firestoreService';
 
 const MENU_TITLES = {
   overview: 'Overview',
@@ -28,353 +18,246 @@ const MENU_TITLES = {
   poisson: 'Peluang Lonjakan (Poisson)',
 };
 
-const PAGE_DEPTH = {
-  landing: 0,
-  aspiration: 1,
-  login: 1,
-  dashboard: 2,
+const PAGE_PATHS = {
+  landing: '/',
+  aspiration: '/aspirasi',
+  login: '/login',
+  signup: '/signup',
+  dashboard: '/dashboard',
 };
 
+const PAGE_ROUTES = Object.entries(PAGE_PATHS).map(([id, path]) => ({ id, path }));
 const TAB_ORDER = Object.keys(MENU_TITLES);
 
-function waitMs(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function pageUrl(page, tab = 'overview') {
+  const path = PAGE_PATHS[page];
+  return tab === 'overview' ? path : `${path}?tab=${tab}`;
 }
 
 function App() {
-  const [view, setView] = useState('landing');
-  const [authUser, setAuthUser] = useState(null);
-  const [pendingTab, setPendingTab] = useState('overview');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const navigationType = useNavigationType();
+  const view = matchRoutes(PAGE_ROUTES, location)?.[0].route.id;
+  const isAuthPage = view === 'login' || view === 'signup';
+  const requestedTab = new URLSearchParams(location.search).get('tab');
+  const activeTab = Object.hasOwn(MENU_TITLES, requestedTab) ? requestedTab : 'overview';
 
-  const [dataset, setDataset] = useState([]);
-  const [firebaseDataset, setFirebaseDataset] = useState([]);
-  const [datasetSource, setDatasetSource] = useState({
-    isDefault: true,
-    name: '',
-  });
-  const [firebaseDatasetSource, setFirebaseDatasetSource] = useState({
-    isDefault: true,
-    name: '',
-  });
-  const [analysisConfig, setAnalysisConfig] = useState(EMPTY_ANALYSIS_CONFIG);
-  const [csvTemplate, setCsvTemplate] = useState(null);
-  const [isAppDataLoading, setIsAppDataLoading] = useState(true);
-  const [appDataError, setAppDataError] = useState(null);
-  const [activeTab, setActiveTab] = useState('overview');
-  const [pageMotion, setPageMotion] = useState({
-    direction: 'forward',
-    fallback: false,
-  });
-  const [tabMotion, setTabMotion] = useState({
-    direction: 'forward',
-    fallback: false,
-    sequence: 0,
-  });
-  const [isImporting, setIsImporting] = useState(false);
-  const [routeLoadingMessage, setRouteLoadingMessage] = useState(null);
+  const [authUser, setAuthUser] = useState(undefined);
+
+  const [applicationConfig, setApplicationConfig] = useState(null);
+  const [configError, setConfigError] = useState(null);
+  const [demoDataset, setDemoDataset] = useState(null);
+  const [demoError, setDemoError] = useState(null);
+  const [motion, setMotion] = useState(null);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [notification, setNotification] = useState(null);
 
   const viewTransitionRef = useRef(null);
-  const viewTransitionTokenRef = useRef(0);
+
+  const skipIOSViewTransition = useCallback(() => {
+    viewTransitionRef.current?.skipTransition();
+    viewTransitionRef.current = null;
+    delete document.documentElement.dataset.iosTransitionScope;
+    delete document.documentElement.dataset.iosTransitionDirection;
+  }, []);
 
   useEffect(() => {
-    const unsubscribeAuth = observeAuthState(setAuthUser);
+    let currentUid;
+    const unsubscribeAuth = observeAuthState((user) => {
+      if (currentUid && currentUid !== user?.uid) {
+        skipIOSViewTransition();
+        setIsDrawerOpen(false);
+      }
+      currentUid = user?.uid;
+      setAuthUser(user);
+    });
+    const handleHistoryChange = () => {
+      skipIOSViewTransition();
+      setIsDrawerOpen(false);
+    };
+    window.addEventListener('popstate', handleHistoryChange);
     let cancelled = false;
 
-    loadApplicationData()
-      .then((applicationData) => {
-        if (cancelled) return;
-        setDataset(applicationData.dataset);
-        setFirebaseDataset(applicationData.dataset);
-        setDatasetSource(applicationData.datasetSource);
-        setFirebaseDatasetSource(applicationData.datasetSource);
-        setAnalysisConfig(applicationData.analysisConfig);
-        setCsvTemplate(applicationData.csvTemplate);
-        setAppDataError(null);
+    loadApplicationConfig()
+      .then((config) => {
+        if (!cancelled) setApplicationConfig(config);
       })
       .catch((error) => {
         if (cancelled) return;
-        const message = error?.message || 'Data aplikasi gagal dimuat dari Firebase.';
-        setAppDataError(message);
+        const message = error?.message || 'Konfigurasi aplikasi gagal dimuat dari Firebase.';
+        setConfigError(message);
         setNotification({
           type: 'error',
           title: 'Firebase belum siap',
           details: [message],
         });
+      });
+
+    loadDemoDataset()
+      .then((dataset) => {
+        if (!cancelled) setDemoDataset(dataset);
       })
-      .finally(() => {
-        if (!cancelled) setIsAppDataLoading(false);
+      .catch((error) => {
+        if (cancelled) return;
+        const message = error?.message || 'Dataset demo gagal dimuat dari Firestore.';
+        setDemoError(message);
+        setNotification((current) => current ?? {
+          type: 'error',
+          title: 'Pratinjau dataset demo belum dapat dimuat',
+          details: [message],
+        });
       });
 
     return () => {
       cancelled = true;
       unsubscribeAuth();
-      viewTransitionRef.current?.skipTransition?.();
+      window.removeEventListener('popstate', handleHistoryChange);
+      skipIOSViewTransition();
     };
-  }, []);
+  }, [skipIOSViewTransition]);
 
-  const runIOSViewTransition = (scope, direction, update) => {
+  const runIOSViewTransition = useCallback((scope, direction, update) => {
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const canUseViewTransition =
       typeof document.startViewTransition === 'function' && !reducedMotion;
+    const startingUrl = window.location.href;
 
-    viewTransitionRef.current?.skipTransition?.();
-    viewTransitionRef.current = null;
+    skipIOSViewTransition();
 
     if (!canUseViewTransition) {
       flushSync(() => update(!reducedMotion));
-      delete document.documentElement.dataset.iosTransitionScope;
-      delete document.documentElement.dataset.iosTransitionDirection;
       return;
     }
 
-    const transitionToken = viewTransitionTokenRef.current + 1;
-    viewTransitionTokenRef.current = transitionToken;
     document.documentElement.dataset.iosTransitionScope = scope;
     document.documentElement.dataset.iosTransitionDirection = direction;
 
     const transition = document.startViewTransition(() => {
+      if (viewTransitionRef.current !== transition || window.location.href !== startingUrl) return;
       flushSync(() => update(false));
     });
     viewTransitionRef.current = transition;
 
+    // Browser Back and Forward can cancel a transition before it is ready.
+    transition.ready.catch(() => {});
     transition.finished
       .catch(() => {})
       .finally(() => {
-        if (viewTransitionTokenRef.current !== transitionToken) return;
+        if (viewTransitionRef.current !== transition) return;
         delete document.documentElement.dataset.iosTransitionScope;
         delete document.documentElement.dataset.iosTransitionDirection;
         viewTransitionRef.current = null;
       });
-  };
+  }, [skipIOSViewTransition]);
 
-  const transitionToView = (nextView, afterSwitch) => {
-    if (nextView === view) return;
-    const direction = PAGE_DEPTH[nextView] > PAGE_DEPTH[view] ? 'forward' : 'back';
+  const transitionToView = useCallback((nextView, { tab, replace = false } = {}) => {
+    const direction = nextView === 'landing' || (view === 'signup' && nextView === 'login')
+      ? 'back'
+      : 'forward';
 
     runIOSViewTransition('page', direction, (useFallback) => {
-      if (afterSwitch) afterSwitch();
-      setPageMotion({ direction, fallback: useFallback });
-      setView(nextView);
-      setRouteLoadingMessage(null);
+      setMotion({ scope: 'page', direction, fallback: useFallback });
+      setIsDrawerOpen(false);
+      navigate(pageUrl(nextView, tab), { replace });
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
     });
-  };
+  }, [view, navigate, runIOSViewTransition]);
+
+  useEffect(() => {
+    if (!isAuthPage || !authUser) return;
+
+    const frame = requestAnimationFrame(() => {
+      transitionToView('dashboard', { tab: activeTab, replace: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isAuthPage, authUser, activeTab, transitionToView]);
 
   const handleSelectTab = (tabId) => {
-    if (tabId === activeTab || !MENU_TITLES[tabId]) return;
+    if (tabId === activeTab || !Object.hasOwn(MENU_TITLES, tabId)) return;
     const direction =
       TAB_ORDER.indexOf(tabId) > TAB_ORDER.indexOf(activeTab) ? 'forward' : 'back';
 
     runIOSViewTransition('tab', direction, (useFallback) => {
-      setTabMotion((motion) => ({
-        direction,
-        fallback: useFallback,
-        sequence: motion.sequence + 1,
-      }));
-      setActiveTab(tabId);
+      setMotion({ scope: 'tab', direction, fallback: useFallback });
+      navigate(pageUrl('dashboard', tabId), { replace: true });
     });
   };
 
-  const contextLabel = useMemo(() => {
-    const weeks = new Set(
-      dataset
-        .map((row) => Number(row?.minggu_ke))
-        .filter((w) => Number.isInteger(w) && w >= 1)
-    ).size;
-    const prodis = new Set(
-      dataset
-        .map((row) => String(row?.prodi ?? '').trim())
-        .filter(Boolean)
-    ).size;
-    return `Periode: ${weeks} Minggu · ${prodis} Prodi`;
-  }, [dataset]);
-
   const handleOpenAspirationForm = () => {
-    if (!csvTemplate) {
+    if (configError) {
       setNotification({
         type: 'error',
         title: 'Formulir aspirasi belum dapat dibuka',
-        details: [appDataError || 'Konfigurasi aspirasi belum tersedia dari Firebase.'],
+        details: [configError],
       });
       return;
     }
-
     transitionToView('aspiration');
   };
 
   const handleOpenDashboard = (tabId = 'overview') => {
-    const targetTab = MENU_TITLES[tabId] ? tabId : 'overview';
-    if (isAppDataLoading) {
-      setNotification({
-        type: 'info',
-        title: 'Data Firebase sedang dimuat',
-        details: ['Tunggu hingga dataset dan konfigurasi analisis selesai dimuat.'],
-      });
-      return;
-    }
-    if (appDataError) {
+    if (authUser && configError) {
       setNotification({
         type: 'error',
         title: 'Dashboard belum dapat dibuka',
-        details: [appDataError],
+        details: [configError],
       });
       return;
     }
-    if (authUser) {
-      transitionToView('dashboard', () => setActiveTab(targetTab));
-    } else {
-      transitionToView('login', () => setPendingTab(targetTab));
-    }
-  };
-
-  const handleLoginSuccess = (user) => {
-    const targetTab = MENU_TITLES[pendingTab] ? pendingTab : 'overview';
-    transitionToView('dashboard', () => {
-      setAuthUser(user);
-      setActiveTab(targetTab);
-    });
+    transitionToView(authUser ? 'dashboard' : 'login', { tab: tabId });
   };
 
   const handleLogout = async () => {
-    setRouteLoadingMessage('Mengakhiri sesi...');
+    skipIOSViewTransition();
+    setIsSigningOut(true);
     try {
       await logoutFirebaseUser();
-      flushSync(() => setRouteLoadingMessage(null));
-      transitionToView('landing', () => {
-        setAuthUser(null);
-        setPendingTab('overview');
-        setIsDrawerOpen(false);
-      });
-    } catch (error) {
-      setRouteLoadingMessage(null);
-      setNotification({
-        type: 'error',
-        title: 'Gagal keluar dari Firebase',
-        details: [error?.message || 'Sesi tidak dapat diakhiri.'],
-      });
-    }
-  };
-
-  const handleImportCSV = async (file) => {
-    setIsImporting(true);
-    try {
-      const [result] = await Promise.all([
-        parseAspirasiCSV(file, {
-          domains: analysisConfig.domains,
-          requiredColumns: csvTemplate?.requiredColumns,
-          pendingStatus: analysisConfig.semantics.pendingStatus,
-        }),
-        waitMs(480),
-      ]);
-      if (result.success) {
-        setDataset(result.data);
-        setDatasetSource({
-          isDefault: false,
-          name: file.name,
-        });
-        setNotification({
-          type: 'success',
-          title: `Berhasil mengimpor "${file.name}"`,
-          details: [
-            `${result.meta.validRows} baris valid dimuat (delimiter "${result.meta.delimiter}").`,
-            ...result.warnings,
-          ],
-        });
-      } else {
-        setNotification({
-          type: 'error',
-          title: `Gagal memvalidasi CSV "${file.name}"`,
-          details: result.errors,
-        });
+      if (window.location.pathname === location.pathname) {
+        setMotion(null);
+        navigate(PAGE_PATHS.landing, { replace: true });
+        window.scrollTo(0, 0);
       }
-    } catch (error) {
-      setNotification({
-        type: 'error',
-        title: `Terjadi kesalahan saat membaca "${file.name}"`,
-        details: [error?.message || 'File CSV tidak dapat diproses.'],
-      });
     } finally {
-      setIsImporting(false);
+      setIsSigningOut(false);
     }
   };
 
-  const handleDownloadTemplate = () => {
-    try {
-      downloadCSVTemplate(csvTemplate);
-      setNotification({
-        type: 'info',
-        title: 'Template CSV diunduh',
-        details: [`File "${csvTemplate.filename}" siap diisi dan diunggah kembali.`],
-      });
-    } catch (error) {
-      setNotification({
-        type: 'error',
-        title: 'Template CSV belum tersedia',
-        details: [error?.message || 'Konfigurasi template gagal dimuat dari Firebase.'],
-      });
-    }
-  };
-
-  const handleResetDataset = () => {
-    setDataset(firebaseDataset);
-    setDatasetSource(firebaseDatasetSource);
-    setNotification({
-      type: 'info',
-      title: 'Dataset dikembalikan ke Default',
-      details: [`Memuat ulang ${firebaseDataset.length} baris data aspirasi dari Firestore.`],
-    });
-  };
-
-  const currentMenuTitle = MENU_TITLES[activeTab] ?? MENU_TITLES.overview;
-  const activeDatasetLabel = datasetSource.name;
-
-  const renderDashboardContent = () => {
-    switch (activeTab) {
-      case 'overview':
-        return <OverviewView dataset={dataset} analysisConfig={analysisConfig} />;
-      case 'dataset':
-        return (
-          <DatasetExplorerView
-            dataset={dataset}
-            datasetName={activeDatasetLabel}
-            analysisConfig={analysisConfig}
-          />
-        );
-      case 'proportion':
-        return <ProportionView dataset={dataset} analysisConfig={analysisConfig} />;
-      case 'chisquare':
-        return <ChiSquareView dataset={dataset} analysisConfig={analysisConfig} />;
-      case 'regression':
-        return <RegressionView dataset={dataset} analysisConfig={analysisConfig} />;
-      case 'poisson':
-        return <PoissonView dataset={dataset} analysisConfig={analysisConfig} />;
-      default:
-        return <OverviewView dataset={dataset} analysisConfig={analysisConfig} />;
-    }
-  };
-
-  const pageAnimationClass = pageMotion.fallback
-    ? `animate-ios-page-${pageMotion.direction}`
+  const useFallbackMotion = motion?.fallback && navigationType !== 'POP';
+  const pageAnimationClass = useFallbackMotion && motion.scope === 'page'
+    ? `animate-ios-page-${motion.direction}`
     : '';
-  const tabAnimationClass = tabMotion.fallback
-    ? `animate-ios-tab-${tabMotion.direction}`
+  const tabAnimationClass = useFallbackMotion && motion.scope === 'tab'
+    ? `animate-ios-tab-${motion.direction}`
     : '';
+
+  const isConfigLoading = !applicationConfig && !configError;
+  const isLandingLoading = view === 'landing' && (isConfigLoading || (!demoDataset && !demoError));
+  let routeLoadingMessage = null;
+  if (view === 'dashboard' && isSigningOut) {
+    routeLoadingMessage = 'Mengakhiri sesi...';
+  } else if ((view === 'dashboard' || isAuthPage) && authUser === undefined) {
+    routeLoadingMessage = 'Memverifikasi sesi...';
+  } else if (isConfigLoading && (view === 'aspiration' || (view === 'dashboard' && authUser))) {
+    routeLoadingMessage = 'Memuat konfigurasi dari Firebase...';
+  }
+
+  let redirectTo = null;
+  if (!view || (configError && (view === 'aspiration' || (view === 'dashboard' && authUser)))) {
+    redirectTo = PAGE_PATHS.landing;
+  } else if (view === 'dashboard' && authUser === null && !isSigningOut) {
+    redirectTo = pageUrl('login', activeTab);
+  }
 
   return (
     <>
+      {redirectTo && <Navigate to={redirectTo} replace />}
+
       <TopProgressBar
-        active={Boolean(routeLoadingMessage) || isImporting || isAppDataLoading}
-        message={
-          routeLoadingMessage ||
-          (isImporting
-            ? 'Memproses file CSV...'
-            : isAppDataLoading
-              ? 'Memuat data dari Firebase...'
-              : null)
-        }
+        active={Boolean(routeLoadingMessage) || isLandingLoading}
+        message={routeLoadingMessage}
       />
 
       {view === 'landing' && (
@@ -383,7 +266,7 @@ function App() {
           className={`ios-page ${pageAnimationClass}`}
         >
           <LandingPage
-            dataset={dataset}
+            dataset={demoDataset?.rows}
             notification={notification}
             onDismissNotification={() => setNotification(null)}
             onOpenDashboard={handleOpenDashboard}
@@ -392,121 +275,56 @@ function App() {
         </div>
       )}
 
-      {view === 'aspiration' && (
+      {view === 'aspiration' && applicationConfig && (
         <div
           key="aspiration"
           className={`ios-page ${pageAnimationClass}`}
         >
           <AspirasiForm
-            analysisConfig={analysisConfig}
-            csvTemplate={csvTemplate}
+            analysisConfig={applicationConfig.analysisConfig}
+            csvTemplate={applicationConfig.csvTemplate}
             onBackToLanding={() => transitionToView('landing')}
           />
         </div>
       )}
 
-      {view === 'login' && (
+      {isAuthPage && (
         <div
-          key="login"
+          key={view}
           className={`ios-page ${pageAnimationClass}`}
         >
-          <LoginPage
-            onLoginSuccess={handleLoginSuccess}
+          <AuthPage
+            isSignup={view === 'signup'}
+            isSessionReady={authUser === null}
             onBackToLanding={() => transitionToView('landing')}
+            onSwitchForm={() => transitionToView(view === 'signup' ? 'login' : 'signup', {
+              tab: activeTab,
+              replace: true,
+            })}
           />
         </div>
       )}
 
-      {view === 'dashboard' && (
-        <div
-          key="dashboard"
-          className={`ios-page ${pageAnimationClass} flex min-h-screen flex-col bg-[#FAFAFA] text-[#09090B] md:flex-row`}
-        >
-          <Sidebar
-            activeTab={activeTab}
-            onSelectTab={handleSelectTab}
-            onBackToLanding={() =>
-              transitionToView('landing')
-            }
-            onLogout={handleLogout}
-            onImportCSV={(file) => handleImportCSV(file)}
-            onOpenDrawer={() => setIsDrawerOpen(true)}
-            authUser={authUser}
-            datasetName={datasetSource.name}
-            rowCount={dataset.length}
-          />
-
-          <div className="flex min-w-0 flex-1 p-2.5 md:pl-0">
-            <main className="flex min-h-full w-full flex-1 flex-col rounded-xl border border-zinc-200 bg-white">
-              <TopHeader
-                menuTitle={currentMenuTitle}
-                contextLabel={contextLabel}
-                isDefaultDataset={datasetSource.isDefault}
-                isImporting={isImporting}
-                onImportCSV={(file) => handleImportCSV(file)}
-                onDownloadTemplate={handleDownloadTemplate}
-                onResetDataset={handleResetDataset}
-              />
-
-              <div className="flex-1 p-6">
-                {notification && (
-                  <div
-                    role="status"
-                    className="mb-5 flex items-start justify-between gap-4 rounded-lg border border-zinc-200 bg-[#FAFAFA] px-4 py-3"
-                  >
-                    <div className="flex items-start gap-2.5">
-                      {notification.type === 'success' && (
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                      )}
-                      {notification.type === 'error' && (
-                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
-                      )}
-                      {notification.type === 'info' && (
-                        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#F97316]" />
-                      )}
-
-                      <div className="space-y-0.5">
-                        <p className="text-xs font-medium text-zinc-900">
-                          {notification.title}
-                        </p>
-                        {notification.details?.length > 0 && (
-                          <ul className="space-y-0.5 text-xs text-zinc-500">
-                            {notification.details.map((msg, idx) => (
-                              <li key={idx}>{msg}</li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setNotification(null)}
-                      className="cursor-pointer rounded p-0.5 text-zinc-400 transition-colors hover:bg-zinc-200/60 hover:text-zinc-700"
-                      aria-label="Tutup notifikasi"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                )}
-
-                <div
-                  key={`${activeTab}-${tabMotion.sequence}`}
-                  className={`ios-dashboard-content ${tabAnimationClass}`}
-                >
-                  {renderDashboardContent()}
-                </div>
-              </div>
-            </main>
-          </div>
-
-          <DatasetDrawer
-            isOpen={isDrawerOpen}
-            onClose={() => setIsDrawerOpen(false)}
-            dataset={dataset}
-            datasetName={datasetSource.name}
-          />
-        </div>
+      {/* Retain analysis across routes within one Firebase session. */}
+      {authUser && applicationConfig && (
+        <DashboardWorkspace
+          key={authUser.uid}
+          visible={view === 'dashboard' && !isSigningOut}
+          authUser={authUser}
+          activeTab={activeTab}
+          menuTitle={MENU_TITLES[activeTab]}
+          applicationConfig={applicationConfig}
+          demoDataset={demoDataset}
+          demoError={demoError}
+          pageAnimationClass={pageAnimationClass}
+          tabAnimationClass={tabAnimationClass}
+          onSelectTab={handleSelectTab}
+          onBackToLanding={() => transitionToView('landing')}
+          onLogout={handleLogout}
+          isDrawerOpen={isDrawerOpen}
+          onOpenDrawer={() => setIsDrawerOpen(true)}
+          onCloseDrawer={() => setIsDrawerOpen(false)}
+        />
       )}
     </>
   );
