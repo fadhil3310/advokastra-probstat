@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { matchRoutes, Navigate, useLocation, useNavigate, useNavigationType } from 'react-router';
-import AspirasiForm from './components/AspirasiForm';
 import AuthPage from './components/AuthPage';
 import DashboardWorkspace from './components/DashboardWorkspace';
 import LandingPage from './components/LandingPage';
@@ -20,7 +19,6 @@ const MENU_TITLES = {
 
 const PAGE_PATHS = {
   landing: '/',
-  aspiration: '/aspirasi',
   login: '/login',
   signup: '/signup',
   dashboard: '/dashboard',
@@ -186,18 +184,6 @@ function App() {
     });
   };
 
-  const handleOpenAspirationForm = () => {
-    if (configError) {
-      setNotification({
-        type: 'error',
-        title: 'Formulir aspirasi belum dapat dibuka',
-        details: [configError],
-      });
-      return;
-    }
-    transitionToView('aspiration');
-  };
-
   const handleOpenDashboard = (tabId = 'overview') => {
     if (authUser && configError) {
       setNotification({
@@ -240,12 +226,12 @@ function App() {
     routeLoadingMessage = 'Mengakhiri sesi...';
   } else if ((view === 'dashboard' || isAuthPage) && authUser === undefined) {
     routeLoadingMessage = 'Memverifikasi sesi...';
-  } else if (isConfigLoading && (view === 'aspiration' || (view === 'dashboard' && authUser))) {
+  } else if (view === 'dashboard' && authUser && isConfigLoading) {
     routeLoadingMessage = 'Memuat konfigurasi dari Firebase...';
   }
 
   let redirectTo = null;
-  if (!view || (configError && (view === 'aspiration' || (view === 'dashboard' && authUser)))) {
+  if (!view || (view === 'dashboard' && authUser && configError)) {
     redirectTo = PAGE_PATHS.landing;
   } else if (view === 'dashboard' && authUser === null && !isSigningOut) {
     redirectTo = pageUrl('login', activeTab);
@@ -270,20 +256,6 @@ function App() {
             notification={notification}
             onDismissNotification={() => setNotification(null)}
             onOpenDashboard={handleOpenDashboard}
-            onOpenAspirationForm={handleOpenAspirationForm}
-          />
-        </div>
-      )}
-
-      {view === 'aspiration' && applicationConfig && (
-        <div
-          key="aspiration"
-          className={`ios-page ${pageAnimationClass}`}
-        >
-          <AspirasiForm
-            analysisConfig={applicationConfig.analysisConfig}
-            csvTemplate={applicationConfig.csvTemplate}
-            onBackToLanding={() => transitionToView('landing')}
           />
         </div>
       )}

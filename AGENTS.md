@@ -25,7 +25,7 @@ Aspiration fields are `id`, `tanggal`, `minggu_ke`, `prodi`, `angkatan`, `katego
 - Runtime data access belongs in `src/services/firestoreService.js`; Firebase initialization belongs in `src/lib/firebase.js`.
 - Pass Firestore-loaded configuration into helpers/components. Do not reintroduce duplicate arrays for prodi, category, urgency, status, confidence levels, or alpha levels.
 - The public landing preview uses only the demo dataset. Signed-in workspaces start empty and load the demo on request.
-- CSV imports are temporary in-memory analysis datasets scoped to the current Firebase UID and tab. Clear them on sign-out, account change, or reload. The aspiration form downloads a CSV for the user to share or import. Persisting an import to Firestore requires an explicit user request.
+- CSV imports are temporary in-memory analysis datasets scoped to the current Firebase UID and tab. Clear them on sign-out, account change, or reload. Persisting an import to Firestore requires an explicit user request.
 - Do not place service-account JSON or private keys in the repository. `.env.local`, `.env`, and service-account files are ignored.
 
 ## Authentication rules

@@ -30,7 +30,7 @@ Seed command bersifat idempotent dan menyinkronkan koleksi default: dokumen deng
 
 ## Hosting frontend
 
-Aplikasi memakai rute `/`, `/aspirasi`, `/login`, `/signup`, dan `/dashboard`. Saat menyajikan hasil build dari `dist`, atur hosting untuk mengembalikan `index.html` bagi URL yang tidak merujuk ke file agar rute dapat dibuka langsung dan dimuat ulang.
+Aplikasi memakai rute `/`, `/login`, `/signup`, dan `/dashboard`. Saat menyajikan hasil build dari `dist`, atur hosting untuk mengembalikan `index.html` bagi URL yang tidak merujuk ke file agar rute dapat dibuka langsung dan dimuat ulang.
 
 ## Akun dan dataset
 
@@ -40,9 +40,9 @@ Dashboard dimulai dengan dataset kosong pada setiap sesi akun. Pilih **Import CS
 
 Impor CSV tersedia di memori selama sesi akun pada tab yang sama. Keluar, berganti akun, atau memuat ulang halaman akan menghapus impor dari sesi aplikasi.
 
-## Isi Aspirasi
+## Impor Data Aspirasi
 
-Buka **Isi Aspirasi** dari beranda dan pilih kategori untuk melihat contoh deskripsi. Jelaskan masalah atau usulan, dampaknya, dan tindak lanjut yang diharapkan. Hasil pengisian diunduh sebagai CSV yang bisa dibagikan atau diimpor ke dashboard.
+Gunakan **Import CSV** di dashboard untuk memuat data aspirasi. Untuk data dari Google Forms, ekspor respons sebagai CSV dan sesuaikan kolomnya dengan template sebelum mengimpor.
 
 Kolom `deskripsi` tersedia di template CSV dan bisa dicari di Explorer Dataset. CSV lama tetap bisa diimpor meski kolom ini kosong atau tidak tersedia.
 
