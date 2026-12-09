@@ -6,6 +6,25 @@ Dokumen ini merupakan log terpusat untuk mencatat seluruh pengerjaan task, keput
 
 ---
 
+## [Task #20] — 2026-12-09 21:00 WIB (Branch `feat/ui-landing-tone`)
+**Judul:** Penyelarasan Seluruh UI Dashboard, Login, & Formulir dengan Tone Landing Page
+
+1. **Design Tokens & Komponen Tombol Glowing (`src/index.css`)**:
+   - Menyelaraskan palet dasar ke tone deep navy/slate (`#0D1B2D`, `#263950`), aksen `#F97316`, dan aksen teal `#0D9488`.
+   - Menambahkan `.glass-button-sm` untuk tombol kompak di toolbar, segmented control, modal, dan pagination agar tetap memiliki efek sheen & glow `.glass-button` seperti Landing Page.
+   - Menambahkan kelas `.app-atmosphere` (kanvas gradien lembut + pola grid 48px), `.dash-shell`, `.dash-card`, `.dash-card-subtle`, `.dash-pill-track`, dan `.dash-input`.
+2. **Shell Aplikasi, Autentikasi, Modal & Drawer**:
+   - Menyelaraskan `src/App.jsx`, `src/components/Sidebar.jsx`, `src/components/TopHeader.jsx`, `src/components/TopProgressBar.jsx`, dan `src/components/LogoutConfirmModal.jsx` menggunakan permukaan frosted/slate dan tombol `.glass-button` tanpa mengubah handler impor CSV/reset dataset.
+   - Menyelaraskan `src/components/LoginPage.jsx`, `src/components/AspirasiForm.jsx`, dan `src/components/DatasetDrawer.jsx` dengan latar `.app-atmosphere`, kartu `.glass-card`, serta tombol submit `.glass-button-dark`.
+3. **Modul Dashboard & Palet Grafik**:
+   - Menyelaraskan `OverviewView.jsx`, `TopCategoryPanel.jsx`, `DatasetExplorerView.jsx`, `ProportionView.jsx`, `ChiSquareView.jsx`, `RegressionView.jsx`, `PoissonView.jsx`, dan `chartSetup.js` dengan `.dash-card`, `.dash-pill-track`, serta palet grafik navy (`#1E324B`) + teal (`#0D9488`) + oranye (`#F97316`).
+4. **Verifikasi**:
+   - `npm test`: **12/12 subtest lulus** (`fail 0`).
+   - `npm run lint`: **0 error** (`5` warning *unused-vars* bawaan pada 32 file).
+   - `npm run build`: **sukses** (`vite build` selesai dalam 5.98s).
+
+---
+
 ## [Task #19] — 2026-12-09 20:45 WIB
 **Judul:** Penukaran Posisi Panel Distribusi dan Hasil Kategori Aspirasi Terbanyak di `OverviewView`
 

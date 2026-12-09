@@ -25,15 +25,15 @@ function TopHeader({
   };
 
   return (
-    <header className="relative flex h-14 shrink-0 items-center justify-between gap-4 border-b border-zinc-200/80 px-6">
+    <header className="relative flex h-14 shrink-0 items-center justify-between gap-4 border-b border-slate-200/70 px-6">
       <div className="flex min-w-0 items-center gap-1.5 text-xs">
-        <span className="text-zinc-400">Workspace</span>
-        <ChevronRight className="h-3 w-3 shrink-0 text-zinc-400" aria-hidden="true" />
-        <h1 className="truncate font-semibold text-zinc-900">{menuTitle}</h1>
+        <span className="text-slate-400">Workspace</span>
+        <ChevronRight className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
+        <h1 className="truncate font-semibold text-[#0D1B2D]">{menuTitle}</h1>
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        <span className="hidden items-center rounded-full border border-zinc-200 bg-[#FAFAFA] px-2.5 py-1 font-mono text-[11px] tabular-nums text-zinc-500 lg:inline-flex">
+        <span className="glass-chip hidden items-center rounded-full px-2.5 py-1 font-mono text-[11px] tabular-nums text-slate-600 lg:inline-flex">
           {contextLabel}
         </span>
 
@@ -49,9 +49,9 @@ function TopHeader({
         <button
           type="button"
           onClick={onDownloadTemplate}
-          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+          className="glass-button glass-button-light glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-slate-700"
         >
-          <Download className="h-3.5 w-3.5 text-zinc-500" />
+          <Download className="h-3.5 w-3.5 text-slate-500" />
           <span>Template CSV</span>
         </button>
 
@@ -59,7 +59,7 @@ function TopHeader({
           type="button"
           disabled={isImporting}
           onClick={() => fileInputRef.current?.click()}
-          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-zinc-950 px-3 text-xs font-medium text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-70"
+          className="glass-button glass-button-dark glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isImporting ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -73,10 +73,10 @@ function TopHeader({
           <button
             type="button"
             onClick={onResetDataset}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+            className="glass-button glass-button-light glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-slate-700"
             title="Kembalikan ke dataset default"
           >
-            <RotateCcw className="h-3.5 w-3.5 text-zinc-500" />
+            <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
             <span>Reset</span>
           </button>
         )}
@@ -86,7 +86,7 @@ function TopHeader({
       {(isLoading || isImporting) && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2.5px] overflow-hidden bg-zinc-100"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2.5px] overflow-hidden bg-slate-100"
         >
           <div className="h-full w-1/2 rounded-full bg-[#F97316] animate-progress-line" />
         </div>

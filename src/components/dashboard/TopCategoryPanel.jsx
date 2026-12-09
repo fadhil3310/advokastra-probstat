@@ -29,17 +29,17 @@ function TopCategoryPanel({
   return (
     <section
       aria-label="Hasil Kategori Aspirasi Terbanyak"
-      className="rounded-xl border border-zinc-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
+      className="dash-card rounded-xl p-5"
     >
       {/* Header Ringkas */}
-      <div className="flex flex-col gap-3 border-b border-zinc-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-slate-200/70 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span
-              className="h-2 w-2 shrink-0 rounded-full bg-orange-500"
+              className="h-2 w-2 shrink-0 rounded-full bg-[#F97316]"
               aria-hidden="true"
             />
-            <span className="text-[11px] font-medium text-zinc-500">
+            <span className="text-[11px] font-medium text-slate-500">
               Hasil Kategori Aspirasi Terbanyak
             </span>
             {isTie && (
@@ -48,22 +48,22 @@ function TopCategoryPanel({
               </span>
             )}
           </div>
-          <h3 className="mt-1 truncate text-lg font-medium tracking-tight text-zinc-950">
+          <h3 className="mt-1 truncate text-lg font-semibold tracking-tight text-[#0D1B2D]">
             {topCategory.value}
           </h3>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-          <div className="flex items-baseline gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-1.5">
-            <span className="font-mono text-base font-medium tabular-nums text-zinc-950">
+          <div className="dash-card-subtle flex items-baseline gap-1.5 rounded-lg px-3 py-1.5">
+            <span className="font-mono text-base font-semibold tabular-nums text-[#0D1B2D]">
               {topCategory.count}
             </span>
-            <span className="text-xs text-zinc-500">kasus</span>
+            <span className="text-xs text-slate-500">kasus</span>
             <span className="font-mono text-xs font-medium tabular-nums text-orange-600">
               ({topCategory.relativeFreq.toFixed(1)}%)
             </span>
           </div>
-          <span className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-[11px] tabular-nums text-zinc-600">
+          <span className="glass-chip rounded-lg px-2.5 py-1.5 font-mono text-[11px] tabular-nums text-slate-600">
             {gapLabel}
           </span>
         </div>
@@ -74,53 +74,53 @@ function TopCategoryPanel({
         {/* Kiri: Metrik Dampak & Top 3 */}
         <div className="space-y-4 lg:col-span-5">
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/50 p-3">
-              <p className="text-[11px] text-zinc-500">Prodi Terbanyak</p>
-              <p className="mt-1 truncate text-sm font-medium text-zinc-900">
+            <div className="dash-card-subtle rounded-lg p-3">
+              <p className="text-[11px] text-slate-500">Prodi Terbanyak</p>
+              <p className="mt-1 truncate text-sm font-medium text-[#0D1B2D]">
                 {breakdown.topProdi ? breakdown.topProdi.value : '—'}
               </p>
-              <p className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-500">
+              <p className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-500">
                 {breakdown.topProdi
                   ? `${breakdown.topProdi.count} kasus (${breakdown.topProdi.relativeFreq.toFixed(0)}%)`
                   : 'Tidak tersedia'}
               </p>
             </div>
 
-            <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/50 p-3">
-              <p className="text-[11px] text-zinc-500">Urgensi {highUrgency}</p>
-              <p className="mt-1 font-mono text-sm font-medium tabular-nums text-zinc-900">
+            <div className="dash-card-subtle rounded-lg p-3">
+              <p className="text-[11px] text-slate-500">Urgensi {highUrgency}</p>
+              <p className="mt-1 font-mono text-sm font-medium tabular-nums text-[#0D1B2D]">
                 {breakdown.highUrgencyCount}
               </p>
-              <p className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-500">
+              <p className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-500">
                 {breakdown.highUrgencyPct.toFixed(1)}% dari kategori
               </p>
             </div>
 
-            <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/50 p-3">
-              <p className="text-[11px] text-zinc-500">Status {completedStatus}</p>
-              <p className="mt-1 font-mono text-sm font-medium tabular-nums text-zinc-900">
+            <div className="dash-card-subtle rounded-lg p-3">
+              <p className="text-[11px] text-slate-500">Status {completedStatus}</p>
+              <p className="mt-1 font-mono text-sm font-medium tabular-nums text-[#0D1B2D]">
                 {breakdown.completedPct.toFixed(1)}%
               </p>
-              <p className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-500">
+              <p className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-500">
                 {breakdown.completedCount}/{topCategory.count} selesai
               </p>
             </div>
 
-            <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/50 p-3">
-              <p className="text-[11px] text-zinc-500">Rata-rata Durasi</p>
-              <p className="mt-1 font-mono text-sm font-medium tabular-nums text-zinc-900">
+            <div className="dash-card-subtle rounded-lg p-3">
+              <p className="text-[11px] text-slate-500">Rata-rata Durasi</p>
+              <p className="mt-1 font-mono text-sm font-medium tabular-nums text-[#0D1B2D]">
                 {breakdown.avgDuration !== null
                   ? `${breakdown.avgDuration.toFixed(1)} hr`
                   : '—'}
               </p>
-              <p className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-500">
+              <p className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-500">
                 n = {breakdown.durationSampleCount} terukur
               </p>
             </div>
           </div>
 
           <div className="space-y-2.5 pt-1">
-            <div className="flex items-center justify-between text-[11px] text-zinc-500">
+            <div className="flex items-center justify-between text-[11px] text-slate-500">
               <span>Perbandingan Top {topCategories.length} Kategori</span>
               <span className="font-mono tabular-nums">n = {summary.totalCount}</span>
             </div>
@@ -136,20 +136,20 @@ function TopCategoryPanel({
                       <span
                         className={`truncate ${
                           cat.isTop
-                            ? 'font-medium text-zinc-900'
-                            : 'text-zinc-600'
+                            ? 'font-medium text-[#0D1B2D]'
+                            : 'text-slate-600'
                         }`}
                       >
                         {cat.value}
                       </span>
-                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-zinc-600">
+                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-slate-600">
                         {cat.count} · {cat.relativeFreq.toFixed(1)}%
                       </span>
                     </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/60">
                       <div
                         className={`h-full rounded-full ${
-                          cat.isTop ? 'bg-orange-500' : 'bg-zinc-900'
+                          cat.isTop ? 'bg-[#F97316]' : 'bg-[#1E324B]'
                         }`}
                         style={{ width: `${widthPct}%` }}
                       />
@@ -164,22 +164,22 @@ function TopCategoryPanel({
         {/* Kanan: Daftar Item Kategori Terbanyak (Mendukung Deskripsi) */}
         <div className="flex flex-col lg:col-span-7">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-medium text-zinc-500">
+            <span className="text-[11px] font-medium text-slate-500">
               Sampel Laporan · {topCategory.value}
             </span>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[11px] tabular-nums text-zinc-400">
+              <span className="font-mono text-[11px] tabular-nums text-slate-400">
                 {recentItems.length} dari {totalCategoryItems}
               </span>
               {!hasDescriptions && (
-                <span className="rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[10px] text-zinc-500">
+                <span className="rounded-md border border-slate-200/80 bg-slate-50 px-1.5 py-0.5 text-[10px] text-slate-500">
                   Tanpa deskripsi
                 </span>
               )}
             </div>
           </div>
 
-          <div className="divide-y divide-zinc-100 rounded-lg border border-zinc-200/80 bg-zinc-50/30">
+          <div className="dash-card-subtle divide-y divide-slate-200/60 rounded-lg">
             {recentItems.map((item, idx) => {
               const isHighUrgency = item.urgensi === highUrgency;
               const isCompleted = item.status === completedStatus;
@@ -190,14 +190,14 @@ function TopCategoryPanel({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2 text-xs">
-                      <span className="font-mono text-[11px] font-medium tabular-nums text-zinc-500">
+                      <span className="font-mono text-[11px] font-medium tabular-nums text-slate-500">
                         {item.id || `#${idx + 1}`}
                       </span>
-                      <span className="font-medium text-zinc-900">
+                      <span className="font-medium text-[#0D1B2D]">
                         {item.prodi || '—'}
                       </span>
                       {item.angkatan && (
-                        <span className="font-mono text-[11px] tabular-nums text-zinc-400">
+                        <span className="font-mono text-[11px] tabular-nums text-slate-400">
                           {item.angkatan}
                         </span>
                       )}
@@ -209,7 +209,7 @@ function TopCategoryPanel({
                           className={`rounded-md border px-1.5 py-0.5 text-[10px] font-medium ${
                             isHighUrgency
                               ? 'border-orange-200/80 bg-orange-50 text-orange-700'
-                              : 'border-zinc-200/80 bg-white text-zinc-600'
+                              : 'border-slate-200/80 bg-white/80 text-slate-600'
                           }`}
                         >
                           {item.urgensi}
@@ -218,14 +218,14 @@ function TopCategoryPanel({
                       {item.status && (
                         <span
                           className={`text-[11px] ${
-                            isCompleted ? 'text-zinc-700' : 'text-zinc-500'
+                            isCompleted ? 'text-teal-700' : 'text-slate-500'
                           }`}
                         >
                           {item.status}
                         </span>
                       )}
                       {item.tanggal && (
-                        <span className="font-mono text-[11px] tabular-nums text-zinc-400">
+                        <span className="font-mono text-[11px] tabular-nums text-slate-400">
                           {item.tanggal}
                         </span>
                       )}
@@ -233,7 +233,7 @@ function TopCategoryPanel({
                   </div>
 
                   {item.deskripsi && (
-                    <p className="mt-1.5 text-xs leading-relaxed text-zinc-700">
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
                       {item.deskripsi}
                     </p>
                   )}

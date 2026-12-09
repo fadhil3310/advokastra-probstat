@@ -62,7 +62,7 @@ function OverviewView({ dataset = [], analysisConfig }) {
           label: 'Jumlah Aspirasi',
           data: descriptive.frequencies.map((item) => item.count),
           backgroundColor: descriptive.frequencies.map((item) =>
-            modeSet.has(item.value) ? '#F97316' : '#18181B'
+            modeSet.has(item.value) ? '#F97316' : '#1E324B'
           ),
           borderRadius: 6,
           maxBarThickness: 44,
@@ -93,17 +93,17 @@ function OverviewView({ dataset = [], analysisConfig }) {
           grid: { display: false },
           border: { display: false },
           ticks: {
-            color: '#71717A',
+            color: '#64748B',
             font: BASE_CHART_FONT,
           },
         },
         y: {
           beginAtZero: true,
-          grid: { color: '#F4F4F5' },
+          grid: { color: 'rgba(148, 163, 184, 0.16)' },
           border: { display: false },
           ticks: {
             precision: 0,
-            color: '#71717A',
+            color: '#64748B',
             font: BASE_CHART_FONT,
           },
         },
@@ -127,10 +127,10 @@ function OverviewView({ dataset = [], analysisConfig }) {
                 key={option.value}
                 type="button"
                 onClick={() => setSelectedField(option.value)}
-                className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`glass-button glass-button-sm cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium ${
                   isActive
-                    ? 'bg-zinc-950 text-white'
-                    : 'border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900'
+                    ? 'glass-button-dark text-white'
+                    : 'glass-button-light text-slate-700 hover:text-[#0D1B2D]'
                 }`}
               >
                 {option.label}
@@ -146,56 +146,56 @@ function OverviewView({ dataset = [], analysisConfig }) {
 
       {/* KPI Strip Utama */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-zinc-200 bg-white p-4">
-          <p className="text-xs font-medium text-zinc-500">Total Aspirasi</p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-zinc-950">
+        <div className="dash-card rounded-xl p-4">
+          <p className="text-xs font-medium text-slate-500">Total Aspirasi</p>
+          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#0D1B2D]">
             {descriptive.totalCount}
           </p>
-          <p className="mt-1 text-xs text-zinc-500">
-            <span className="font-mono tabular-nums text-zinc-700">
+          <p className="mt-1 text-xs text-slate-500">
+            <span className="font-mono tabular-nums text-slate-700">
               {statusSummary.doneCount}
             </span>{' '}
             selesai ({statusSummary.donePct.toFixed(1)}%)
           </p>
         </div>
 
-        <div className="rounded-xl border border-zinc-200 bg-white p-4">
+        <div className="dash-card rounded-xl p-4">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-medium text-zinc-500">
+            <p className="text-xs font-medium text-slate-500">
               Modus ({activeDimLabel})
             </p>
             <span className="h-1.5 w-1.5 rounded-full bg-[#F97316]" aria-hidden="true" />
           </div>
-          <p className="mt-2 truncate text-base font-semibold text-zinc-950" title={descriptive.mode.label}>
+          <p className="mt-2 truncate text-base font-semibold text-[#0D1B2D]" title={descriptive.mode.label}>
             {descriptive.mode.label}
           </p>
-          <p className="mt-1 font-mono text-xs tabular-nums text-zinc-500">
+          <p className="mt-1 font-mono text-xs tabular-nums text-slate-500">
             {topMode
               ? `${descriptive.mode.count} kasus (${topMode.relativeFreq.toFixed(1)}%)`
               : '0 kasus'}
           </p>
         </div>
 
-        <div className="rounded-xl border border-zinc-200 bg-white p-4">
-          <p className="text-xs font-medium text-zinc-500">
+        <div className="dash-card rounded-xl p-4">
+          <p className="text-xs font-medium text-slate-500">
             Rata-rata Durasi Tindak Lanjut
           </p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-zinc-950">
+          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#0D1B2D]">
             {durasiStats.mean !== null ? `${durasiStats.mean.toFixed(1)} hr` : '—'}
           </p>
-          <p className="mt-1 font-mono text-xs tabular-nums text-zinc-500">
+          <p className="mt-1 font-mono text-xs tabular-nums text-slate-500">
             Median: {durasiStats.median !== null ? `${durasiStats.median} hr` : '—'} · n={durasiStats.count}
           </p>
         </div>
 
-        <div className="rounded-xl border border-zinc-200 bg-white p-4">
-          <p className="text-xs font-medium text-zinc-500">
+        <div className="dash-card rounded-xl p-4">
+          <p className="text-xs font-medium text-slate-500">
             Urgensi {highUrgency}
           </p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-zinc-950">
+          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#0D1B2D]">
             {urgencySummary.highCount}
           </p>
-          <p className="mt-1 font-mono text-xs tabular-nums text-zinc-500">
+          <p className="mt-1 font-mono text-xs tabular-nums text-slate-500">
             {urgencySummary.highPct.toFixed(1)}% dari total laporan
           </p>
         </div>
@@ -203,12 +203,12 @@ function OverviewView({ dataset = [], analysisConfig }) {
 
       {/* Grafik Batang + Statistik Numerik Durasi */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="rounded-xl border border-zinc-200 bg-white p-5 lg:col-span-7">
+        <div className="dash-card rounded-xl p-5 lg:col-span-7">
           <div className="mb-4 flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-zinc-950">
+            <h2 className="text-sm font-semibold text-[#0D1B2D]">
               Distribusi {activeDimLabel}
             </h2>
-            <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500">
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
               <span className="h-2 w-2 rounded-xs bg-[#F97316]" />
               Modus
             </span>
@@ -219,39 +219,39 @@ function OverviewView({ dataset = [], analysisConfig }) {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-xl border border-zinc-200 bg-white p-5 lg:col-span-5">
+        <div className="dash-card flex flex-col justify-between rounded-xl p-5 lg:col-span-5">
           <div>
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-zinc-950">
+              <h2 className="text-sm font-semibold text-[#0D1B2D]">
                 Durasi Penanganan
               </h2>
-              <span className="font-mono text-[11px] tabular-nums text-zinc-400">
+              <span className="font-mono text-[11px] tabular-nums text-slate-400">
                 n = {durasiStats.count}
               </span>
             </div>
 
-            <div className="mt-4 divide-y divide-zinc-100 text-xs">
+            <div className="mt-4 divide-y divide-slate-200/60 text-xs">
               <div className="flex items-center justify-between py-2.5">
-                <span className="text-zinc-500">Rata-rata (Mean)</span>
-                <span className="font-mono font-medium tabular-nums text-zinc-950">
+                <span className="text-slate-500">Rata-rata (Mean)</span>
+                <span className="font-mono font-medium tabular-nums text-[#0D1B2D]">
                   {durasiStats.mean !== null ? `${durasiStats.mean.toFixed(2)} hari` : '—'}
                 </span>
               </div>
               <div className="flex items-center justify-between py-2.5">
-                <span className="text-zinc-500">Median (Q₂)</span>
-                <span className="font-mono font-medium tabular-nums text-zinc-950">
+                <span className="text-slate-500">Median (Q₂)</span>
+                <span className="font-mono font-medium tabular-nums text-[#0D1B2D]">
                   {durasiStats.median !== null ? `${durasiStats.median} hari` : '—'}
                 </span>
               </div>
               <div className="flex items-center justify-between py-2.5">
-                <span className="text-zinc-500">Simpangan Baku Sampel (s)</span>
-                <span className="font-mono font-medium tabular-nums text-zinc-950">
+                <span className="text-slate-500">Simpangan Baku Sampel (s)</span>
+                <span className="font-mono font-medium tabular-nums text-[#0D1B2D]">
                   {durasiStats.stdDev !== null ? `${durasiStats.stdDev.toFixed(2)} hari` : '—'}
                 </span>
               </div>
               <div className="flex items-center justify-between py-2.5">
-                <span className="text-zinc-500">Rentang (Min – Maks)</span>
-                <span className="font-mono font-medium tabular-nums text-zinc-950">
+                <span className="text-slate-500">Rentang (Min – Maks)</span>
+                <span className="font-mono font-medium tabular-nums text-[#0D1B2D]">
                   {durasiStats.min !== null
                     ? `${durasiStats.min} – ${durasiStats.max} hari`
                     : '—'}
@@ -277,19 +277,19 @@ function OverviewView({ dataset = [], analysisConfig }) {
       />
 
       {/* Tabel Distribusi Frekuensi */}
-      <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
-        <div className="flex items-center justify-between border-b border-zinc-200/80 px-5 py-3.5">
-          <h2 className="text-sm font-semibold text-zinc-950">
+      <div className="dash-card overflow-hidden rounded-xl">
+        <div className="flex items-center justify-between border-b border-slate-200/70 px-5 py-3.5">
+          <h2 className="text-sm font-semibold text-[#0D1B2D]">
             Tabel Distribusi Frekuensi ({activeDimLabel})
           </h2>
-          <span className="font-mono text-xs tabular-nums text-zinc-500">
+          <span className="font-mono text-xs tabular-nums text-slate-500">
             Total N = {descriptive.totalCount}
           </span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
-            <thead className="border-b border-zinc-200 bg-zinc-50/80 text-[11px] font-medium text-zinc-500">
+            <thead className="border-b border-slate-200/80 bg-slate-50/75 text-[11px] font-medium text-slate-500">
               <tr>
                 <th className="px-5 py-2.5">Nilai {activeDimLabel}</th>
                 <th className="px-4 py-2.5">Proporsi Visual</th>
@@ -299,16 +299,16 @@ function OverviewView({ dataset = [], analysisConfig }) {
                 <th className="px-5 py-2.5 text-right">Kumulatif (%)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody className="divide-y divide-slate-100">
               {descriptive.frequencies.map((row) => {
                 const isMode = descriptive.mode.values.includes(row.value);
                 return (
-                  <tr key={row.value} className="hover:bg-zinc-50/70">
-                    <td className="px-5 py-3 font-medium text-zinc-900">
+                  <tr key={row.value} className="hover:bg-slate-50/70">
+                    <td className="px-5 py-3 font-medium text-[#0D1B2D]">
                       <span className="inline-flex items-center gap-2">
                         <span>{row.value}</span>
                         {isMode && (
-                          <span className="inline-flex items-center gap-1 rounded border border-orange-200 bg-orange-50 px-1.5 py-0.5 text-[10px] font-medium text-orange-700">
+                          <span className="inline-flex items-center gap-1 rounded border border-orange-200/90 bg-orange-50/80 px-1.5 py-0.5 text-[10px] font-medium text-orange-700">
                             <span className="h-1 w-1 rounded-full bg-[#F97316]" />
                             Modus
                           </span>
@@ -316,25 +316,25 @@ function OverviewView({ dataset = [], analysisConfig }) {
                       </span>
                     </td>
                     <td className="w-44 px-4 py-3">
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/60">
                         <div
                           className={`h-full rounded-full ${
-                            isMode ? 'bg-[#F97316]' : 'bg-zinc-900'
+                            isMode ? 'bg-[#F97316]' : 'bg-[#1E324B]'
                           }`}
                           style={{ width: `${Math.min(100, row.relativeFreq)}%` }}
                         />
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-900">
+                    <td className="px-4 py-3 text-right font-mono tabular-nums text-[#0D1B2D]">
                       {row.count}
                     </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-600">
+                    <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-600">
                       {row.relativeFreq.toFixed(2)}%
                     </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-600">
+                    <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-600">
                       {row.cumulativeCount}
                     </td>
-                    <td className="px-5 py-3 text-right font-mono tabular-nums text-zinc-600">
+                    <td className="px-5 py-3 text-right font-mono tabular-nums text-slate-600">
                       {row.cumulativeFreq.toFixed(2)}%
                     </td>
                   </tr>

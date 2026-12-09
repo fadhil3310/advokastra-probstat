@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { downloadCSVTemplate } from '../utils/csvHelper';
 import BrandMark from './BrandMark';
 
-const LABEL_CLASS = 'grid gap-1.5 text-sm font-medium text-zinc-800';
-const FIELD_CLASS = 'w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-normal text-zinc-950 focus:border-zinc-950 focus:outline-none';
+const LABEL_CLASS = 'grid gap-1.5 text-sm font-medium text-slate-800';
+const FIELD_CLASS = 'dash-input w-full rounded-lg px-3 py-2 text-sm font-normal';
 
 function DomainSelect({ name, label, options }) {
   return (
@@ -61,22 +61,24 @@ function AspirasiForm({ analysisConfig, csvTemplate, onBackToLanding }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-zinc-950">
-      <header className="mx-auto flex h-16 max-w-5xl items-center px-6">
+    <div className="app-atmosphere min-h-screen text-[#0D1B2D]">
+      <header className="relative z-10 mx-auto flex h-16 max-w-5xl items-center px-6">
         <button
           type="button"
           onClick={onBackToLanding}
-          className="cursor-pointer text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-900"
+          className="cursor-pointer text-xs font-medium text-slate-600 transition-colors hover:text-[#0D1B2D]"
         >
           ← Kembali ke Beranda
         </button>
       </header>
 
-      <main className="mx-auto max-w-2xl px-4 pt-2 pb-10">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-8">
+      <main className="relative z-10 mx-auto max-w-2xl px-4 pt-2 pb-12">
+        <div className="glass-card rounded-2xl p-5 sm:p-8">
           <BrandMark className="h-8 w-8" />
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight">Isi Aspirasi</h1>
-          <p className="mt-1 text-sm text-zinc-600">
+          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[#0D1B2D]">
+            Isi Aspirasi
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
             Isi satu aspirasi, lalu unduh CSV untuk dibagikan ke pengurus.
           </p>
 
@@ -123,14 +125,14 @@ function AspirasiForm({ analysisConfig, csvTemplate, onBackToLanding }) {
               <label htmlFor="aspirasi-deskripsi" className={LABEL_CLASS}>
                 Deskripsi Aspirasi
               </label>
-              <div id="aspirasi-deskripsi-panduan" className="mt-1 space-y-1.5 text-sm text-zinc-600">
+              <div id="aspirasi-deskripsi-panduan" className="mt-1 space-y-1.5 text-sm text-slate-600">
                 <p>
                   Jelaskan masalah atau usulan, kapan dan di mana hal itu terjadi jika relevan, siapa
                   yang terdampak, dan tindak lanjut yang kamu harapkan.
                 </p>
                 {example && (
-                  <p className="text-zinc-500">
-                    <span className="font-medium text-zinc-700">Contoh</span> · {example}
+                  <p className="text-slate-500">
+                    <span className="font-medium text-slate-700">Contoh</span> · {example}
                   </p>
                 )}
               </div>
@@ -147,7 +149,7 @@ function AspirasiForm({ analysisConfig, csvTemplate, onBackToLanding }) {
 
             <button
               type="submit"
-              className="cursor-pointer rounded-lg bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-800"
+              className="glass-button glass-button-dark cursor-pointer rounded-xl px-5 py-2.5 text-sm font-medium text-white"
             >
               Unduh CSV Aspirasi
             </button>

@@ -51,16 +51,15 @@ function LoginPage({
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#FAFAFA] text-zinc-950">
-      {/* Pola Grid Tipis yang Memudar Halus ke Bawah */}
+    <div className="app-atmosphere relative flex min-h-screen flex-col justify-between overflow-hidden text-[#0D1B2D]">
+      {/* Nuansa Glow Halus Selaras Landing Page */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black_45%,transparent_100%)]"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, #f4f4f5 1px, transparent 1px), linear-gradient(to bottom, #f4f4f5 1px, transparent 1px)',
-          backgroundSize: '64px 64px',
-        }}
+        className="pointer-events-none absolute top-[18%] left-[12%] h-64 w-64 rounded-full bg-teal-200/25 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-[12%] bottom-[16%] h-64 w-64 rounded-full bg-orange-200/25 blur-3xl"
       />
 
       {/* Top Bar Ringkas */}
@@ -69,7 +68,7 @@ function LoginPage({
           type="button"
           disabled={isLoading}
           onClick={onBackToLanding}
-          className="cursor-pointer text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50"
+          className="cursor-pointer text-xs font-medium text-slate-600 transition-colors hover:text-[#0D1B2D] disabled:cursor-not-allowed disabled:opacity-50"
         >
           ← Kembali ke Beranda
         </button>
@@ -77,11 +76,11 @@ function LoginPage({
 
       {/* Kartu Login Utama di Tengah */}
       <main className="relative z-10 flex flex-1 items-center justify-center px-4 py-8">
-        <div className="w-full max-w-[380px] rounded-2xl border border-zinc-200 bg-white p-7 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+        <div className="glass-card w-full max-w-[390px] rounded-2xl p-7">
           {authError && (
             <div
               role="alert"
-              className="mb-5 rounded-lg border border-red-200 bg-red-50/60 px-3 py-2 text-xs text-red-700"
+              className="mb-5 rounded-lg border border-red-200 bg-red-50/75 px-3 py-2 text-xs text-red-700"
             >
               {authError}
             </div>
@@ -91,10 +90,10 @@ function LoginPage({
           <div className="text-center">
             <BrandMark className="mx-auto h-9 w-9" />
 
-            <h1 className="mt-4 text-center text-lg font-medium tracking-tight text-zinc-950">
+            <h1 className="mt-4 text-center text-lg font-semibold tracking-tight text-[#0D1B2D]">
               Masuk ke Advokastra
             </h1>
-            <p className="mt-1 text-center text-xs text-zinc-500">
+            <p className="mt-1 text-center text-xs text-slate-500">
               Akses ruang kerja analisis aspirasi BEM UPI Cibiru
             </p>
           </div>
@@ -104,7 +103,7 @@ function LoginPage({
             <div>
               <label
                 htmlFor="login-email"
-                className="mb-1.5 block text-xs font-medium text-zinc-700"
+                className="mb-1.5 block text-xs font-medium text-slate-700"
               >
                 Email Kampus / Akun Pengurus
               </label>
@@ -115,14 +114,14 @@ function LoginPage({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="advokastra@upi.edu"
-                className="h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-xs text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:outline-none disabled:bg-zinc-50 disabled:text-zinc-500"
+                className="dash-input h-9 w-full rounded-lg px-3 text-xs placeholder:text-slate-400 disabled:bg-slate-100/70 disabled:text-slate-500"
               />
             </div>
 
             <div>
               <label
                 htmlFor="login-password"
-                className="mb-1.5 block text-xs font-medium text-zinc-700"
+                className="mb-1.5 block text-xs font-medium text-slate-700"
               >
                 Kata Sandi
               </label>
@@ -133,14 +132,14 @@ function LoginPage({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-xs text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:outline-none disabled:bg-zinc-50 disabled:text-zinc-500"
+                className="dash-input h-9 w-full rounded-lg px-3 text-xs placeholder:text-slate-400 disabled:bg-slate-100/70 disabled:text-slate-500"
               />
             </div>
 
             <button
               type="submit"
               disabled={isLoading}
-              className="mt-4 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-zinc-950 text-xs font-medium text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-70"
+              className="glass-button glass-button-dark mt-4 flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-70"
             >
               {loadingMode === 'form' && (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -184,7 +183,7 @@ function LoginPage({
       </main>
 
       {/* Footer Ringkas Halaman Login */}
-      <footer className="relative z-10 py-5 text-center text-[11px] text-zinc-400">
+      <footer className="relative z-10 py-5 text-center text-[11px] text-slate-400">
         Advokastra Analytics · BEM UPI Kampus Cibiru
       </footer>
     </div>

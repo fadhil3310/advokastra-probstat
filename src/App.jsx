@@ -431,7 +431,7 @@ function App() {
       {view === 'dashboard' && (
         <div
           key="dashboard"
-          className={`ios-page ${pageAnimationClass} flex min-h-screen flex-col bg-[#FAFAFA] text-[#09090B] md:flex-row`}
+          className={`ios-page ${pageAnimationClass} app-atmosphere flex min-h-screen flex-col text-[#0D1B2D] md:flex-row`}
         >
           <Sidebar
             activeTab={activeTab}
@@ -447,8 +447,8 @@ function App() {
             rowCount={dataset.length}
           />
 
-          <div className="flex min-w-0 flex-1 p-2.5 md:pl-0">
-            <main className="flex min-h-full w-full flex-1 flex-col rounded-xl border border-zinc-200 bg-white">
+          <div className="relative z-10 flex min-w-0 flex-1 p-2.5 md:pl-0">
+            <main className="dash-shell flex min-h-full w-full flex-1 flex-col rounded-2xl">
               <TopHeader
                 menuTitle={currentMenuTitle}
                 contextLabel={contextLabel}
@@ -463,11 +463,11 @@ function App() {
                 {notification && (
                   <div
                     role="status"
-                    className="mb-5 flex items-start justify-between gap-4 rounded-lg border border-zinc-200 bg-[#FAFAFA] px-4 py-3"
+                    className="dash-card-subtle mb-5 flex items-start justify-between gap-4 rounded-xl px-4 py-3"
                   >
                     <div className="flex items-start gap-2.5">
                       {notification.type === 'success' && (
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
                       )}
                       {notification.type === 'error' && (
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
@@ -477,11 +477,11 @@ function App() {
                       )}
 
                       <div className="space-y-0.5">
-                        <p className="text-xs font-medium text-zinc-900">
+                        <p className="text-xs font-medium text-slate-900">
                           {notification.title}
                         </p>
                         {notification.details?.length > 0 && (
-                          <ul className="space-y-0.5 text-xs text-zinc-500">
+                          <ul className="space-y-0.5 text-xs text-slate-600">
                             {notification.details.map((msg, idx) => (
                               <li key={idx}>{msg}</li>
                             ))}
@@ -493,7 +493,7 @@ function App() {
                     <button
                       type="button"
                       onClick={() => setNotification(null)}
-                      className="cursor-pointer rounded p-0.5 text-zinc-400 transition-colors hover:bg-zinc-200/60 hover:text-zinc-700"
+                      className="cursor-pointer rounded p-0.5 text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-700"
                       aria-label="Tutup notifikasi"
                     >
                       <X className="h-3.5 w-3.5" />
