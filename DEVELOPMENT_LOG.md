@@ -6,6 +6,153 @@ Dokumen ini merupakan log terpusat untuk mencatat seluruh pengerjaan task, keput
 
 ---
 
+## [Task #30] — 2026-12-10 00:27 WIB (Branch `main`)
+
+### Ringkasan Perubahan
+Penggabungan (*merge*) progres remote `origin/deskripsi-overview` (`cc1b55a`: persistensi dataset akun CSV per UID di Firestore & ringkasan laporan AI di Overview/Pengaturan) bersama branch `feat/google-sheet-import` (`e0b78ae`: impor link Google Spreadsheet, auto-recovery kolom ketukar, validasi ketat, dan konfirmasi aksi sensitif) ke branch lokal **`main`** tanpa push ke `origin/main`.
+
+### Detail Penyelarasan Konflik & Source Code
+1. **`src/components/Sidebar.jsx` & `src/components/TopHeader.jsx`**:
+   - Menyatukan menu `Pengaturan` (`Settings`), props `isImportDisabled`, `showDatasetActions`, dan tombol `Dataset Akun` (`onRestoreDataset`) milik `origin/deskripsi-overview` dengan tombol `Link Sheet` dan `Refresh` Google Spreadsheet milik `feat/google-sheet-import`.
+2. **`src/components/DashboardWorkspace.jsx`**:
+   - Menyelaraskan arsitektur 4 sumber dataset: `account` (tersimpan di Firestore per UID via `loadAccountDataset`/`saveAccountDataset`), `sheet` (data Google Spreadsheet sementara di memori tab `sheetDataset`), `demo` (`demoDataset`), dan `empty`.
+   - Menjaga Impor Link Google Sheet tetap bersifat sementara di memori tab (`hasTemporarySheet`, tidak otomatis menimpa `users/{uid}/datasets/current`), sekaligus menambahkan konfirmasi pada tombol `Muat Demo` (`confirm-demo`), `Dataset Akun` (`confirm-restore`), `Import CSV`/`Ganti CSV` (`confirm-csv` sebelum menimpa Sheet/dataset tersimpan), `Kosongkan` (`clear`), serta peringatan `beforeunload` saat Sheet sementara aktif.
+3. **`AGENTS.md`**:
+   - Mendokumentasikan bahwa impor Google Spreadsheet (`sheet` source) tetap bersifat sementara di memori tab/UID dan tidak otomatis menimpa dataset tersimpan di Firestore.
+
+### Hasil Verifikasi
+- `npm test`: **22/22 test lulus** (`0 failed`).
+- `npm run lint` (`oxlint`): **0 error**, **1 warning pra-ada** (`OverviewView.jsx`), **0 warning** pada file gabungan/terubah.
+- `npm run build` (`vite build`): **sukses** dalam 2.89s (`2212 modules transformed`).
+
+---
+
+## [Task #29] — 2026-12-10 00:19 WIB (Branch `feat/google-sheet-import`)
+
+### Ringkasan Perubahan
+Melengkapi konfirmasi dan pengaman pada seluruh operasi sensitif yang sebelumnya berpotensi menimpa atau membuang data impor tanpa sengaja (`Muat Demo`, `Import CSV`/`Ganti CSV`, penutupan modal Google Sheet, dan peringatan tutup/muat ulang tab browser).
+
+### Detail Perubahan Source Code
+1. **`src/components/ConfirmModal.jsx`**:
+   - Menambahkan prop opsional `zIndexClass = 'z-50'` agar modal konfirmasi dapat ditumpuk aman di atas modal lain (mis. konfirmasi penutupan `GoogleSheetModal` pada `z-[60]`).
+2. **`src/components/DashboardWorkspace.jsx`**:
+   - Menambahkan state `pendingCsvImport` dan dialog `confirm-csv` sebelum menimpa dataset non-demo yang sedang aktif saat mengimpor CSV baru.
+   - Menambahkan dialog `confirm-demo` sebelum mengganti dataset non-demo dengan dataset demo via tombol `Muat Demo`.
+   - Menambahkan event listener `beforeunload` ketika dataset impor sementara (`!dataset.isDemo`) sedang aktif agar browser memberi peringatan sebelum reload/tutup tab.
+   - Meneruskan prop `existingCustomDatasetName` ke `GoogleSheetModal`.
+3. **`src/components/GoogleSheetModal.jsx`**:
+   - Menambahkan state `showDiscardConfirm` untuk mengonfirmasi penutupan (`X`, `Batal`, `Esc`, klik backdrop) apabila data Sheet layak/dalam peninjauan (`shouldConfirmDiscard`) sudah diambil namun belum dimuat ke dashboard.
+   - Menampilkan konteks `Mengganti <nama dataset>` dan label tombol `Ganti & Muat ke Dashboard` saat dataset impor non-demo sedang aktif.
+
+### Hasil Verifikasi
+- `npm test`: **20/20 test lulus** (`0 failed`).
+- `npm run lint` (`oxlint`): **0 error**, **1 warning pra-ada** (`OverviewView.jsx`), **0 warning** pada file baru/terubah.
+- `npm run build` (`vite build`): **sukses** dalam 3.28s.
+
+---
+
+## [Task #28] — 2026-12-10 00:15 WIB (Branch `feat/google-sheet-import`)
+
+### Ringkasan Perubahan
+Menambahkan dialog konfirmasi sebelum mengosongkan dataset aktif (`Kosongkan`) di workspace dengan mengekstrak komponen modal konfirmasi bersama agar konsisten dengan dialog konfirmasi keluar.
+
+### Detail Perubahan Source Code
+1. **`src/components/ConfirmModal.jsx`** *(File Baru)*:
+   - Mengimplementasikan komponen modal konfirmasi frosted-glass generik (`glass-card`, `glass-button`, tombol Escape & klik backdrop) agar dapat dipakai ulang untuk berbagai aksi sensitif.
+2. **`src/components/LogoutConfirmModal.jsx`**:
+   - Direfaktor memakai `ConfirmModal` sehingga tidak ada duplikasi markup dialog konfirmasi.
+3. **`src/components/DashboardWorkspace.jsx`**:
+   - Mengubah aksi `onClearDataset` pada `TopHeader` agar membuka panel konfirmasi (`onPanelChange('clear')`), dan merender `ConfirmModal` dengan informasi nama dataset aktif serta jumlah baris sebelum memanggil `handleClearDataset`.
+
+### Hasil Verifikasi
+- `npm test`: **20/20 test lulus** (`0 failed`).
+- `npm run lint` (`oxlint`): **0 error**, **1 warning pra-ada** (`OverviewView.jsx`), **0 warning** pada file baru/terubah.
+- `npm run build` (`vite build`): **sukses** dalam 2.71s.
+
+---
+
+## [Task #27] — 2026-12-10 00:12 WIB (Branch `feat/google-sheet-import`)
+
+### Ringkasan Perubahan
+Audit fungsional dan pengujian integrasi E2E pada data impor Google Spreadsheet/Form di seluruh modul statistik dan tampilan dashboard, disertai perbaikan 4 kasus tepi (*edge case*) yang ditemukan.
+
+### Detail Perubahan Source Code
+1. **`src/utils/csvHelper.js`**:
+   - Mengekspor helper `stripTimeSuffix(rawValue)` untuk memotong akhiran waktu/zona waktu pada `Timestamp` Google Form termasuk pemisah koma (mis. `09/12/2026, 23.45.12 WIB`).
+2. **`src/utils/googleSheetHelper.js`**:
+   - Memperbarui `parseGoogleSheetUrl` agar mendukung tautan Chrome multi-akun Google (`/spreadsheets/u/0/d/...`).
+   - Memakai ulang `stripTimeSuffix` di `inferPreferMonthFirst`.
+3. **`src/components/dashboard/ChiSquareView.jsx`**:
+   - Memperbaiki tampilan kartu statistik uji saat `chi.isValid === false` (misalnya ketika kolom `urgensi`/`status` dari Google Form hanya memiliki satu nilai default) agar menampilkan `—` dan keputusan `Tidak Dapat Diuji` ketimbang menyesatkan sebagai `Gagal Tolak H₀`.
+4. **`src/components/dashboard/DatasetExplorerView.jsx`**:
+   - Menambahkan pengamanan *effective filter* (`effectiveProdi`, `effectiveAngkatan`, `effectiveKategori`, `effectiveStatus`) agar pergantian atau impor ulang dataset dengan subset domain berbeda tidak menyisakan nilai filter usang (`0 baris`).
+5. **`tests/importedWorkflowE2E.test.js`** *(File Baru)*:
+   - Menambahkan 2 pengujian integrasi E2E yang memverifikasi alur URL multi-akun, timestamp `WIB`, sheet minggu tunggal dengan status/urgensi default, sheet multi-minggu berkolom tertukar, round-trip CSV, serta keakuratan keluaran seluruh fungsi di `statsEngine.js`.
+
+### Hasil Verifikasi
+- `npm test`: **20/20 test lulus** (`0 failed`).
+- `npm run lint` (`oxlint`): **0 error**, **1 warning pra-ada** (`OverviewView.jsx`), **0 warning** pada file terdampak.
+- `npm run build` (`vite build`): **sukses** dalam 2.12s.
+- Browser DevTools otomatis tidak tersambung (`DevToolsActivePort` belum aktif pada Chrome user).
+
+---
+
+## [Task #26] — 2026-12-09 23:48 WIB (Branch `feat/google-sheet-import`)
+
+### Ringkasan Perubahan
+Penyempurnaan mekanisme impor Google Spreadsheet agar mampu menyesuaikan kolom berbasis pola isi data (termasuk memulihkan kolom yang tertukar tempat atau memakai header umum), menegakkan validasi domain ketat terhadap konfigurasi Firestore, menolak data yang tidak layak pakai secara eksplisit, serta menampilkan seluruh state alur keputusan pada UI modal dan sinkronisasi ulang.
+
+### Detail Perubahan Source Code
+1. **`src/utils/csvHelper.js`**:
+   - Menambahkan dan mengekspor helper `validateCohortYear(rawValue, angkatanDomain)` untuk memeriksa kelayakan tahun angkatan berbasis rentang domain Firestore.
+   - Memperluas `parseAspirasiCSV` dengan opsi `strictDomains` serta pelaporan multi-kolom bermasalah per baris dan metrik `meta.invalidRowCount`.
+2. **`src/utils/googleSheetHelper.js`**:
+   - Mengekspor `SHEET_WORKFLOW_STATES` (`idle`, `fetching`, `rejected_access`, `validating`, `needs_review`, `rejected_unusable`, `accepted_ready`) dan `FIELD_DISPLAY_NAMES`.
+   - Menambahkan `profileColumnByContent`, algoritma penugasan optimal `solveMaxWeightAssignment` (Hungarian), serta `inspectSheetColumnMapping` untuk mengenali header asing/umum berdasarkan isi sel dan memulihkan kolom yang tertukar secara otomatis.
+   - Memperbarui `validateAndConvertSheetRows` agar mengaktifkan `strictDomains: true` serta menambahkan `evaluateSheetSubmission` untuk mengevaluasi konflik kolom, kelayakan struktur Sheet, tingkat pelanggaran domain, daftar penyesuaian otomatis, dan status per kolom (`fieldStatus`).
+3. **`src/components/GoogleSheetModal.jsx`**:
+   - Menampilkan badge state aktif di header modal (`Menunggu Tautan`, `Mengambil Data`, `Ditolak · Akses`, `Memeriksa Data`, `Perlu Penyesuaian`, `Ditolak · Tidak Layak`, `Diterima · Siap Dimuat`).
+   - Menambahkan banner penolakan tegas (`REJECTED_ACCESS` / `REJECTED_UNUSABLE`), banner penyesuaian (`NEEDS_REVIEW`), kotak `Penyesuaian Otomatis Diterapkan`, badge status diagnostik di tiap kartu kolom, dan membatasi tombol `Muat ke Dashboard` serta `Unduh CSV Terstandar` hanya pada state `accepted_ready`.
+4. **`src/components/DashboardWorkspace.jsx`**:
+   - Memperbarui `handleApplyGoogleSheet` dan `handleRefreshSheet` agar menolak sinkronisasi ulang ketika kolom sebelumnya hilang atau baris terbaru melanggar domain, sembari tetap mempertahankan dataset valid yang sedang aktif.
+5. **`tests/googleSheetHelper.test.js`**:
+   - Menambahkan 2 unit test (`inspectSheetColumnMapping & evaluateSheetSubmission` untuk pemulihan kolom ketukar + header umum, serta penolakan Sheet tidak relevan, domain tidak valid, dan konflik kolom ganda).
+
+### Hasil Verifikasi
+- `npm test`: **18/18 test lulus** (`0 failed`).
+- `npm run lint` (`oxlint`): **0 error**, **1 warning pra-ada** (`OverviewView.jsx`), **0 warning** pada seluruh file yang ditambahkan/diubah.
+- `npm run build` (`vite build`): **sukses** dalam 2.69s.
+
+---
+
+## [Task #25] — 2026-12-09 23:25 WIB (Branch `feat/google-sheet-import`)
+
+### Ringkasan Perubahan
+Implementasi fitur **Impor Link Google Spreadsheet (Respons Google Form)** di branch terpisah `feat/google-sheet-import` (berangkat dari `main` setelah PR #3) agar pengurus Advokastra dapat menempelkan URL Google Sheet publik/terpublikasi, memetakan kolom secara otomatis maupun manual, melihat pratinjau tervalidasi, menyinkronkan ulang data (*Refresh*), dan memuatnya ke workspace tanpa menyentuh Firestore atau `main`.
+
+### Detail Perubahan Source Code
+1. **`src/utils/csvHelper.js`**:
+   - Mengekspor dan memperluas `parseNormalizedDate(rawDate, options)` untuk mendukung `Timestamp` Google Form (termasuk jam, AM/PM, zona waktu seperti `WIB`) serta opsi `preferMonthFirst` (`MM/DD/YYYY` vs `DD/MM/YYYY`).
+   - Memperbarui `parseAspirasiCSV(input, options)` agar meneruskan opsi `preferMonthFirst` ke parser tanggal.
+   - Mengekspor helper `triggerCsvDownload(csvContent, filename)` untuk berbagi mekanisme unduhan CSV antara `downloadCSVTemplate` dan ekspor CSV terstandar hasil konversi Google Sheet.
+2. **`src/utils/googleSheetHelper.js`** *(File Baru)*:
+   - Mengimplementasikan `parseGoogleSheetUrl`, `parseRawSheetCsv`, `fetchGoogleSheetCsv` (endpoint `/gviz/tq?tqx=out:csv` dan `/pub?output=csv` dengan `credentials: 'omit'` serta penolakan respons HTML/halaman login saat sheet privat).
+   - Mengimplementasikan `suggestSheetColumnMapping`, `inferPreferMonthFirst`, `buildStandardCsvFromSheet`, dan `validateAndConvertSheetRows` yang menormalisasi label Prodi/Angkatan/Kategori/Urgensi/Status sesuai kontrak `analysisConfig` dan `csvTemplate.columns` dari Firestore serta mengisi default terkonfigurasi (`status`/`urgensi`/`minggu_ke`/`durasi_hari`) bila tidak tersedia di Google Form.
+3. **`src/components/GoogleSheetModal.jsx`** *(File Baru)*:
+   - Modal 2 langkah (Input URL Google Sheet + label dataset opsional -> Pemetaan kolom otomatis/manual, opsi nilai default, inferensi format tanggal, pratinjau 3 baris tervalidasi, tombol **Unduh CSV Terstandar**, dan **Muat ke Dashboard**).
+4. **`src/components/DashboardWorkspace.jsx`**, **`src/components/TopHeader.jsx`**, **`src/components/Sidebar.jsx`**:
+   - Menambahkan tombol aksi **Link Sheet** dan tombol **Refresh** kondisional saat dataset aktif berasal dari Google Spreadsheet.
+   - Menyimpan metadata sinkronisasi sheet secara sementara di memori tab & terikat UID (`sheetSyncState`), memicu modal via `openPanel === 'sheet'`, dan menambahkan pintasan `Impor Link Google Sheet` pada empty state workspace.
+5. **`tests/googleSheetHelper.test.js`** *(File Baru)*:
+   - Menambahkan 4 unit test (`parseNormalizedDate`, `parseGoogleSheetUrl`, `fetchGoogleSheetCsv`, `suggestSheetColumnMapping` & `validateAndConvertSheetRows`).
+
+### Hasil Verifikasi
+- `npm test`: **16/16 test lulus** (`0 failed`).
+- `npm run lint` (`oxlint`): **0 error**, **1 warning pra-ada** (`OverviewView.jsx`), **0 warning** pada seluruh file baru/terubah.
+- `npm run build` (`vite build`): **sukses** dalam 2.71s.
+
+---
+
 ## [Task #24] — 2026-12-09 21:40 WIB (Branch `feat/ui-landing-tone`)
 **Judul:** Rekonstruksi Navbar & Konten Bawah Hero pada `LandingPage.jsx`
 

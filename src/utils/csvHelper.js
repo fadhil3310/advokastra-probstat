@@ -15,14 +15,48 @@ function resolveCsvConfig(options = {}) {
       Array.isArray(options.requiredColumns) && options.requiredColumns.length > 0
         ? options.requiredColumns
         : [],
+    domains,
     lookups: {
       prodi: createLookup(domains.prodi),
       kategori: createLookup(domains.kategori),
       urgensi: createLookup(domains.urgensi),
       status: createLookup(domains.status),
     },
+    strictDomains: Boolean(options.strictDomains),
     pendingStatus: String(options.pendingStatus ?? ''),
   };
+}
+
+/**
+ * Memeriksa apakah nilai angkatan valid secara domain/rentang tahun mahasiswa aktif
+ * (mendukung nilai di `domains.angkatan` serta tahun cohort di sekitarnya).
+ * @param {string} rawValue
+ * @param {string[]} [angkatanDomain]
+ * @returns {{ valid: boolean, exactDomain: boolean }}
+ */
+export function validateCohortYear(rawValue, angkatanDomain = []) {
+  const trimmed = String(rawValue ?? '').trim();
+  if (!/^\d{4}$/.test(trimmed)) {
+    return { valid: false, exactDomain: false };
+  }
+
+  const domainStrings = (Array.isArray(angkatanDomain) ? angkatanDomain : []).map(String);
+  if (domainStrings.includes(trimmed)) {
+    return { valid: true, exactDomain: true };
+  }
+
+  const domainYears = domainStrings
+    .map((item) => Number(item))
+    .filter((yr) => Number.isInteger(yr) && yr >= 1990 && yr <= 2100);
+
+  const year = Number(trimmed);
+  if (domainYears.length > 0) {
+    const minYear = Math.min(...domainYears) - 2;
+    const maxYear = Math.max(...domainYears) + 2;
+    return { valid: year >= minYear && year <= maxYear, exactDomain: false };
+  }
+
+  return { valid: year >= 1990 && year <= 2100, exactDomain: false };
 }
 
 /**
@@ -60,30 +94,62 @@ export function detectCsvDelimiter(csvText) {
 }
 
 /**
- * Memvalidasi dan menormalkan string tanggal ke format `YYYY-MM-DD` serta mengembalikan timestamp UTC.
- * Mendukung `YYYY-MM-DD`, `YYYY/MM/DD`, `DD/MM/YYYY`, dan `DD-MM-YYYY`.
+ * Membuang akhiran waktu/zona waktu pada Timestamp Google Form (mis. ` 14:30:00 PM`, `, 23.45.12 WIB`, `T08:00:00Z`).
+ * @param {string} rawValue
+ * @returns {string}
+ */
+export function stripTimeSuffix(rawValue) {
+  return String(rawValue ?? '')
+    .trim()
+    .replace(
+      /(?:\s*,\s*|[T\s]+)\d{1,2}[:.]\d{2}(?:[:.]\d{2}(?:\.\d+)?)?(?:\s*(?:AM|PM))?(?:\s*(?:WIB|WITA|WIT|GMT[+-]\d{1,2}(?::?\d{2})?|Z|[+-]\d{2}:?\d{2}))?$/i,
+      ''
+    )
+    .trim();
+}
+
+/**
+ * Memvalidasi dan menormalkan string tanggal (termasuk format Timestamp Google Form) ke `YYYY-MM-DD`.
+ * Mendukung `YYYY-MM-DD`, `YYYY/MM/DD`, `DD/MM/YYYY`, `DD-MM-YYYY`, `MM/DD/YYYY`, dan akhiran jam.
  * @param {string} rawDate
+ * @param {{ preferMonthFirst?: boolean }} [options]
  * @returns {{ iso: string, timestamp: number } | null}
  */
-function parseNormalizedDate(rawDate) {
+export function parseNormalizedDate(rawDate, options = {}) {
   const value = String(rawDate ?? '').trim();
   if (!value) return null;
+
+  const datePart = stripTimeSuffix(value);
 
   let year;
   let month;
   let day;
 
-  const isoMatch = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(value);
-  const idMatch = /^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/.exec(value);
+  const isoMatch = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(datePart);
+  const slashMatch = /^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/.exec(datePart);
 
   if (isoMatch) {
     year = Number(isoMatch[1]);
     month = Number(isoMatch[2]);
     day = Number(isoMatch[3]);
-  } else if (idMatch) {
-    day = Number(idMatch[1]);
-    month = Number(idMatch[2]);
-    year = Number(idMatch[3]);
+  } else if (slashMatch) {
+    const first = Number(slashMatch[1]);
+    const second = Number(slashMatch[2]);
+    year = Number(slashMatch[3]);
+
+    if (second > 12 && first <= 12) {
+      month = first;
+      day = second;
+    } else if (first > 12 && second <= 12) {
+      day = first;
+      month = second;
+    } else if (options.preferMonthFirst) {
+      month = first;
+      day = second;
+    } else {
+      day = first;
+      month = second;
+    }
   } else {
     return null;
   }
@@ -162,7 +228,8 @@ function canonicalizeValue(raw, lookupMap) {
  * }>}
  */
 export async function parseAspirasiCSV(input, options = {}) {
-  const { requiredColumns, lookups, pendingStatus } = resolveCsvConfig(options);
+  const { requiredColumns, domains, lookups, strictDomains, pendingStatus } =
+    resolveCsvConfig(options);
   if (requiredColumns.length === 0) {
     throw new Error('Konfigurasi requiredColumns dari Firestore belum tersedia.');
   }
@@ -267,6 +334,7 @@ export async function parseAspirasiCSV(input, options = {}) {
   const stagedRows = [];
   let minTimestamp = Infinity;
   let hasMissingWeek = !headers.includes('minggu_ke');
+  let invalidRowCount = 0;
 
   rows.forEach((rawRow, index) => {
     const csvLine = index + 2; // +1 header, +1 1-based index
@@ -276,18 +344,20 @@ export async function parseAspirasiCSV(input, options = {}) {
 
     if (rowMissing.length > 0) {
       errors.push(`Baris ${csvLine}: Kolom wajib kosong (${rowMissing.join(', ')}).`);
+      invalidRowCount += 1;
       return;
     }
 
-    const parsedDate = parseNormalizedDate(rawRow.tanggal);
+    let rowHasError = false;
+    const parsedDate = parseNormalizedDate(rawRow.tanggal, {
+      preferMonthFirst: Boolean(options.preferMonthFirst),
+    });
     if (!parsedDate) {
       errors.push(
         `Baris ${csvLine}: Format tanggal "${rawRow.tanggal}" tidak valid (gunakan YYYY-MM-DD).`
       );
-      return;
-    }
-
-    if (parsedDate.timestamp < minTimestamp) {
+      rowHasError = true;
+    } else if (parsedDate.timestamp < minTimestamp) {
       minTimestamp = parsedDate.timestamp;
     }
 
@@ -297,6 +367,34 @@ export async function parseAspirasiCSV(input, options = {}) {
     const urgensi = canonicalizeValue(rawRow.urgensi, lookups.urgensi);
     const status = canonicalizeValue(rawRow.status, lookups.status);
 
+    if (strictDomains) {
+      const domainFields = [
+        ['prodi', prodi, lookups.prodi, domains.prodi],
+        ['kategori', kategori, lookups.kategori, domains.kategori],
+        ['urgensi', urgensi, lookups.urgensi, domains.urgensi],
+        ['status', status, lookups.status, domains.status],
+      ];
+
+      for (const [fieldName, resolvedVal, lookupMap, allowedList] of domainFields) {
+        if (lookupMap.size > 0 && !lookupMap.has(resolvedVal.toLowerCase())) {
+          errors.push(
+            `Baris ${csvLine}: Nilai ${fieldName} "${rawRow[fieldName]}" tidak valid (harus salah satu dari: ${(allowedList ?? []).join(', ')}).`
+          );
+          rowHasError = true;
+        }
+      }
+
+      if (!validateCohortYear(angkatan, domains.angkatan).valid) {
+        const exampleList = Array.isArray(domains.angkatan) && domains.angkatan.length > 0
+          ? domains.angkatan.join(', ')
+          : '4 digit tahun (mis. 2024)';
+        errors.push(
+          `Baris ${csvLine}: Nilai angkatan "${rawRow.angkatan}" tidak valid (gunakan tahun angkatan valid, mis. ${exampleList}).`
+        );
+        rowHasError = true;
+      }
+    }
+
     let mingguKe = null;
     if (headers.includes('minggu_ke') && String(rawRow.minggu_ke ?? '').trim() !== '') {
       const parsedWeek = Number(String(rawRow.minggu_ke).trim());
@@ -304,9 +402,10 @@ export async function parseAspirasiCSV(input, options = {}) {
         errors.push(
           `Baris ${csvLine}: Nilai minggu_ke "${rawRow.minggu_ke}" harus berupa bilangan bulat >= 1.`
         );
-        return;
+        rowHasError = true;
+      } else {
+        mingguKe = parsedWeek;
       }
-      mingguKe = parsedWeek;
     } else {
       hasMissingWeek = true;
     }
@@ -326,9 +425,15 @@ export async function parseAspirasiCSV(input, options = {}) {
         errors.push(
           `Baris ${csvLine}: Nilai durasi_hari "${rawRow.durasi_hari}" harus berupa bilangan bulat non-negatif atau kosong.`
         );
-        return;
+        rowHasError = true;
+      } else {
+        durasiHari = parsedDur;
       }
-      durasiHari = parsedDur;
+    }
+
+    if (rowHasError || !parsedDate) {
+      invalidRowCount += 1;
+      return;
     }
 
     const rawId = String(rawRow.id ?? '').trim();
@@ -361,6 +466,7 @@ export async function parseAspirasiCSV(input, options = {}) {
       meta: {
         totalRows: rows.length,
         validRows: 0,
+        invalidRowCount,
         delimiter: actualDelimiter,
         missingColumns: [],
         autoCalculatedWeeks: false,
@@ -395,6 +501,7 @@ export async function parseAspirasiCSV(input, options = {}) {
     meta: {
       totalRows: rows.length,
       validRows: normalizedData.length,
+      invalidRowCount: 0,
       delimiter: actualDelimiter,
       missingColumns: [],
       autoCalculatedWeeks,
@@ -425,18 +532,11 @@ export function generateCSVTemplate(templateConfig, delimiter = ',') {
 }
 
 /**
- * Mengunduh file template CSV (`template_aspirasi_advokastra.csv`) di browser.
+ * Memicu unduhan file CSV ber-BOM UTF-8 di browser.
+ * @param {string} csvContent
  * @param {string} filename
- * @param {',' | ';'} delimiter
- * @returns {string} Konten CSV yang dihasilkan
  */
-export function downloadCSVTemplate(templateConfig, delimiter = ',') {
-  const filename = templateConfig?.filename;
-  if (!filename) {
-    throw new Error('Nama file template dari Firestore belum tersedia.');
-  }
-  const csvContent = generateCSVTemplate(templateConfig, delimiter);
-
+export function triggerCsvDownload(csvContent, filename) {
   if (typeof document !== 'undefined' && typeof Blob !== 'undefined') {
     const blob = new Blob([`\uFEFF${csvContent}`], {
       type: 'text/csv;charset=utf-8;',
@@ -451,6 +551,20 @@ export function downloadCSVTemplate(templateConfig, delimiter = ',') {
     document.body.removeChild(link);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+}
 
+/**
+ * Mengunduh file template CSV (`template_aspirasi_advokastra.csv`) di browser.
+ * @param {string} filename
+ * @param {',' | ';'} delimiter
+ * @returns {string} Konten CSV yang dihasilkan
+ */
+export function downloadCSVTemplate(templateConfig, delimiter = ',') {
+  const filename = templateConfig?.filename;
+  if (!filename) {
+    throw new Error('Nama file template dari Firestore belum tersedia.');
+  }
+  const csvContent = generateCSVTemplate(templateConfig, delimiter);
+  triggerCsvDownload(csvContent, filename);
   return csvContent;
 }

@@ -29,6 +29,7 @@ Aspiration fields are `id`, `tanggal`, `minggu_ke`, `prodi`, `angkatan`, `katego
 - Pass Firestore-loaded configuration into helpers/components. Do not reintroduce duplicate arrays for prodi, category, urgency, status, confidence levels, or alpha levels.
 - The public landing preview uses only the demo dataset. Signed-in workspaces restore the current Firebase UID's saved dataset and load the demo on request.
 - Successful CSV imports replace the account's saved dataset after Firestore commits the import. Keep demo and workspace clearing actions local to the current view.
+- Google Spreadsheet link imports (`sheet` source) remain temporary in-memory analysis datasets scoped to the current Firebase UID and browser tab; do not persist them to Firestore automatically unless explicitly requested.
 - The workspace keeps the LLM API key in memory. Summary generation is initiated by the signed-in user and sends group statistics and bounded report excerpts to the selected provider. Reuse cached summaries when the group contents match.
 - Do not place service-account JSON or private keys in the repository. `.env.local`, `.env`, and service-account files are ignored.
 
