@@ -4,12 +4,13 @@
   --font-sans: "Geist", "Inter", system-ui, sans-serif;
   --font-mono: "Geist Mono", "JetBrains Mono", monospace;
 
-  --color-canvas: #fafafa;
+  --color-canvas: #f6f9fd;
   --color-surface: #ffffff;
-  --color-border: #e4e4e7;
-  --color-ink: #09090b;
-  --color-muted: #71717a;
+  --color-border: #dbe4ef;
+  --color-ink: #0d1b2d;
+  --color-muted: #64748b;
   --color-accent: #f97316;
+  --color-teal-accent: #0d9488;
 }
 
 :root {
@@ -710,6 +711,194 @@ html[data-ios-transition-scope="tab"][data-ios-transition-direction="back"]
 
 .glass-button:active:not(:disabled) {
   transform: translateY(0) scale(0.985);
+}
+
+.glass-button-sm {
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+}
+
+.glass-button-sm.glass-button-dark {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 26%),
+    inset 0 -1px 0 rgb(0 0 0 / 26%),
+    0 2px 4px rgb(15 23 42 / 18%),
+    0 6px 14px rgb(15 23 42 / 20%);
+}
+
+.glass-button-sm.glass-button-light {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 95%),
+    inset 0 -1px 0 rgb(148 163 184 / 14%),
+    0 1px 3px rgb(15 23 42 / 7%),
+    0 5px 12px rgb(15 23 42 / 7%);
+}
+
+.glass-button-sm:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.glass-button-sm.glass-button-dark:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 32%),
+    inset 0 -1px 0 rgb(0 0 0 / 26%),
+    0 3px 6px rgb(15 23 42 / 20%),
+    0 10px 20px rgb(15 23 42 / 26%);
+}
+
+.glass-button-sm.glass-button-light:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 white,
+    inset 0 -1px 0 rgb(148 163 184 / 16%),
+    0 2px 5px rgb(15 23 42 / 8%),
+    0 8px 16px rgb(15 23 42 / 10%);
+}
+
+.app-atmosphere {
+  position: relative;
+  background-color: #eaf3fb;
+  background-image:
+    radial-gradient(680px circle at 10% 8%, rgb(251 146 60 / 15%), transparent 64%),
+    radial-gradient(760px circle at 92% 14%, rgb(45 212 191 / 16%), transparent 65%),
+    radial-gradient(960px circle at 54% -8%, rgb(147 197 253 / 52%), transparent 68%),
+    linear-gradient(180deg, #e3effb 0%, #eff6fd 45%, #f8fafc 100%);
+}
+
+.app-atmosphere::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, rgb(148 163 184 / 16%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(148 163 184 / 16%) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black 46%, transparent 96%);
+  -webkit-mask-image: linear-gradient(to bottom, black 46%, transparent 96%);
+}
+
+.app-atmosphere::after {
+  content: "";
+  position: fixed;
+  inset: -12% -8% 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    conic-gradient(
+      from 198deg at 72% -4%,
+      transparent 0deg 10deg,
+      rgb(251 146 60 / 10%) 12deg 19deg,
+      transparent 21deg 30deg,
+      rgb(255 255 255 / 58%) 32deg 38deg,
+      transparent 40deg 50deg,
+      rgb(45 212 191 / 10%) 52deg 60deg,
+      transparent 62deg 90deg
+    );
+  filter: blur(18px);
+  mask-image: linear-gradient(to bottom, black 0%, black 58%, transparent 92%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 58%, transparent 92%);
+}
+
+.landing-lower-atmosphere {
+  position: relative;
+  overflow: hidden;
+  background-color: #f4f8fd;
+  background-image:
+    radial-gradient(660px circle at 8% 22%, rgb(45 212 191 / 14%), transparent 65%),
+    radial-gradient(680px circle at 92% 48%, rgb(251 146 60 / 13%), transparent 65%),
+    radial-gradient(760px circle at 24% 84%, rgb(147 197 253 / 36%), transparent 68%),
+    linear-gradient(180deg, #ffffff 0%, #eff6fd 18%, #f4f8fd 62%, #ffffff 100%);
+}
+
+.landing-lower-atmosphere::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, rgb(148 163 184 / 13%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(148 163 184 / 13%) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 85%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 85%, transparent 100%);
+}
+
+.dash-shell {
+  border: 1px solid rgb(255 255 255 / 86%);
+  background:
+    linear-gradient(155deg, rgb(255 255 255 / 62%), rgb(241 245 249 / 46%)),
+    radial-gradient(circle at 12% 0%, rgb(255 255 255 / 66%), transparent 48%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 96%),
+    inset 0 -1px 0 rgb(148 163 184 / 12%),
+    0 16px 40px rgb(15 23 42 / 7%);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+}
+
+.dash-card {
+  border: 1px solid rgb(255 255 255 / 88%);
+  background:
+    linear-gradient(155deg, rgb(255 255 255 / 88%), rgb(248 250 252 / 74%)),
+    radial-gradient(circle at 16% 0%, rgb(255 255 255 / 78%), transparent 52%);
+  box-shadow:
+    0 0 0 1px rgb(148 163 184 / 15%),
+    inset 0 1px 0 rgb(255 255 255 / 96%),
+    0 8px 24px rgb(15 23 42 / 5.5%);
+}
+
+.dash-card-hover {
+  transition:
+    transform 170ms ease,
+    box-shadow 170ms ease,
+    border-color 170ms ease;
+}
+
+.dash-card-hover:hover {
+  border-color: white;
+  box-shadow:
+    0 0 0 1px rgb(148 163 184 / 22%),
+    inset 0 1px 0 white,
+    0 12px 28px rgb(15 23 42 / 8%);
+  transform: translateY(-1px);
+}
+
+.dash-card-subtle {
+  border: 1px solid rgb(203 213 225 / 58%);
+  background: linear-gradient(155deg, rgb(255 255 255 / 68%), rgb(241 245 249 / 48%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 92%);
+}
+
+.dash-insight {
+  border: 1px solid rgb(203 213 225 / 62%);
+  border-left-width: 3px;
+  background: linear-gradient(145deg, rgb(255 255 255 / 80%), rgb(248 250 252 / 60%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 94%);
+}
+
+.dash-pill-track {
+  border: 1px solid rgb(203 213 225 / 64%);
+  background: rgb(241 245 249 / 68%);
+  box-shadow: inset 0 1px 2px rgb(15 23 42 / 4%);
+}
+
+.dash-input {
+  border: 1px solid rgb(203 213 225 / 80%);
+  background-color: rgb(255 255 255 / 88%);
+  color: #0d1b2d;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.dash-input:focus {
+  border-color: #263950;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgb(38 57 80 / 10%);
+  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

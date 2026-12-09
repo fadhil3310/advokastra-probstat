@@ -51,7 +51,7 @@ function App() {
   const [demoError, setDemoError] = useState(null);
   const [motion, setMotion] = useState(null);
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [openDashboardPanel, setOpenDashboardPanel] = useState(null);
   const [notification, setNotification] = useState(null);
 
   const viewTransitionRef = useRef(null);
@@ -68,14 +68,14 @@ function App() {
     const unsubscribeAuth = observeAuthState((user) => {
       if (currentUid && currentUid !== user?.uid) {
         skipIOSViewTransition();
-        setIsDrawerOpen(false);
+        setOpenDashboardPanel(null);
       }
       currentUid = user?.uid;
       setAuthUser(user);
     });
     const handleHistoryChange = () => {
       skipIOSViewTransition();
-      setIsDrawerOpen(false);
+      setOpenDashboardPanel(null);
     };
     window.addEventListener('popstate', handleHistoryChange);
     let cancelled = false;
@@ -159,7 +159,7 @@ function App() {
 
     runIOSViewTransition('page', direction, (useFallback) => {
       setMotion({ scope: 'page', direction, fallback: useFallback });
-      setIsDrawerOpen(false);
+      setOpenDashboardPanel(null);
       navigate(pageUrl(nextView, tab), { replace });
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
@@ -309,7 +309,7 @@ function App() {
       {authUser && applicationConfig && (
         <DashboardWorkspace
           key={authUser.uid}
-          visible={view === 'dashboard' && !isSigningOut}
+          visible={view === 'dashboard'}
           authUser={authUser}
           activeTab={activeTab}
           menuTitle={MENU_TITLES[activeTab]}
@@ -321,9 +321,9 @@ function App() {
           onSelectTab={handleSelectTab}
           onBackToLanding={() => transitionToView('landing')}
           onLogout={handleLogout}
-          isDrawerOpen={isDrawerOpen}
-          onOpenDrawer={() => setIsDrawerOpen(true)}
-          onCloseDrawer={() => setIsDrawerOpen(false)}
+          isSigningOut={isSigningOut}
+          openPanel={openDashboardPanel}
+          onPanelChange={setOpenDashboardPanel}
         />
       )}
     </>

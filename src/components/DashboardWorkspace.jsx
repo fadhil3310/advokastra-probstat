@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 import DatasetDrawer from './DatasetDrawer';
+import LogoutConfirmModal from './LogoutConfirmModal';
 import Sidebar from './Sidebar';
 import TopHeader from './TopHeader';
 import TopProgressBar from './TopProgressBar';
@@ -36,9 +37,9 @@ function DashboardWorkspace({
   onSelectTab,
   onBackToLanding,
   onLogout,
-  isDrawerOpen,
-  onOpenDrawer,
-  onCloseDrawer,
+  isSigningOut,
+  openPanel,
+  onPanelChange,
 }) {
   const [dataset, setDataset] = useState(null);
   const [isImporting, setIsImporting] = useState(false);
@@ -131,13 +132,15 @@ function DashboardWorkspace({
   const handleClearDataset = () => {
     setDataset(null);
     setNotification(null);
-    onCloseDrawer();
+    onPanelChange(null);
   };
 
-  const handleLogout = async () => {
+  const handleConfirmLogout = async () => {
+    if (isSigningOut) return;
     try {
       await onLogout();
     } catch (error) {
+      onPanelChange(null);
       setNotification({
         type: 'error',
         title: 'Gagal keluar dari Firebase',
@@ -151,49 +154,52 @@ function DashboardWorkspace({
   const NotificationIcon = notification?.type === 'error' ? AlertCircle : CheckCircle2;
 
   return (
-    <div className={`ios-page ${pageAnimationClass} flex min-h-screen flex-col bg-[#FAFAFA] text-[#09090B] md:flex-row`}>
+    <div className={`ios-page ${pageAnimationClass} app-atmosphere flex min-h-screen flex-col text-[#0D1B2D] md:flex-row`}>
       <TopProgressBar active={isImporting} message={isImporting ? 'Memproses file CSV...' : null} />
       <Sidebar
         activeTab={activeTab}
         onSelectTab={onSelectTab}
         onBackToLanding={onBackToLanding}
-        onLogout={handleLogout}
+        onLogout={() => onPanelChange('logout')}
         onImportCSV={handleImportCSV}
         isImporting={isImporting}
-        onOpenDrawer={onOpenDrawer}
+        onOpenDrawer={() => onPanelChange('dataset')}
+        isMobileOpen={openPanel === 'navigation'}
+        onCloseMobile={() => onPanelChange(null)}
         authUser={authUser}
         datasetName={datasetName}
         rowCount={rows.length}
       />
 
-      <div className="flex min-w-0 flex-1 p-2.5 md:pl-0">
-        <main className="flex min-h-full w-full flex-1 flex-col rounded-xl border border-zinc-200 bg-white">
+      <div className="relative z-10 flex min-w-0 flex-1 p-1.5 sm:p-2.5 md:pl-0">
+        <main className="dash-shell flex min-h-full w-full flex-1 flex-col rounded-xl sm:rounded-2xl">
           <TopHeader
             menuTitle={menuTitle}
             contextLabel={contextLabel}
             isImporting={isImporting}
             isDemoLoading={!demoDataset && !demoError}
+            onOpenMobileNav={() => onPanelChange('navigation')}
             onImportCSV={handleImportCSV}
             onDownloadTemplate={handleDownloadTemplate}
             onLoadDemo={dataset?.isDemo ? undefined : handleLoadDemo}
             onClearDataset={dataset ? handleClearDataset : undefined}
           />
 
-          <div className="flex-1 p-6">
+          <div className="flex-1 p-3.5 sm:p-6">
             {notification && (
               <div
                 role={notification.type === 'error' ? 'alert' : 'status'}
-                className="mb-5 flex items-start justify-between gap-4 rounded-lg border border-zinc-200 bg-[#FAFAFA] px-4 py-3"
+                className="dash-card-subtle mb-5 flex items-start justify-between gap-4 rounded-xl px-4 py-3"
               >
                 <div className="flex items-start gap-2.5">
                   <NotificationIcon
                     aria-hidden="true"
-                    className={`mt-0.5 h-4 w-4 shrink-0 ${notification.type === 'error' ? 'text-red-600' : 'text-emerald-600'}`}
+                    className={`mt-0.5 h-4 w-4 shrink-0 ${notification.type === 'error' ? 'text-red-600' : 'text-teal-600'}`}
                   />
                   <div className="space-y-0.5">
-                    <p className="text-xs font-medium text-zinc-900">{notification.title}</p>
+                    <p className="text-xs font-medium text-slate-900">{notification.title}</p>
                     {notification.details?.length > 0 && (
-                      <ul className="space-y-0.5 text-xs text-zinc-500">
+                      <ul className="space-y-0.5 text-xs text-slate-600">
                         {notification.details.map((message, index) => <li key={index}>{message}</li>)}
                       </ul>
                     )}
@@ -203,7 +209,7 @@ function DashboardWorkspace({
                 <button
                   type="button"
                   onClick={() => setNotification(null)}
-                  className="cursor-pointer rounded p-0.5 text-zinc-400 transition-colors hover:bg-zinc-200/60 hover:text-zinc-700"
+                  className="cursor-pointer rounded p-0.5 text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-700"
                   aria-label="Tutup notifikasi"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -215,9 +221,9 @@ function DashboardWorkspace({
               {dataset ? (
                 <AnalysisView dataset={rows} datasetName={datasetName} analysisConfig={analysisConfig} />
               ) : (
-                <div className="rounded-xl border border-dashed border-zinc-200 px-6 py-12 text-center">
-                  <h2 className="text-sm font-semibold text-zinc-900">Belum ada dataset</h2>
-                  <p className="mt-2 text-sm text-zinc-600">
+                <div className="dash-card-subtle rounded-xl px-6 py-12 text-center">
+                  <h2 className="text-sm font-semibold text-[#0D1B2D]">Belum ada dataset</h2>
+                  <p className="mt-2 text-sm text-slate-600">
                     Impor CSV untuk menganalisis data Anda, atau pilih Muat Demo untuk mencoba dasbor.
                   </p>
                 </div>
@@ -228,10 +234,18 @@ function DashboardWorkspace({
       </div>
 
       <DatasetDrawer
-        isOpen={isDrawerOpen}
-        onClose={onCloseDrawer}
+        isOpen={openPanel === 'dataset'}
+        onClose={() => onPanelChange(null)}
         dataset={rows}
         datasetName={datasetName}
+      />
+
+      <LogoutConfirmModal
+        isOpen={openPanel === 'logout'}
+        isLoggingOut={isSigningOut}
+        accountLabel={authUser.displayLabel}
+        onCancel={() => onPanelChange(null)}
+        onConfirm={handleConfirmLogout}
       />
     </div>
   );

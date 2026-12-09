@@ -1,7 +1,10 @@
 import { useMemo } from 'react';
 import {
   AlertCircle,
+  ArrowRight,
   BarChart2,
+  FileText,
+  Send,
   Table2,
   TrendingUp,
   X,
@@ -17,42 +20,57 @@ import MathFormula from './MathFormula';
 
 const WORKFLOW_STEPS = [
   {
-    number: '1',
+    number: '01',
+    accentClass: 'bg-[#1E324B] text-white',
+    lineClass: 'bg-[#1E324B]/20',
     title: 'Ingesti & Validasi Data',
     description:
-      'Unggah ekspor CSV dari Google Form Advokastra atau gunakan dataset simulasi 90 aspirasi mahasiswa UPI Cibiru (12 minggu).',
+      'Kumpulkan aspirasi dari formulir atau unggah ekspor CSV dengan validasi kolom otomatis, termasuk dukungan deskripsi kasus.',
   },
   {
-    number: '2',
+    number: '02',
+    accentClass: 'bg-[#0D9488] text-white',
+    lineClass: 'bg-[#0D9488]/25',
     title: 'Pengujian Hipotesis & Estimasi',
     description:
-      'Hitung distribusi frekuensi, selang kepercayaan proporsi, dan uji independensi Chi-Square antar variabel kampus.',
+      'Identifikasi kategori dominan, hitung selang kepercayaan proporsi, dan uji independensi Chi-Square lintas variabel kampus.',
   },
   {
-    number: '3',
+    number: '03',
+    accentClass: 'bg-[#F97316] text-white',
+    lineClass: 'bg-[#F97316]/25',
     title: 'Proyeksi Tren & Kesiapan Layanan',
     description:
-      'Prediksi volume aspirasi minggu berikutnya dengan Regresi Linear dan peluang lonjakan laporan via Distribusi Poisson.',
+      'Proyeksikan volume laporan minggu berikutnya dengan Regresi Linear dan ukur peluang lonjakan via Distribusi Poisson.',
   },
 ];
 
 const METHODOLOGY_CARDS = [
   {
+    badge: 'Deskriptif & CI',
+    tabId: 'proportion',
+    dotClass: 'bg-[#1E324B]',
     title: 'Estimasi Proporsi & Deskriptif',
     description:
-      'Mengukur dominasi kategori laporan, ringkasan durasi penanganan, serta rentang proporsi sebenarnya pada populasi mahasiswa dengan tingkat kepercayaan terukur.',
+      'Mengukur dominasi kategori laporan, ringkasan durasi penanganan, serta rentang proporsi sebenarnya pada populasi mahasiswa.',
     formulas: [String.raw`\hat{p} \pm z_{\alpha/2}\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}`],
   },
   {
+    badge: 'Uji Independensi',
+    tabId: 'chisquare',
+    dotClass: 'bg-[#0D9488]',
     title: 'Uji Independensi Chi-Square (χ²)',
     description:
-      'Menguji apakah distribusi kategori aspirasi, tingkat urgensi, atau status penyelesaian memiliki keterkaitan signifikan terhadap program studi dan angkatan.',
+      'Menguji apakah distribusi kategori aspirasi, urgensi, atau status penyelesaian berkaitan signifikan dengan program studi dan angkatan.',
     formulas: [String.raw`\chi^2 = \sum \frac{(O_{ij} - E_{ij})^2}{E_{ij}}`],
   },
   {
+    badge: 'Prediksi & Laju',
+    tabId: 'regression',
+    dotClass: 'bg-[#F97316]',
     title: 'Regresi Linear & Distribusi Poisson',
     description:
-      'Memetakan arah laju pertumbuhan aspirasi antar minggu serta menghitung peluang terjadinya lonjakan jumlah laporan dalam satu pekan layanan.',
+      'Memetakan arah laju pertumbuhan aspirasi antar minggu serta menghitung peluang terjadinya lonjakan laporan dalam satu pekan.',
     formulas: [
       String.raw`\hat{y} = a + bx`,
       String.raw`P(X = x) = \frac{\lambda^x e^{-\lambda}}{x!}`,
@@ -181,48 +199,64 @@ function LandingPage({
   };
 
   return (
-    <div className="min-h-screen bg-white text-zinc-950">
+    <div className="min-h-screen bg-white text-[#0D1B2D]">
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200/70 bg-white/90 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
+      <header className="sticky top-0 z-30 border-b border-white/80 bg-white/75 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
           {/* Kiri: Logo + Wordmark */}
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="flex cursor-pointer items-center gap-2.5 text-left"
+            className="flex shrink-0 cursor-pointer items-center gap-2.5 text-left"
           >
             <BrandMark className="h-5 w-5 shrink-0" />
-            <span className="text-sm font-bold tracking-tight text-zinc-950">
+            <span className="text-sm font-bold tracking-tight text-[#0D1B2D]">
               advokastra
+            </span>
+            <span className="glass-chip hidden rounded-md px-1.5 py-0.5 text-[10px] font-medium text-slate-600 lg:inline-flex">
+              UPI Cibiru
             </span>
           </button>
 
-          {/* Tengah: 3 Link Navigasi Bersih */}
-          <nav aria-label="Navigasi halaman awal" className="hidden items-center gap-7 sm:flex">
-            <button
-              type="button"
-              onClick={() => scrollToSection('metodologi')}
-              className="cursor-pointer text-[13px] font-medium text-zinc-600 transition-colors hover:text-zinc-950"
-            >
-              Metodologi
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('dataset')}
-              className="cursor-pointer text-[13px] font-medium text-zinc-600 transition-colors hover:text-zinc-950"
-            >
-              Dataset
-            </button>
+          {/* Tengah: 4 Link Navigasi Seimbang */}
+          <nav
+            aria-label="Navigasi halaman awal"
+            className="hidden items-center gap-1 rounded-full border border-slate-200/75 bg-white/65 px-1.5 py-1 shadow-[inset_0_1px_0_white] md:flex"
+          >
+            {[
+              { id: 'pratinjau', label: 'Pratinjau' },
+              { id: 'alur-kerja', label: 'Alur Kerja' },
+              { id: 'metodologi', label: 'Metodologi' },
+              { id: 'studi-kasus', label: 'Studi Kasus' },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollToSection(item.id)}
+                className="cursor-pointer rounded-full px-3 py-1 text-[13px] font-medium text-slate-600 transition-colors hover:bg-white hover:text-[#0D1B2D]"
+              >
+                {item.label}
+              </button>
+            ))}
           </nav>
 
-          {/* Kanan: Tombol Dashboard */}
-          <button
-            type="button"
-            onClick={() => onOpenDashboard('overview')}
-            className="glass-button glass-button-dark cursor-pointer rounded-lg px-3.5 py-2 text-xs font-medium text-white"
-          >
-            Dashboard
-          </button>
+          {/* Kanan: Aksi Formulir & Dashboard */}
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenAspirationForm}
+              className="glass-button glass-button-light glass-button-sm cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 sm:px-3"
+            >
+              Isi Aspirasi
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenDashboard('overview')}
+              className="glass-button glass-button-dark glass-button-sm cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium text-white sm:px-3.5"
+            >
+              Dashboard
+            </button>
+          </div>
         </div>
       </header>
 
@@ -334,306 +368,450 @@ function LandingPage({
         </div>
       </section>
 
-      {/* 3 Pill Modul Interaktif & Frame Preview Dashboard (Transisi Latar Lembut ala dub.co) */}
-      <section className="px-4 sm:px-6">
-        <div className="glass-card mx-auto max-w-5xl rounded-t-[28px] border-b-0 px-4 pt-8 pb-0 sm:rounded-t-[36px] sm:px-8 sm:pt-10">
-          {/* 3 Pill Tombol Modul */}
-          <div className="mb-7 flex flex-wrap items-center justify-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => onOpenDashboard('overview')}
-              className="glass-card glass-card-interactive flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium text-zinc-800"
-            >
-              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-indigo-50 text-indigo-600">
-                <BarChart2 className="h-3.5 w-3.5" />
-              </span>
-              <span>Pola &amp; Statistika Deskriptif</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onOpenDashboard('chisquare')}
-              className="glass-card glass-card-interactive flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium text-zinc-800"
-            >
-              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-emerald-50 text-emerald-600">
-                <Table2 className="h-3.5 w-3.5" />
-              </span>
-              <span>Proporsi &amp; Uji Chi-Square</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onOpenDashboard('regression')}
-              className="glass-card glass-card-interactive flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium text-zinc-800"
-            >
-              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-orange-50 text-[#F97316]">
-                <TrendingUp className="h-3.5 w-3.5" />
-              </span>
-              <span>Prediksi Tren &amp; Poisson</span>
-            </button>
-          </div>
-
-          {/* Interactive Mini-Preview Window */}
-          <div className="glass-card mx-auto max-w-4xl rounded-t-2xl border-b-0 p-5 text-left sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-4">
-
+      {/* Atmosfer Lanjutan Bawah Hero (Selaras Tone Langit, Teal & Oranye) */}
+      <div className="landing-lower-atmosphere">
+        {/* Pratinjau Dashboard Interaktif */}
+        <section id="pratinjau" className="relative z-10 px-4 pt-2 pb-10 sm:px-6 sm:pb-14">
+          <div className="glass-card mx-auto max-w-5xl rounded-[28px] px-4 pt-7 pb-6 sm:rounded-[34px] sm:px-8 sm:pt-9 sm:pb-8">
+            {/* 3 Pill Tombol Modul */}
+            <div className="mb-6 flex flex-wrap items-center justify-center gap-2.5">
               <button
                 type="button"
                 onClick={() => onOpenDashboard('overview')}
-                className="cursor-pointer text-xs font-medium text-zinc-700 transition-colors hover:text-zinc-950"
+                className="glass-card glass-card-interactive flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium text-[#0D1B2D]"
               >
-                Buka Workspace Lengkap →
+                <span className="flex h-5 w-5 items-center justify-center rounded-md bg-indigo-50 text-indigo-600">
+                  <BarChart2 className="h-3.5 w-3.5" />
+                </span>
+                <span>Pola &amp; Statistika Deskriptif</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenDashboard('chisquare')}
+                className="glass-card glass-card-interactive flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium text-[#0D1B2D]"
+              >
+                <span className="flex h-5 w-5 items-center justify-center rounded-md bg-teal-50 text-[#0D9488]">
+                  <Table2 className="h-3.5 w-3.5" />
+                </span>
+                <span>Proporsi &amp; Uji Chi-Square</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenDashboard('regression')}
+                className="glass-card glass-card-interactive flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium text-[#0D1B2D]"
+              >
+                <span className="flex h-5 w-5 items-center justify-center rounded-md bg-orange-50 text-[#F97316]">
+                  <TrendingUp className="h-3.5 w-3.5" />
+                </span>
+                <span>Prediksi Tren &amp; Poisson</span>
               </button>
             </div>
 
-            {/* Baris Metrik Nyata */}
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="glass-card rounded-lg p-3.5">
-                <p className="text-[11px] font-medium text-zinc-500">
-                  Total Aspirasi
-                </p>
-                <p className="mt-1.5 font-mono text-xl font-medium tabular-nums text-zinc-950">
-                  {previewStats.total}
-                </p>
-                <p className="mt-1 text-[11px] text-zinc-500">
-                  Periode {previewStats.totalWeeks} minggu
-                </p>
+            {/* Interactive Mini-Preview Window */}
+            <div className="dash-card mx-auto max-w-4xl rounded-2xl p-4 text-left sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 pb-4">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
+                    <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
+                  </div>
+                  <span className="font-mono text-[11px] text-slate-500">
+                    advokastra / overview
+                  </span>
+                  <span className="glass-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium tabular-nums text-slate-700">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#0D9488]" />
+                    {previewStats.total} Aspirasi Aktif
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenDashboard('overview')}
+                  className="glass-button glass-button-light glass-button-sm inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-700"
+                >
+                  <span>Buka Workspace</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
               </div>
 
-              <div className="glass-card rounded-lg p-3.5">
-                <p className="text-[11px] font-medium text-zinc-500">
-                  Kategori Dominan
-                </p>
-                <p className="mt-1.5 truncate text-sm font-medium text-zinc-950">
-                  {previewStats.topCategory ? previewStats.topCategory.value : '-'}
-                </p>
-                <p className="mt-1 font-mono text-[11px] tabular-nums text-zinc-500">
-                  {previewStats.topCategory
-                    ? `${previewStats.topCategory.count} kasus (${previewStats.topCategory.relativeFreq.toFixed(1)}%)`
-                    : '0 kasus'}
-                </p>
+              {/* Baris Metrik Nyata */}
+              <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <div className="dash-card-subtle dash-card-hover rounded-xl p-3.5">
+                  <p className="text-[11px] font-medium text-slate-500">
+                    Total Aspirasi
+                  </p>
+                  <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[#0D1B2D]">
+                    {previewStats.total}
+                  </p>
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    Periode {previewStats.totalWeeks} minggu
+                  </p>
+                </div>
+
+                <div className="dash-card-subtle dash-card-hover rounded-xl p-3.5">
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="text-[11px] font-medium text-slate-500">
+                      Kategori Dominan
+                    </p>
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F97316]" />
+                  </div>
+                  <p className="mt-1.5 truncate text-sm font-semibold text-[#0D1B2D]">
+                    {previewStats.topCategory ? previewStats.topCategory.value : '-'}
+                  </p>
+                  <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-500">
+                    {previewStats.topCategory
+                      ? `${previewStats.topCategory.count} kasus (${previewStats.topCategory.relativeFreq.toFixed(1)}%)`
+                      : '0 kasus'}
+                  </p>
+                </div>
+
+                <div className="dash-card-subtle dash-card-hover rounded-xl p-3.5">
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="text-[11px] font-medium text-slate-500">
+                      Laju Kedatangan (λ)
+                    </p>
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0D9488]" />
+                  </div>
+                  <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[#0D1B2D]">
+                    {previewStats.lambda.toFixed(2)}
+                  </p>
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    Aspirasi / minggu
+                  </p>
+                </div>
+
+                <div className="dash-card-subtle dash-card-hover rounded-xl p-3.5">
+                  <p className="text-[11px] font-medium text-slate-500">
+                    Kemiringan Tren (b)
+                  </p>
+                  <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[#0D1B2D]">
+                    {previewStats.slope >= 0 ? '+' : ''}
+                    {previewStats.slope.toFixed(2)}
+                  </p>
+                  <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-500">
+                    R² = {(previewStats.rSquared * 100).toFixed(1)}%
+                  </p>
+                </div>
               </div>
 
-              <div className="glass-card rounded-lg p-3.5">
-                <p className="text-[11px] font-medium text-zinc-500">
-                  Laju Kedatangan (λ)
-                </p>
-                <p className="mt-1.5 font-mono text-xl font-medium tabular-nums text-zinc-950">
-                  {previewStats.lambda.toFixed(2)}
-                </p>
-                <p className="mt-1 text-[11px] text-zinc-500">
-                  Aspirasi / minggu (Poisson)
-                </p>
-              </div>
+              {/* Cuplikan Distribusi + Ringkasan Akses */}
+              <div className="mt-4 grid grid-cols-1 gap-4 border-t border-slate-200/65 pt-4 lg:grid-cols-12">
+                <div className="space-y-2.5 lg:col-span-7">
+                  <div className="flex items-center justify-between text-[11px] text-slate-500">
+                    <span className="font-medium">Distribusi Kategori Teratas</span>
+                    <span className="font-mono tabular-nums">Top {previewStats.topCategories.length}</span>
+                  </div>
+                  {previewStats.topCategories.map((item, idx) => (
+                    <div key={item.value} className="grid grid-cols-12 items-center gap-2.5 text-xs">
+                      <span className="col-span-5 truncate font-medium text-slate-700 sm:col-span-5">
+                        {item.value}
+                      </span>
+                      <div className="col-span-4 h-2 overflow-hidden rounded-full bg-slate-200/70 sm:col-span-4">
+                        <div
+                          className={`h-full rounded-full ${
+                            idx === 0 ? 'bg-[#F97316]' : 'bg-[#1E324B]'
+                          }`}
+                          style={{ width: `${Math.min(100, item.relativeFreq * 2.2)}%` }}
+                        />
+                      </div>
+                      <span className="col-span-3 text-right font-mono text-[11px] tabular-nums text-slate-600">
+                        {item.count} ({item.relativeFreq.toFixed(0)}%)
+                      </span>
+                    </div>
+                  ))}
+                </div>
 
-              <div className="glass-card rounded-lg p-3.5">
-                <p className="text-[11px] font-medium text-zinc-500">
-                  Kemiringan Tren (b)
-                </p>
-                <p className="mt-1.5 font-mono text-xl font-medium tabular-nums text-zinc-950">
-                  {previewStats.slope >= 0 ? '+' : ''}
-                  {previewStats.slope.toFixed(2)}
-                </p>
-                <p className="mt-1 font-mono text-[11px] tabular-nums text-zinc-500">
-                  R² = {(previewStats.rSquared * 100).toFixed(1)}%
-                </p>
+                <div className="dash-insight flex flex-col justify-between rounded-xl border-l-[#0D9488] p-4 lg:col-span-5">
+                  <div>
+                    <p className="text-[11px] font-semibold text-[#0D1B2D]">
+                      Ringkasan Siap Analisis
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                      {previewStats.topCategory
+                        ? `Kategori ${previewStats.topCategory.value} mendominasi ${previewStats.topCategory.relativeFreq.toFixed(1)}% laporan dengan rata-rata ${previewStats.lambda.toFixed(1)} aspirasi/pekan.`
+                        : 'Siap memproses data aspirasi mahasiswa lintas program studi.'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenDashboard('overview')}
+                    className="mt-3 inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[#0D9488] transition-colors hover:text-[#0F766E]"
+                  >
+                    <span>Lihat detail breakdown &amp; sampel</span>
+                    <ArrowRight className="h-3 w-3" />
+                  </button>
+                </div>
               </div>
             </div>
+          </div>
+        </section>
 
-            {/* Cuplikan Distribusi Kategori Teratas */}
-            <div className="mt-5 space-y-2.5 border-t border-zinc-100 pt-4">
-              {previewStats.topCategories.map((item) => (
-                <div key={item.value} className="grid grid-cols-12 items-center gap-3 text-xs">
-                  <span className="col-span-5 truncate text-zinc-700 sm:col-span-4">
-                    {item.value}
-                  </span>
-                  <div className="col-span-5 h-2 overflow-hidden rounded-full bg-zinc-100 sm:col-span-6">
+        {/* Section A — Alur Kerja Sistem & Peran Pengguna */}
+        <section id="alur-kerja" className="relative z-10 px-4 py-12 sm:px-6 sm:py-16">
+          <div className="mx-auto max-w-5xl">
+            <div className="max-w-xl">
+              <span className="glass-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium text-slate-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#F97316]" />
+                Alur Kerja Sistem
+              </span>
+              <h2 className="mt-3 text-2xl font-semibold tracking-[-0.025em] text-[#0D1B2D] sm:text-[28px]">
+                Dari formulir aspirasi menjadi dasar kebijakan terukur
+              </h2>
+            </div>
+
+            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+              {WORKFLOW_STEPS.map((step) => (
+                <div
+                  key={step.number}
+                  className="glass-card dash-card-hover flex flex-col rounded-2xl p-6"
+                >
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-semibold tabular-nums shadow-xs ${step.accentClass}`}
+                    >
+                      {step.number}
+                    </span>
                     <div
-                      className="h-full rounded-full bg-zinc-900"
-                      style={{ width: `${Math.min(100, item.relativeFreq)}%` }}
+                      className={`h-px flex-1 ${step.lineClass}`}
+                      aria-hidden="true"
                     />
                   </div>
-                  <span className="col-span-2 text-right font-mono text-[11px] tabular-nums text-zinc-500">
-                    {item.count} ({item.relativeFreq.toFixed(0)}%)
+
+                  <h3 className="mt-4 text-sm font-semibold text-[#0D1B2D]">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                    {step.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* Pintu Masuk Dua Peran */}
+            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="dash-card flex flex-col justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center">
+                <div className="flex items-start gap-3">
+                  <span className="glass-chip mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#0D9488]">
+                    <Send className="h-4 w-4" />
                   </span>
+                  <div>
+                    <h3 className="text-xs font-semibold text-[#0D1B2D]">
+                      Untuk Mahasiswa
+                    </h3>
+                    <p className="mt-0.5 text-xs text-slate-600">
+                      Isi laporan terpandu dengan contoh kategori dan unduh file CSV.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onOpenAspirationForm}
+                  className="glass-button glass-button-light glass-button-sm shrink-0 cursor-pointer rounded-lg px-3.5 py-2 text-xs font-medium text-slate-700"
+                >
+                  Isi Aspirasi
+                </button>
+              </div>
+
+              <div className="dash-card flex flex-col justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center">
+                <div className="flex items-start gap-3">
+                  <span className="glass-chip mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#0D1B2D]">
+                    <FileText className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h3 className="text-xs font-semibold text-[#0D1B2D]">
+                      Untuk Pengurus Advokastra
+                    </h3>
+                    <p className="mt-0.5 text-xs text-slate-600">
+                      Kelola dataset CSV/Firestore dan baca hasil statistik inferensial.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onOpenDashboard('overview')}
+                  className="glass-button glass-button-dark glass-button-sm shrink-0 cursor-pointer rounded-lg px-3.5 py-2 text-xs font-medium text-white"
+                >
+                  Buka Dashboard
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section B — Landasan Metodologi & Rumus Probstat */}
+        <section id="metodologi" className="relative z-10 px-4 py-12 sm:px-6 sm:py-16">
+          <div className="mx-auto max-w-5xl">
+            <div className="max-w-xl">
+              <span className="glass-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium text-slate-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#0D9488]" />
+                Landasan Metodologi
+              </span>
+              <h2 className="mt-3 text-2xl font-semibold tracking-[-0.025em] text-[#0D1B2D] sm:text-[28px]">
+                Formulasi probabilitas dan statistika inferensial
+              </h2>
+            </div>
+
+            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+              {METHODOLOGY_CARDS.map((card) => (
+                <div
+                  key={card.title}
+                  className="glass-card dash-card-hover flex flex-col justify-between gap-5 rounded-2xl p-6"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="glass-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-medium text-slate-700">
+                        <span className={`h-1.5 w-1.5 rounded-full ${card.dotClass}`} />
+                        {card.badge}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onOpenDashboard(card.tabId)}
+                        className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-slate-500 transition-colors hover:text-[#0D1B2D]"
+                      >
+                        <span>Buka modul</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </button>
+                    </div>
+
+                    <h3 className="mt-3.5 text-sm font-semibold text-[#0D1B2D]">
+                      {card.title}
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                      {card.description}
+                    </p>
+                  </div>
+
+                  <div className="dash-card-subtle space-y-2 overflow-x-auto rounded-xl px-4 py-3 text-[#0D1B2D]">
+                    {card.formulas.map((latexExpr, idx) => (
+                      <MathFormula key={idx} latex={latexExpr} displayMode />
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Section A — Alur Kerja Analisis */}
-      <section id="dataset" className="border-t border-zinc-200 bg-white">
-        <div className="mx-auto max-w-5xl px-6 py-16">
-          <div className="max-w-xl">
-            <p className="text-xs font-medium text-zinc-500">
-              Alur Kerja Sistem
-            </p>
-            <h2 className="mt-2 text-2xl font-medium tracking-[-0.02em] text-zinc-950">
-              Dari rekap formulir aspirasi menjadi dasar kebijakan
-            </h2>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
-            {WORKFLOW_STEPS.map((step, index) => (
-              <div key={step.number} className="glass-card flex flex-col rounded-2xl p-5">
-                <div className="flex items-center gap-3">
-                  <span className="glass-chip inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md font-mono text-xs font-medium tabular-nums text-zinc-900">
-                    {step.number}
-                  </span>
-                  <div
-                    className={`h-px flex-1 ${
-                      index < WORKFLOW_STEPS.length - 1
-                        ? 'bg-zinc-200'
-                        : 'bg-zinc-100 md:bg-transparent'
-                    }`}
-                    aria-hidden="true"
-                  />
-                </div>
-
-                <h3 className="mt-4 text-sm font-medium text-zinc-950">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-zinc-500">
-                  {step.description}
+        {/* Section C — Cakupan Variabel Studi Kasus & Bottom CTA */}
+        <section id="studi-kasus" className="relative z-10 px-4 pt-6 pb-16 sm:px-6 sm:pb-20">
+          <div className="mx-auto max-w-5xl">
+            <div className="glass-card grid grid-cols-1 items-center gap-8 rounded-3xl p-6 sm:p-8 lg:grid-cols-12">
+              {/* Kiri: Ringkasan Cakupan Studi Kasus */}
+              <div className="lg:col-span-7">
+                <span className="glass-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium text-slate-700">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#0D1B2D]" />
+                  Cakupan Studi Kasus
+                </span>
+                <h2 className="mt-3 text-xl font-semibold tracking-[-0.02em] text-[#0D1B2D] sm:text-2xl">
+                  Struktur Data Advokastra BEM UPI Kampus Cibiru
+                </h2>
+                <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                  Variabel pengamatan mencakup sebaran program studi, kategori isu kampus, angkatan mahasiswa, urgensi, status tindak lanjut, dan durasi penanganan.
                 </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {/* Section B — Landasan Metodologi & Rumus Probstat */}
-      <section id="metodologi" className="border-t border-zinc-200 bg-[#FAFAFA] px-6 py-16">
-        <div className="mx-auto max-w-5xl">
-          <div className="max-w-xl">
-            <p className="text-xs font-medium text-zinc-500">
-              Landasan Metodologi
-            </p>
-            <h2 className="mt-2 text-2xl font-medium tracking-[-0.02em] text-zinc-950">
-              Formulasi probabilitas dan statistika inferensial
-            </h2>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {METHODOLOGY_CARDS.map((card) => (
-              <div
-                key={card.title}
-                className="glass-card flex flex-col justify-between gap-5 rounded-xl p-6"
-              >
-                <div>
-                  <h3 className="text-sm font-medium text-zinc-950">
-                    {card.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-zinc-500">
-                    {card.description}
-                  </p>
-                </div>
-
-                <div className="glass-card-subtle space-y-2 overflow-x-auto rounded-lg px-4 py-3 text-zinc-900">
-                  {card.formulas.map((latexExpr, idx) => (
-                    <MathFormula key={idx} latex={latexExpr} displayMode />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Section C — Cakupan Variabel Studi Kasus & Bottom CTA */}
-      <section id="tentang" className="border-t border-zinc-200 bg-white px-6 py-16">
-        <div className="mx-auto max-w-5xl">
-          <div className="glass-card  items-center gap-8 rounded-2xl p-6 sm:p-8 lg:grid-cols-12">
-            {/* Kiri: Ringkasan Cakupan Studi Kasus */}
-            {/* <div className="lg:col-span-7">
-              <p className="text-xs font-medium text-zinc-500">
-                Tentang Studi Kasus
-              </p>
-              <h2 className="mt-1.5 text-xl font-medium tracking-[-0.02em] text-zinc-950">
-                Cakupan Variabel Advokastra BEM UPI Kampus Cibiru
-              </h2>
-              <p className="mt-2 text-xs leading-relaxed text-zinc-500">
-                Struktur data dirancang menyerupai pencatatan aspirasi mahasiswa lintas prodi, angkatan, tingkat urgensi, dan durasi tindak lanjut layanan advokasi kampus.
-              </p>
-
-              <div className="mt-5 space-y-3 border-t border-zinc-100 pt-4 text-xs">
-                <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:gap-3">
-                  <span className="w-32 shrink-0 font-medium text-zinc-700">
-                    5 Program Studi
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {STUDY_PRODI.map((item) => (
-                      <span
-                        key={item}
-                        className="glass-chip rounded-md px-2 py-0.5 text-[11px] text-zinc-700"
-                      >
-                        {item}
-                      </span>
-                    ))}
+                <div className="mt-5 space-y-3 border-t border-slate-200/70 pt-4 text-xs">
+                  <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:gap-3">
+                    <span className="w-32 shrink-0 font-semibold text-slate-700">
+                      5 Program Studi
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {STUDY_PRODI.map((item) => (
+                        <span
+                          key={item}
+                          className="glass-chip rounded-md px-2 py-0.5 text-[11px] font-medium text-slate-700"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:gap-3">
-                  <span className="w-32 shrink-0 font-medium text-zinc-700">
-                    5 Kategori
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {STUDY_KATEGORI.map((item) => (
-                      <span
-                        key={item}
-                        className="glass-chip rounded-md px-2 py-0.5 text-[11px] text-zinc-700"
-                      >
-                        {item}
-                      </span>
-                    ))}
+                  <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:gap-3">
+                    <span className="w-32 shrink-0 font-semibold text-slate-700">
+                      5 Kategori Isu
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {STUDY_KATEGORI.map((item) => (
+                        <span
+                          key={item}
+                          className="glass-chip rounded-md px-2 py-0.5 text-[11px] font-medium text-slate-700"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:gap-3">
-                  <span className="w-32 shrink-0 font-medium text-zinc-700">
-                    4 Angkatan
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {STUDY_ANGKATAN.map((item) => (
-                      <span
-                        key={item}
-                        className="glass-chip rounded-md px-2 py-0.5 font-mono text-[11px] tabular-nums text-zinc-700"
-                      >
-                        {item}
-                      </span>
-                    ))}
+                  <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:gap-3">
+                    <span className="w-32 shrink-0 font-semibold text-slate-700">
+                      4 Angkatan
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {STUDY_ANGKATAN.map((item) => (
+                        <span
+                          key={item}
+                          className="glass-chip rounded-md px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-slate-700"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
-            </div> */}
 
-            {/* Kanan: Kartu Ajakan Gelap */}
-            <div className="glass-card-dark rounded-xl p-6 text-white lg:col-span-5">
-              <h3 className="mt-3 text-lg font-medium tracking-[-0.02em] text-white">
-                Siap mengeksplorasi data aspirasi?
-              </h3>
+              {/* Kanan: Kartu Ajakan Gelap */}
+              <div className="glass-card-dark rounded-2xl p-6 text-white sm:p-7 lg:col-span-5">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-[#F97316]" aria-hidden="true" />
+                  <span className="text-[11px] font-medium text-slate-300">
+                    Workspace Advokastra
+                  </span>
+                </div>
+                <h3 className="mt-3 text-lg font-semibold tracking-[-0.02em] text-white">
+                  Siap mengeksplorasi data aspirasi?
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                  Pantau kategori dominan, uji keterkaitan antar variabel, dan proyeksikan volume laporan mingguan.
+                </p>
 
-              <button
-                type="button"
-                onClick={() => onOpenDashboard('overview')}
-                className="glass-button glass-button-light mt-5 inline-flex cursor-pointer items-center rounded-lg px-4 py-2 text-xs font-medium text-zinc-950"
-              >
-                Buka Dashboard →
-              </button>
+                <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => onOpenDashboard('overview')}
+                    className="glass-button glass-button-light inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-medium text-[#0D1B2D]"
+                  >
+                    <span>Buka Dashboard</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenAspirationForm}
+                    className="cursor-pointer rounded-lg border border-white/25 px-3.5 py-2 text-xs font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+                  >
+                    Isi Aspirasi
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Footer Minimalis */}
-      <footer className="border-t border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-col justify-between gap-2 px-6 py-6 text-xs text-zinc-500 sm:flex-row sm:items-center">
-          <p>Advokastra Analytics · UPI Kampus Cibiru</p>
-          <p>Proyek Akhir Mata Kuliah Probabilitas &amp; Statistika</p>
-        </div>
-      </footer>
+        {/* Footer */}
+        <footer className="relative z-10 border-t border-slate-200/70 bg-white/75 backdrop-blur-sm">
+          <div className="mx-auto flex max-w-5xl flex-col justify-between gap-4 px-6 py-6 text-xs text-slate-500 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-2">
+              <BrandMark className="h-4 w-4 shrink-0" />
+              <span className="font-medium text-slate-700">Advokastra Analytics</span>
+              <span>· BEM UPI Kampus Cibiru</span>
+            </div>
+            <p>Proyek Akhir Mata Kuliah Probabilitas &amp; Statistika</p>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }

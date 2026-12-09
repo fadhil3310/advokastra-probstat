@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import defaultDataset from '../scripts/seed-data/defaultDataset.js';
 import {
+  analyzeTopCategory,
   calculateChiSquare,
   calculateDescriptive,
   calculateLinearRegression,
@@ -169,4 +170,56 @@ test('calculatePoisson menghitung lambda, P(X=x), P(X>=x), P(X<=x), dan distribu
   const fullPoisson = calculatePoisson(defaultDataset, 8, 'ALL');
   assertClose(fullPoisson.lambda, 7.5, 1e-6);
   assert.equal(fullPoisson.totalWeeks, 12);
+});
+
+test('analyzeTopCategory menghitung kategori terbanyak, breakdown, tie-case, dan prioritas deskripsi', () => {
+  const emptyRes = analyzeTopCategory([]);
+  assert.equal(emptyRes.hasData, false);
+  assert.equal(emptyRes.topCategory, null);
+  assert.deepEqual(emptyRes.topCategories, []);
+  assert.deepEqual(emptyRes.recentItems, []);
+
+  // Tie case (2 kategori memiliki frekuensi tertinggi sama)
+  const tieData = [
+    { id: '1', kategori: 'A', prodi: 'RPL', urgensi: 'Tinggi', status: 'Selesai', durasi_hari: 2, tanggal: '2026-11-01' },
+    { id: '2', kategori: 'A', prodi: 'RPL', urgensi: 'Sedang', status: 'Dalam Proses', durasi_hari: 4, tanggal: '2026-11-02' },
+    { id: '3', kategori: 'B', prodi: 'Tekkom', urgensi: 'Tinggi', status: 'Selesai', durasi_hari: 3, tanggal: '2026-11-03' },
+    { id: '4', kategori: 'B', prodi: 'Tekkom', urgensi: 'Rendah', status: 'Selesai', durasi_hari: 5, tanggal: '2026-11-04' },
+    { id: '5', kategori: 'C', prodi: 'PGSD', urgensi: 'Rendah', status: 'Belum Diproses', durasi_hari: null, tanggal: '2026-11-05' },
+  ];
+  const tieRes = analyzeTopCategory(tieData);
+  assert.equal(tieRes.hasData, true);
+  assert.equal(tieRes.isTie, true);
+  assert.equal(tieRes.runnerUpGap, 0);
+  assert.deepEqual(tieRes.tiedCategories, ['A', 'B']);
+  assert.equal(tieRes.topCategories.length, 3);
+
+  // Kasus deskripsi opsional + breakdown internal kategori terbanyak
+  const descSample = [
+    { id: 'D1', kategori: 'Fasilitas Kampus', prodi: 'RPL', angkatan: '2023', urgensi: 'Rendah', status: 'Belum Diproses', durasi_hari: null, tanggal: '2026-11-01', deskripsi: '' },
+    { id: 'D2', kategori: 'Fasilitas Kampus', prodi: 'RPL', angkatan: '2024', urgensi: 'Sedang', status: 'Selesai', durasi_hari: 4, tanggal: '2026-11-02', deskripsi: 'AC Lab Komputer mati sejak Senin.' },
+    { id: 'D3', kategori: 'Fasilitas Kampus', prodi: 'Tekkom', angkatan: '2023', urgensi: 'Tinggi', status: 'Selesai', durasi_hari: 6, tanggal: '2026-11-03', deskripsi: 'Wi-Fi lantai 2 putus-putus saat praktikum.' },
+    { id: 'D4', kategori: 'UKT & Keuangan', prodi: 'PGSD', angkatan: '2024', urgensi: 'Tinggi', status: 'Dalam Proses', durasi_hari: 5, tanggal: '2026-11-04' },
+  ];
+  const descRes = analyzeTopCategory(descSample);
+  assert.equal(descRes.topCategory.value, 'Fasilitas Kampus');
+  assert.equal(descRes.topCategory.count, 3);
+  assert.equal(descRes.runnerUpGap, 2);
+  assert.equal(descRes.breakdown.topProdi.value, 'RPL');
+  assert.equal(descRes.breakdown.highUrgencyCount, 1);
+  assert.equal(descRes.breakdown.completedCount, 2);
+  assertClose(descRes.breakdown.avgDuration, 5, 1e-6);
+  assert.equal(descRes.hasDescriptions, true);
+  assert.equal(descRes.recentItems[0].id, 'D3');
+  assert.equal(descRes.recentItems[1].id, 'D2');
+
+  // Uji dengan dataset default 90 baris
+  const fullRes = analyzeTopCategory(defaultDataset);
+  assert.equal(fullRes.hasData, true);
+  assert.equal(fullRes.totalCount, 90);
+  assert.ok(fullRes.topCategory.count > 0);
+  assert.equal(fullRes.topCategories.length, 3);
+  assert.equal(fullRes.recentItems.length, 5);
+  assert.equal(fullRes.hasDescriptions, true);
+  assert.ok(fullRes.recentItems.every((item) => item.deskripsi.length > 0));
 });

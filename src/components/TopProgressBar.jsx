@@ -11,7 +11,7 @@ function TopProgressBar({ active = false, message = null }) {
       {active && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] overflow-hidden bg-zinc-200/80"
+          className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] overflow-hidden bg-slate-200/75"
         >
           <div className="h-full w-1/2 rounded-full bg-[#F97316] animate-progress-line" />
         </div>
@@ -21,12 +21,12 @@ function TopProgressBar({ active = false, message = null }) {
         <div
           role="status"
           aria-live="polite"
-          className="animate-overlay-in fixed inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-[#FAFAFA]/88 backdrop-blur-[2px]"
+          className="animate-overlay-in fixed inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-slate-50/82 backdrop-blur-[3px]"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <div className="glass-card flex h-10 w-10 items-center justify-center rounded-xl">
             <Loader2 className="h-4 w-4 animate-spin text-[#F97316]" />
           </div>
-          <p className="text-xs font-medium text-zinc-600">{message}</p>
+          <p className="text-xs font-medium text-slate-600">{message}</p>
         </div>
       )}
     </>

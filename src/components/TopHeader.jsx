@@ -1,14 +1,15 @@
 import { useRef } from 'react';
-import { ChevronRight, Database, Download, Loader2, Upload, X } from 'lucide-react';
+import { ChevronRight, Database, Download, Loader2, Menu, Upload, X } from 'lucide-react';
 
 /**
- * Top bar ringkas di dalam kanvas putih utama.
+ * Top bar ringkas di dalam kanvas utama, sekaligus mobile navbar dengan tombol menu drawer.
  */
 function TopHeader({
   menuTitle,
   contextLabel = '',
   isImporting = false,
   isDemoLoading = false,
+  onOpenMobileNav,
   onImportCSV,
   onDownloadTemplate,
   onLoadDemo,
@@ -25,16 +26,27 @@ function TopHeader({
   };
 
   return (
-    <header className="relative flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-zinc-200/80 px-6 py-2">
-      <div className="flex min-w-0 items-center gap-1.5 text-xs">
-        <span className="text-zinc-400">Workspace</span>
-        <ChevronRight className="h-3 w-3 shrink-0 text-zinc-400" aria-hidden="true" />
-        <h1 className="truncate font-semibold text-zinc-900">{menuTitle}</h1>
+    <header className="sticky top-0 z-20 flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 rounded-t-xl border-b border-white/75 bg-white/75 px-3.5 py-2 backdrop-blur-md sm:gap-4 sm:rounded-t-2xl sm:px-6 md:static md:bg-white/38">
+      <div className="flex min-w-0 items-center gap-2 text-xs">
+        <button
+          type="button"
+          onClick={onOpenMobileNav}
+          className="glass-button glass-button-light glass-button-sm inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-700 hover:text-[#0D1B2D] md:hidden"
+          aria-label="Buka menu navigasi"
+        >
+          <Menu className="h-4 w-4" />
+        </button>
+
+        <span className="hidden text-slate-400 md:inline">Workspace</span>
+        <ChevronRight className="hidden h-3 w-3 shrink-0 text-slate-400 md:inline" aria-hidden="true" />
+        <h1 className="truncate text-sm font-semibold text-[#0D1B2D] md:text-xs">
+          {menuTitle}
+        </h1>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
         {contextLabel && (
-          <span className="hidden items-center rounded-full border border-zinc-200 bg-[#FAFAFA] px-2.5 py-1 font-mono text-[11px] tabular-nums text-zinc-500 lg:inline-flex">
+          <span className="glass-chip hidden items-center rounded-full px-2.5 py-1 font-mono text-[11px] tabular-nums text-slate-600 lg:inline-flex">
             {contextLabel}
           </span>
         )}
@@ -52,24 +64,28 @@ function TopHeader({
         <button
           type="button"
           onClick={onDownloadTemplate}
-          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+          title="Unduh Template CSV"
+          aria-label="Unduh Template CSV"
+          className="glass-button glass-button-light glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-700 sm:px-3"
         >
-          <Download className="h-3.5 w-3.5 text-zinc-500" />
-          <span>Template CSV</span>
+          <Download className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+          <span className="hidden sm:inline">Template CSV</span>
         </button>
 
         <button
           type="button"
           disabled={isImporting}
           onClick={() => fileInputRef.current?.click()}
-          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-zinc-950 px-3 text-xs font-medium text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-70"
+          className="glass-button glass-button-dark glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-70 sm:px-3.5"
         >
           {isImporting ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
           ) : (
-            <Upload className="h-3.5 w-3.5" />
+            <Upload className="h-3.5 w-3.5 shrink-0" />
           )}
-          <span>{isImporting ? 'Memproses...' : 'Import CSV'}</span>
+          <span className="whitespace-nowrap">
+            {isImporting ? 'Memproses...' : 'Import CSV'}
+          </span>
         </button>
 
         {onLoadDemo && (
@@ -77,10 +93,16 @@ function TopHeader({
             type="button"
             disabled={isImporting || isDemoLoading}
             onClick={onLoadDemo}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+            title="Muat Demo"
+            aria-label="Muat Demo"
+            className="glass-button glass-button-light glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-50 sm:px-3"
           >
-            {isDemoLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Database className="h-3.5 w-3.5" />}
-            <span>Muat Demo</span>
+            {isDemoLoading ? (
+              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
+            ) : (
+              <Database className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+            )}
+            <span className="hidden sm:inline">Muat Demo</span>
           </button>
         )}
 
@@ -89,10 +111,12 @@ function TopHeader({
             type="button"
             disabled={isImporting}
             onClick={onClearDataset}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+            title="Kosongkan"
+            aria-label="Kosongkan"
+            className="glass-button glass-button-light glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-50 sm:px-3"
           >
-            <X className="h-3.5 w-3.5 text-zinc-500" />
-            <span>Kosongkan</span>
+            <X className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+            <span className="hidden sm:inline">Kosongkan</span>
           </button>
         )}
       </div>
@@ -100,7 +124,7 @@ function TopHeader({
       {isImporting && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2.5px] overflow-hidden bg-zinc-100"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2.5px] overflow-hidden bg-slate-100"
         >
           <div className="h-full w-1/2 rounded-full bg-[#F97316] animate-progress-line" />
         </div>

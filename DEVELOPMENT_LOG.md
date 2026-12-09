@@ -6,6 +6,149 @@ Dokumen ini merupakan log terpusat untuk mencatat seluruh pengerjaan task, keput
 
 ---
 
+## [Task #24] — 2026-12-09 21:40 WIB (Branch `feat/ui-landing-tone`)
+**Judul:** Rekonstruksi Navbar & Konten Bawah Hero pada `LandingPage.jsx`
+
+1. **Navbar & Atmosfer Lanjutan (`src/components/LandingPage.jsx`, `src/index.css`)**:
+   - Menyeimbangkan top navbar dengan pill navigasi 4 tautan (`Pratinjau`, `Alur Kerja`, `Metodologi`, `Studi Kasus`), badge wilayah `UPI Cibiru`, serta tombol `Isi Aspirasi` + `Dashboard` bergaya `.glass-button` tanpa mengubah bagian Hero.
+   - Menambahkan `.landing-lower-atmosphere` di `src/index.css` agar seluruh bagian di bawah Hero memiliki kesinambungan warna biru langit, glow teal/oranye, dan grid `48px` tipis (tidak datar putih/abu).
+2. **Rekonstruksi Section Bawah Hero (`LandingPage.jsx`)**:
+   - **Pratinjau Interaktif (`#pratinjau`):** Menambahkan window bar realistis (`advokastra / overview` + badge jumlah data aktif), kartu metrik `.dash-card-hover`, bar distribusi kategori dengan aksen `#F97316` untuk kategori teratas, serta kotak ringkasan `.dash-insight`.
+   - **Alur Kerja & Pintu Masuk Peran (`#alur-kerja`):** Memperbarui 3 kartu langkah bernomor ber-aksen (`01` navy, `02` teal, `03` oranye) plus kartu akses cepat **Untuk Mahasiswa** (`Isi Aspirasi`) dan **Untuk Pengurus Advokastra** (`Buka Dashboard`).
+   - **Metodologi (`#metodologi`):** Menambahkan badge metode, tautan langsung `Buka modul →` menuju tab terkait, serta wadah rumus KaTeX `.dash-card-subtle`.
+   - **Studi Kasus & Bottom CTA (`#studi-kasus`):** Memulihkan dan menata ulang kolom cakupan variabel (`STUDY_PRODI`, `STUDY_KATEGORI`, `STUDY_ANGKATAN`) berdampingan dengan `.glass-card-dark` serta footer frosted.
+3. **Verifikasi**:
+   - `npm test`: **12/12 subtest lulus** (`fail 0`).
+   - `npm run lint`: **0 error** (warning bawaan berkurang dari `5` menjadi `2` setelah variabel studi kasus digunakan aktif).
+   - `npm run build`: **sukses** (`vite build` selesai dalam 2.24s).
+
+---
+
+## [Task #23] — 2026-12-09 21:30 WIB (Branch `feat/ui-landing-tone`)
+**Judul:** Penyempurnaan UI Responsif Mobile & Mobile Navigation Drawer pada Dashboard
+
+1. **Mobile Navbar & Navigation Drawer (`Sidebar.jsx`, `TopHeader.jsx`, `App.jsx`)**:
+   - Mengubah `Sidebar.jsx` menjadi sidebar tetap khusus desktop (`hidden md:flex`) dan slide-over drawer overlay untuk layar mobile (`isMobileOpen` + dukungan tombol `Escape` + tombol tutup `X`).
+   - Mengintegrasikan tombol pemicu drawer hamburger (`Menu`) ke dalam `TopHeader.jsx` (`sticky top-0` di mobile) bersama tombol aksi kompak (`Template CSV` & `Reset` tampil sebagai tombol ikon di layar `< sm`, serta `Import CSV` satu baris anti-wrap) sehingga navbar mobile tidak lagi tertumpuk oleh daftar menu sidebar di atas halaman.
+   - Menyesuaikan padding shell dashboard di `src/App.jsx` (`p-1.5 sm:p-2.5`, area konten `p-3.5 sm:p-6`).
+2. **Responsivitas Modul & Overflow (`OverviewView.jsx`, `TopCategoryPanel.jsx`, `DatasetExplorerView.jsx`, `DatasetDrawer.jsx`, `ProportionView.jsx`, `ChiSquareView.jsx`, `RegressionView.jsx`, `PoissonView.jsx`)**:
+   - Mengatur strip KPI `OverviewView` dan `ChiSquareView` menjadi grid 2 kolom kompak di mobile (`grid-cols-2 lg:grid-cols-4`) dan menyesuaikan tinggi chart (`h-56`/`h-60 sm:h-64`/`h-72`).
+   - Menambahkan `overflow-x-auto` pada seluruh wadah rumus `MathFormula` di `ProportionView`, `ChiSquareView`, `RegressionView`, dan `PoissonView` agar rumus panjang tidak menyebabkan scroll horizontal halaman.
+   - Memperbaiki susunan footer pagination `DatasetExplorerView`, toggle kontingensi `ChiSquareView` (`grid-cols-3 sm:inline-flex`), pembungkus header `DatasetDrawer`, serta chip sampel `TopCategoryPanel` di viewport sempit.
+3. **Verifikasi**:
+   - `npm test`: **12/12 subtest lulus** (`fail 0`).
+   - `npm run lint`: **0 error** (`5` warning bawaan pada 32 file).
+   - `npm run build`: **sukses** (`vite build` selesai dalam 2.67s).
+
+---
+
+## [Task #22] — 2026-12-09 21:20 WIB (Branch `feat/ui-landing-tone`)
+**Judul:** Polish Detail Grafik, Tabel, Aksen Status, & Responsivitas Header (Fase 3)
+
+1. **Grafik Chart.js & Tooltip (`chartSetup.js`, `OverviewView.jsx`, `RegressionView.jsx`, `PoissonView.jsx`)**:
+   - Menyeragamkan tipografi judul & isi tooltip pada `BASE_TOOLTIP_STYLE` menggunakan `BASE_CHART_FONT` (`Geist`).
+   - Menambahkan `hoverBackgroundColor` dan sudut membulat `borderRadius` pada grafik batang `OverviewView` dan `PoissonView`.
+   - Menambahkan area fill lembut (`rgba(30, 50, 75, 0.08)`) serta border titik putih pada grafik `Line` `RegressionView` agar lebih kontras dan terbaca.
+2. **Aksen Status, Tabel, & Responsivitas (`TopHeader.jsx`, `DatasetDrawer.jsx`, `TopCategoryPanel.jsx`, `DatasetExplorerView.jsx`, `ProportionView.jsx`, `ChiSquareView.jsx`)**:
+   - Memperbaiki pembungkus `TopHeader` (`flex-wrap min-h-14 py-2 px-4 sm:px-6`) agar tombol tidak terpotong di layar sempit.
+   - Memoles visual track interval kepercayaan pada `ProportionView` (gradasi `#1E324B` → `#0D9488` + halo lembut pada titik `p̂`), ring highlight status signifikansi pada `ChiSquareView`, badge kasus oranye lembut + `.dash-card-hover` di `TopCategoryPanel`, serta efek hover baris dan sticky frosted header pada seluruh tabel data (`OverviewView`, `DatasetExplorerView`, `DatasetDrawer`, `ProportionView`, `ChiSquareView`, `RegressionView`, `PoissonView`).
+3. **Verifikasi**:
+   - `npm test`: **12/12 subtest lulus** (`fail 0`).
+   - `npm run lint`: **0 error** (`5` warning bawaan pada 32 file).
+   - `npm run build`: **sukses** (`vite build` selesai dalam 2.03s).
+
+---
+
+## [Task #21] — 2026-12-09 21:10 WIB (Branch `feat/ui-landing-tone`)
+**Judul:** Penguatan Atmosfer Langit, Kedalaman Frosted Glass, & Keterbacaan Insight (Fase 2–3)
+
+1. **Kedalaman Atmosfer & Permukaan Glass (`src/index.css`)**:
+   - Memperkaya `.app-atmosphere` (langit biru lembut + glow teal/oranye + grid `48px` halus + berkas cahaya diagonal `.app-atmosphere::after` selaras dengan `.hero-god-rays`).
+   - Menyesuaikan transparansi `.dash-shell` (frosted glass blur) dan `.dash-card` (highlight atas + bayangan slate tipis) agar lapisan shell dan kartu memiliki pemisahan kedalaman yang jelas.
+   - Menambahkan `.dash-card-hover` untuk efek interaktif ringan pada kartu KPI dan `.dash-insight` untuk kotak interpretasi ber-aksen garis kiri.
+2. **Shell, Form, dan Keterbacaan Modul**:
+   - `TopHeader.jsx` dan `Sidebar.jsx`: menambahkan efek header frosted (`bg-white/38 backdrop-blur-md`) serta highlight hover halus pada item navigasi & tombol `Keluar`.
+   - `AspirasiForm.jsx`: menampilkan contoh aspirasi dalam kotak `.dash-insight` ber-aksen teal agar lebih mudah dipindai.
+   - `OverviewView.jsx`, `ProportionView.jsx`, `ChiSquareView.jsx`, `RegressionView.jsx`, dan `PoissonView.jsx`: menambahkan `.dash-card-hover` pada kartu metrik utama serta memformat seluruh blok kesimpulan/interpretasi dengan `.dash-insight`.
+3. **Verifikasi**:
+   - `npm test`: **12/12 subtest lulus** (`fail 0`).
+   - `npm run lint`: **0 error** (`5` warning bawaan pada 32 file).
+   - `npm run build`: **sukses** (`vite build` selesai dalam 2.51s).
+
+---
+
+## [Task #20] — 2026-12-09 21:00 WIB (Branch `feat/ui-landing-tone`)
+**Judul:** Penyelarasan Seluruh UI Dashboard, Login, & Formulir dengan Tone Landing Page
+
+1. **Design Tokens & Komponen Tombol Glowing (`src/index.css`)**:
+   - Menyelaraskan palet dasar ke tone deep navy/slate (`#0D1B2D`, `#263950`), aksen `#F97316`, dan aksen teal `#0D9488`.
+   - Menambahkan `.glass-button-sm` untuk tombol kompak di toolbar, segmented control, modal, dan pagination agar tetap memiliki efek sheen & glow `.glass-button` seperti Landing Page.
+   - Menambahkan kelas `.app-atmosphere` (kanvas gradien lembut + pola grid 48px), `.dash-shell`, `.dash-card`, `.dash-card-subtle`, `.dash-pill-track`, dan `.dash-input`.
+2. **Shell Aplikasi, Autentikasi, Modal & Drawer**:
+   - Menyelaraskan `src/App.jsx`, `src/components/Sidebar.jsx`, `src/components/TopHeader.jsx`, `src/components/TopProgressBar.jsx`, dan `src/components/LogoutConfirmModal.jsx` menggunakan permukaan frosted/slate dan tombol `.glass-button` tanpa mengubah handler impor CSV/reset dataset.
+   - Menyelaraskan `src/components/LoginPage.jsx`, `src/components/AspirasiForm.jsx`, dan `src/components/DatasetDrawer.jsx` dengan latar `.app-atmosphere`, kartu `.glass-card`, serta tombol submit `.glass-button-dark`.
+3. **Modul Dashboard & Palet Grafik**:
+   - Menyelaraskan `OverviewView.jsx`, `TopCategoryPanel.jsx`, `DatasetExplorerView.jsx`, `ProportionView.jsx`, `ChiSquareView.jsx`, `RegressionView.jsx`, `PoissonView.jsx`, dan `chartSetup.js` dengan `.dash-card`, `.dash-pill-track`, serta palet grafik navy (`#1E324B`) + teal (`#0D9488`) + oranye (`#F97316`).
+4. **Verifikasi**:
+   - `npm test`: **12/12 subtest lulus** (`fail 0`).
+   - `npm run lint`: **0 error** (`5` warning *unused-vars* bawaan pada 32 file).
+   - `npm run build`: **sukses** (`vite build` selesai dalam 5.98s).
+
+---
+
+## [Task #19] — 2026-12-09 20:45 WIB
+**Judul:** Penukaran Posisi Panel Distribusi dan Hasil Kategori Aspirasi Terbanyak di `OverviewView`
+
+1. **Tata Letak Overview (`src/components/dashboard/OverviewView.jsx`)**:
+   - Menukar posisi blok grafik batang `Distribusi {activeDimLabel}` + `Durasi Penanganan` agar tampil tepat di bawah strip KPI, dan memindahkan `<TopCategoryPanel />` (**Hasil Kategori Aspirasi Terbanyak**) ke bawah baris grafik.
+   - Tujuannya agar perubahan tab pemilih dimensi (`Kategori Aspirasi`, `Program Studi`, `Angkatan`, `Tingkat Urgensi`, `Status Penanganan`) langsung terlihat efeknya pada KPI dan grafik di bagian atas layar.
+2. **Verifikasi**:
+   - `npm test`: **12/12 subtest lulus** (`fail 0`).
+   - `npm run lint`: **0 error** (`5` warning bawaan pada 32 file).
+   - `npm run build`: **sukses** (`vite build` selesai dalam 3.26s).
+
+---
+
+## [Task #18] — 2026-12-09 20:40 WIB
+**Judul:** Hasil Kategori Aspirasi Terbanyak pada Overview (`TopCategoryPanel`) & Merge dengan `origin/main`
+
+1. **Engine Statistik (`src/utils/statsEngine.js`)**:
+   - Menambahkan fungsi `analyzeTopCategory(data, semantics = {})` yang memanfaatkan `calculateDescriptive` untuk mengekstrak kategori terbanyak (`topCategory`), indikator seri/multimodal (`isTie`, `tiedCategories`), selisih dengan posisi #2 (`runnerUpGap`), serta daftar `topCategories` (maksimal 3 teratas).
+   - Menghitung breakdown khusus di dalam kategori terbanyak (`topProdi`, `highUrgencyCount`, `highUrgencyPct`, `completedCount`, `completedPct`, `inProgressCount`, `pendingCount`, `avgDuration`, `durationSampleCount`).
+   - Menyusun daftar `recentItems` (5 item teratas dengan prioritas entri yang memiliki `deskripsi`, lalu urgensi tinggi, lalu tanggal terbaru) untuk menampilkan ringkasan aspirasi beserta `deskripsi` dari Firestore maupun CSV impor.
+2. **Komponen & Integrasi Overview (`TopCategoryPanel.jsx`, `OverviewView.jsx`)**:
+   - Membuat `src/components/dashboard/TopCategoryPanel.jsx` dengan layout 2 kolom (kiri: metrik dampak & bar perbandingan Top 3; kanan: 5 sampel aspirasi terkait + teks `deskripsi`).
+   - Menghubungkan `analyzeTopCategory` dan `<TopCategoryPanel />` ke `src/components/dashboard/OverviewView.jsx` menggunakan `useMemo` tepat di bawah strip KPI.
+3. **Merge dengan Pembaruan Tim (`origin/main` @ `9ecb20b`)**:
+   - Menggabungkan fitur `deskripsi` aspirasi (`AspirasiForm`, `firestoreService.js`, `csvHelper.js`, `DatasetExplorerView`, `DatasetDrawer`, dan fixture 90 aspirasi), menyelesaikan bentrokan log di `DEVELOPMENT_LOG.md`, serta memastikan `src/App.jsx` memuat navigasi `AspirasiForm` sekaligus `LogoutConfirmModal` secara bersih.
+4. **Unit Test & Verifikasi**:
+   - Menambahkan unit test `analyzeTopCategory` di `tests/statsEngine.test.js` (dataset kosong, kasus seri/multimodal, entri dengan/tanpa `deskripsi`, dan 90 baris `defaultDataset` yang kini sudah berisi `deskripsi`).
+   - `npm test`: **12/12 subtest lulus** (`fail 0`).
+   - `npm run lint`: **0 error** (`5` warning *unused-vars* bawaan pada 32 file).
+   - `npm run build`: **sukses** (`vite build` selesai dalam 14.65s).
+
+---
+
+## [Task #17] — 2026-12-09 17:30 WIB
+**Judul:** Penambahan Popup Konfirmasi Keluar (`LogoutConfirmModal.jsx`)
+
+### Ringkasan Pekerjaan
+1. Membuat komponen modal konfirmasi keluar `src/components/LogoutConfirmModal.jsx` yang konsisten dengan estetika Dub.co Clean + aksen `#F97316` (kartu `rounded-2xl border-zinc-200 bg-white`, backdrop `bg-zinc-950/20 backdrop-blur-[2px]`, tombol `Batal` & `Ya, Keluar` dengan state loading `Loader2`, dukungan tombol `Escape`, serta klik di luar kartu untuk menutup).
+2. Menghubungkan tombol `Keluar` di `Sidebar.jsx` melalui `src/App.jsx` (`isLogoutModalOpen`, `isLoggingOut`, `handleConfirmLogout`) agar sesi Firebase hanya diakhiri setelah pengguna mengonfirmasi.
+
+### Perubahan Source Code
+| Status | Path File | Ringkasan Perubahan & Simbol Utama |
+| :--- | :--- | :--- |
+| Ditambah | `src/components/LogoutConfirmModal.jsx` | Komponen `LogoutConfirmModal` lengkap dengan dukungan keyboard `Escape`, klik backdrop, indikator akun aktif, dan loading spinner saat `signOut`. |
+| Diubah | `src/App.jsx` | Menambahkan state `isLogoutModalOpen` & `isLoggingOut`, mengubah `handleLogout` menjadi `handleConfirmLogout`, mengarahkan `Sidebar.onLogout` untuk membuka modal, serta merender `<LogoutConfirmModal />`. |
+
+### Verifikasi
+- `npm test` (`node --test tests/*.test.js`): **11/11 lulus** (`pass 11`, `fail 0`).
+- `npm run lint` (`oxlint`): **0 error** pada 30 file (`12` warning *unused-vars* bawaan `origin/main`).
+- `npm run build` (`vite build`): **berhasil**.
+
+---
+
 ## [Task #16] — 2026-12-09
 
 ### Resolusi Merge Formulir Aspirasi
