@@ -6,6 +6,24 @@ Dokumen ini merupakan log terpusat untuk mencatat seluruh pengerjaan task, keput
 
 ---
 
+## [Task #24] — 2026-12-09 21:40 WIB (Branch `feat/ui-landing-tone`)
+**Judul:** Rekonstruksi Navbar & Konten Bawah Hero pada `LandingPage.jsx`
+
+1. **Navbar & Atmosfer Lanjutan (`src/components/LandingPage.jsx`, `src/index.css`)**:
+   - Menyeimbangkan top navbar dengan pill navigasi 4 tautan (`Pratinjau`, `Alur Kerja`, `Metodologi`, `Studi Kasus`), badge wilayah `UPI Cibiru`, serta tombol `Isi Aspirasi` + `Dashboard` bergaya `.glass-button` tanpa mengubah bagian Hero.
+   - Menambahkan `.landing-lower-atmosphere` di `src/index.css` agar seluruh bagian di bawah Hero memiliki kesinambungan warna biru langit, glow teal/oranye, dan grid `48px` tipis (tidak datar putih/abu).
+2. **Rekonstruksi Section Bawah Hero (`LandingPage.jsx`)**:
+   - **Pratinjau Interaktif (`#pratinjau`):** Menambahkan window bar realistis (`advokastra / overview` + badge jumlah data aktif), kartu metrik `.dash-card-hover`, bar distribusi kategori dengan aksen `#F97316` untuk kategori teratas, serta kotak ringkasan `.dash-insight`.
+   - **Alur Kerja & Pintu Masuk Peran (`#alur-kerja`):** Memperbarui 3 kartu langkah bernomor ber-aksen (`01` navy, `02` teal, `03` oranye) plus kartu akses cepat **Untuk Mahasiswa** (`Isi Aspirasi`) dan **Untuk Pengurus Advokastra** (`Buka Dashboard`).
+   - **Metodologi (`#metodologi`):** Menambahkan badge metode, tautan langsung `Buka modul →` menuju tab terkait, serta wadah rumus KaTeX `.dash-card-subtle`.
+   - **Studi Kasus & Bottom CTA (`#studi-kasus`):** Memulihkan dan menata ulang kolom cakupan variabel (`STUDY_PRODI`, `STUDY_KATEGORI`, `STUDY_ANGKATAN`) berdampingan dengan `.glass-card-dark` serta footer frosted.
+3. **Verifikasi**:
+   - `npm test`: **12/12 subtest lulus** (`fail 0`).
+   - `npm run lint`: **0 error** (warning bawaan berkurang dari `5` menjadi `2` setelah variabel studi kasus digunakan aktif).
+   - `npm run build`: **sukses** (`vite build` selesai dalam 2.24s).
+
+---
+
 ## [Task #23] — 2026-12-09 21:30 WIB (Branch `feat/ui-landing-tone`)
 **Judul:** Penyempurnaan UI Responsif Mobile & Mobile Navigation Drawer pada Dashboard
 

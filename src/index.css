@@ -800,6 +800,31 @@ html[data-ios-transition-scope="tab"][data-ios-transition-direction="back"]
   -webkit-mask-image: linear-gradient(to bottom, black 0%, black 58%, transparent 92%);
 }
 
+.landing-lower-atmosphere {
+  position: relative;
+  overflow: hidden;
+  background-color: #f4f8fd;
+  background-image:
+    radial-gradient(660px circle at 8% 22%, rgb(45 212 191 / 14%), transparent 65%),
+    radial-gradient(680px circle at 92% 48%, rgb(251 146 60 / 13%), transparent 65%),
+    radial-gradient(760px circle at 24% 84%, rgb(147 197 253 / 36%), transparent 68%),
+    linear-gradient(180deg, #ffffff 0%, #eff6fd 18%, #f4f8fd 62%, #ffffff 100%);
+}
+
+.landing-lower-atmosphere::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, rgb(148 163 184 / 13%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(148 163 184 / 13%) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 85%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 85%, transparent 100%);
+}
+
 .dash-shell {
   border: 1px solid rgb(255 255 255 / 86%);
   background:
