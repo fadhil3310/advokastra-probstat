@@ -61,7 +61,7 @@ function AspirasiForm({ analysisConfig, csvTemplate, onBackToLanding }) {
   };
 
   return (
-    <div className="animate-page-enter min-h-screen bg-[#FAFAFA] text-zinc-950">
+    <div className="min-h-screen bg-[#FAFAFA] text-zinc-950">
       <header className="mx-auto flex h-16 max-w-5xl items-center px-6">
         <button
           type="button"

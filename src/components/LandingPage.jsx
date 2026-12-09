@@ -1,9 +1,7 @@
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import {
   AlertCircle,
-  ArrowUpRight,
   BarChart2,
-  Loader2,
   Table2,
   TrendingUp,
   X,
@@ -13,24 +11,25 @@ import {
   calculateLinearRegression,
   calculatePoisson,
 } from '../utils/statsEngine';
+import heroBackground from '../assets/hero-bg.png';
 import BrandMark from './BrandMark';
 import MathFormula from './MathFormula';
 
 const WORKFLOW_STEPS = [
   {
-    number: '01',
+    number: '1',
     title: 'Ingesti & Validasi Data',
     description:
       'Unggah ekspor CSV dari Google Form Advokastra atau gunakan dataset simulasi 90 aspirasi mahasiswa UPI Cibiru (12 minggu).',
   },
   {
-    number: '02',
+    number: '2',
     title: 'Pengujian Hipotesis & Estimasi',
     description:
       'Hitung distribusi frekuensi, selang kepercayaan proporsi, dan uji independensi Chi-Square antar variabel kampus.',
   },
   {
-    number: '03',
+    number: '3',
     title: 'Proyeksi Tren & Kesiapan Layanan',
     description:
       'Prediksi volume aspirasi minggu berikutnya dengan Regresi Linear dan peluang lonjakan laporan via Distribusi Poisson.',
@@ -152,17 +151,11 @@ function HeroPaperIllustrations() {
  */
 function LandingPage({
   dataset = [],
-  datasetSource = { isDefault: true, name: 'Default' },
-  isImporting = false,
   notification = null,
   onDismissNotification,
   onOpenDashboard,
   onOpenAspirationForm,
-  onImportCSV,
-  onDownloadTemplate,
 }) {
-  const fileInputRef = useRef(null);
-
   const previewStats = useMemo(() => {
     const descriptive = calculateDescriptive(dataset, 'kategori');
     const regression = calculateLinearRegression(dataset, 'ALL', 3);
@@ -180,14 +173,6 @@ function LandingPage({
     };
   }, [dataset]);
 
-  const handleFileChange = (event) => {
-    const file = event.target.files?.[0];
-    if (file && onImportCSV) {
-      onImportCSV(file);
-    }
-    event.target.value = '';
-  };
-
   const scrollToSection = (id) => {
     const element = document.getElementById(id);
     if (element) {
@@ -196,7 +181,7 @@ function LandingPage({
   };
 
   return (
-    <div className="animate-page-enter min-h-screen bg-white text-zinc-950">
+    <div className="min-h-screen bg-white text-zinc-950">
       {/* Top Navigation Bar */}
       <header className="sticky top-0 z-30 border-b border-zinc-200/70 bg-white/90 backdrop-blur-sm">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
@@ -228,13 +213,6 @@ function LandingPage({
             >
               Dataset
             </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('tentang')}
-              className="cursor-pointer text-[13px] font-medium text-zinc-600 transition-colors hover:text-zinc-950"
-            >
-              Tentang Studi Kasus
-            </button>
           </nav>
 
           {/* Kanan: Tombol Dashboard */}
@@ -248,8 +226,11 @@ function LandingPage({
         </div>
       </header>
 
-      {/* Hero Section dengan tipografi editorial dan latar grid halus */}
-      <section className="relative overflow-hidden pt-16 pb-20 sm:pt-20 sm:pb-24">
+      {/* Hero Section dengan tipografi editorial */}
+      <section
+        className="relative overflow-hidden bg-cover bg-center bg-no-repeat pt-16 pb-20 sm:pt-20 sm:pb-24"
+        style={{ backgroundImage: `url(${heroBackground})` }}
+      >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black_66%,transparent_100%)]"
@@ -278,41 +259,32 @@ function LandingPage({
             <h1 className="hero-title relative z-10 text-[clamp(2.75rem,8.2vw,7rem)] font-black leading-[0.84] tracking-[-0.065em]">
               <span className="block whitespace-nowrap">
                 <span className="hero-word-ink">Ubah</span>
-                <span className="hero-word-orange hero-word-aspirasi ml-[0.06em]">
+                <span className="hero-word-orange hero-word-aspirasi ml-[0.25em]">
                   aspirasi
                 </span>
               </span>
-              <span className="hero-word-ink block">mahasiswa</span>
-              <span className="mt-[0.5em] flex items-end gap-[0.12em] pl-[0.02em] whitespace-nowrap">
+              <span className="hero-word-ink block mt-[0.1em]">mahasiswa</span>
+              <span className="mt-[0.3em] flex items-end gap-[0.12em] pl-[0.02em] whitespace-nowrap">
                 <span className="hero-script hero-word-ink mb-[0.04em] text-[0.55em] font-normal tracking-[-0.06em]">
                   menjadi
                 </span>
                 <span className="hero-word-orange text-[0.7em] tracking-[-0.055em]">
                   keputusan
                 </span>
-              </span>
-              <span className="-mt-[0.1em] block pr-[0.5em] text-right text-[0.72em] tracking-[-0.055em]">
-                <span className="hero-word-teal hero-word-terukur">terukur</span>
+
+                <span className="translate-y-5 lg:translate-y-10 block pr-[0.5em] text-right text-[0.72em] tracking-[-0.055em] ml-[0.05em]">
+                  <span className="hero-word-teal hero-word-terukur">terukur</span>
+                </span>
               </span>
             </h1>
 
-            <div className="-mt-2 max-w-[470px] sm:-mt-7">
+            <div className="pt-20 max-w-[470px]">
               <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
                 Platform analisis pola distribusi, uji independensi Chi-Square,
-                dan prediksi tren volume aspirasi Advokastra UPI Cibiru berbasis
+                dan prediksi tren volume aspirasi berbasis
                 data.
               </p>
-
               <div className="mt-5 flex flex-wrap items-center gap-3">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".csv,text/csv"
-                  onChange={handleFileChange}
-                  className="hidden"
-                  aria-label="Import Dataset CSV"
-                />
-
                 <button
                   type="button"
                   onClick={() => onOpenDashboard('overview')}
@@ -320,7 +292,6 @@ function LandingPage({
                 >
                   Mulai Analisis
                 </button>
-
                 <button
                   type="button"
                   onClick={onOpenAspirationForm}
@@ -328,34 +299,10 @@ function LandingPage({
                 >
                   Isi Aspirasi
                 </button>
-
-                <button
-                  type="button"
-                  disabled={isImporting}
-                  onClick={() => fileInputRef.current?.click()}
-                  className="glass-button glass-button-light inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-5 py-3 text-sm font-medium text-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {isImporting && (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  )}
-                  <span>
-                    {isImporting ? 'Memproses CSV...' : 'Import Dataset CSV'}
-                  </span>
-                </button>
               </div>
-
-              <button
-                type="button"
-                onClick={onDownloadTemplate}
-                className="mt-4 inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-slate-500 transition-colors hover:text-slate-900"
-              >
-                <span>Unduh template CSV</span>
-                <ArrowUpRight className="h-3 w-3" />
-              </button>
             </div>
           </div>
 
-          {/* Banner Error jika upload CSV dari halaman awal gagal validasi */}
           {notification && notification.type === 'error' && (
             <div
               role="alert"
@@ -429,19 +376,6 @@ function LandingPage({
           {/* Interactive Mini-Preview Window */}
           <div className="glass-card mx-auto max-w-4xl rounded-t-2xl border-b-0 p-5 text-left sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-4">
-              <div className="flex items-center gap-2.5">
-                <span
-                  className="h-2 w-2 rounded-full bg-[#F97316]"
-                  aria-hidden="true"
-                />
-                <span className="text-xs font-medium text-zinc-900">
-                  Ringkasan Dataset Aktif
-                </span>
-                <span className="font-mono text-xs tabular-nums text-zinc-500">
-                  ({datasetSource.name || 'Memuat sumber data'} ·{' '}
-                  {previewStats.total} baris · {previewStats.totalWeeks} minggu)
-                </span>
-              </div>
 
               <button
                 type="button"
@@ -559,7 +493,7 @@ function LandingPage({
                 </div>
 
                 <h3 className="mt-4 text-sm font-medium text-zinc-950">
-                  {step.number}. {step.title}
+                  {step.title}
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-zinc-500">
                   {step.description}
@@ -611,9 +545,9 @@ function LandingPage({
       {/* Section C — Cakupan Variabel Studi Kasus & Bottom CTA */}
       <section id="tentang" className="border-t border-zinc-200 bg-white px-6 py-16">
         <div className="mx-auto max-w-5xl">
-          <div className="glass-card grid grid-cols-1 items-center gap-8 rounded-2xl p-6 sm:p-8 lg:grid-cols-12">
+          <div className="glass-card  items-center gap-8 rounded-2xl p-6 sm:p-8 lg:grid-cols-12">
             {/* Kiri: Ringkasan Cakupan Studi Kasus */}
-            <div className="lg:col-span-7">
+            {/* <div className="lg:col-span-7">
               <p className="text-xs font-medium text-zinc-500">
                 Tentang Studi Kasus
               </p>
@@ -673,33 +607,20 @@ function LandingPage({
                   </div>
                 </div>
               </div>
-            </div>
+            </div> */}
 
             {/* Kanan: Kartu Ajakan Gelap */}
             <div className="glass-card-dark rounded-xl p-6 text-white lg:col-span-5">
-              <div className="flex items-center gap-2">
-                <span
-                  className="h-2 w-2 rounded-full bg-[#F97316]"
-                  aria-hidden="true"
-                />
-                <span className="font-mono text-[11px] text-zinc-400">
-                  {previewStats.total} entri siap dianalisis
-                </span>
-              </div>
-
               <h3 className="mt-3 text-lg font-medium tracking-[-0.02em] text-white">
                 Siap mengeksplorasi data aspirasi?
               </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
-                Masuk ke workspace untuk menguji proporsi, tabel kontingensi Chi-Square, regresi tren mingguan, dan distribusi Poisson.
-              </p>
 
               <button
                 type="button"
                 onClick={() => onOpenDashboard('overview')}
                 className="glass-button glass-button-light mt-5 inline-flex cursor-pointer items-center rounded-lg px-4 py-2 text-xs font-medium text-zinc-950"
               >
-                Buka Dashboard Analisis →
+                Buka Dashboard →
               </button>
             </div>
           </div>
