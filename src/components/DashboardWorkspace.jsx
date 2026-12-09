@@ -11,11 +11,12 @@ import OverviewView from './dashboard/OverviewView';
 import PoissonView from './dashboard/PoissonView';
 import ProportionView from './dashboard/ProportionView';
 import RegressionView from './dashboard/RegressionView';
+import SettingsView from './dashboard/SettingsView';
+import useReportSummaries from '../hooks/useReportSummaries';
 import { loadAccountDataset, saveAccountDataset } from '../services/firestoreService';
 import { downloadCSVTemplate, parseAspirasiCSV } from '../utils/csvHelper';
 
 const ANALYSIS_VIEWS = {
-  overview: OverviewView,
   dataset: DatasetExplorerView,
   proportion: ProportionView,
   chisquare: ChiSquareView,
@@ -58,9 +59,12 @@ function DashboardWorkspace({
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [importMessage, setImportMessage] = useState(null);
   const [notification, setNotification] = useState(null);
+  const [llmSettings, setLlmSettings] = useState(null);
+  const [reportFilters, setReportFilters] = useState({ category: null, prodi: '' });
   const sessionRef = useRef(null);
 
   const { uid } = authUser;
+  const reportSummaries = useReportSummaries(uid);
   const { analysisConfig, csvTemplate } = applicationConfig;
   const isLoadingDataset = savedDataset === undefined && loadError === null;
   const isImporting = importMessage !== null;
@@ -73,6 +77,7 @@ function DashboardWorkspace({
     ? `Demo · ${demoDataset.name}`
     : dataset?.name ?? 'Belum ada dataset';
   const AnalysisView = ANALYSIS_VIEWS[activeTab];
+  const isSettings = activeTab === 'settings';
 
   useEffect(() => {
     const session = new AbortController();
@@ -228,6 +233,7 @@ function DashboardWorkspace({
         <main className="dash-shell flex min-h-full w-full flex-1 flex-col rounded-xl sm:rounded-2xl">
           <TopHeader
             menuTitle={menuTitle}
+            showDatasetActions={!isSettings}
             contextLabel={contextLabel}
             isImporting={isImporting}
             isImportDisabled={isImportDisabled}
@@ -275,7 +281,19 @@ function DashboardWorkspace({
             )}
 
             <div key={activeTab} className={`ios-dashboard-content ${tabAnimationClass}`}>
-              {dataset ? (
+              {isSettings ? (
+                <SettingsView settings={llmSettings} onSave={setLlmSettings} />
+              ) : dataset && activeTab === 'overview' ? (
+                <OverviewView
+                  dataset={rows}
+                  analysisConfig={analysisConfig}
+                  reportFilters={reportFilters}
+                  onReportFiltersChange={setReportFilters}
+                  reportSummaries={reportSummaries}
+                  llmSettings={llmSettings}
+                  onOpenSettings={() => onSelectTab('settings')}
+                />
+              ) : dataset ? (
                 <AnalysisView dataset={rows} datasetName={datasetName} analysisConfig={analysisConfig} />
               ) : datasetSource === 'account' && isLoadingDataset ? (
                 <p role="status" className="dash-card-subtle rounded-xl px-6 py-12 text-center text-sm text-slate-600">

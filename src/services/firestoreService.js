@@ -35,7 +35,7 @@ function requireFirestore() {
 function requireAccount(uid, signal) {
   signal?.throwIfAborted();
   if (!uid || firebaseAuth?.currentUser?.uid !== uid) {
-    throw new Error('Sesi Firebase berubah. Masuk kembali untuk mengakses dataset akun.');
+    throw new Error('Sesi Firebase berubah. Masuk kembali untuk mengakses data akun.');
   }
 }
 
@@ -168,6 +168,28 @@ export async function saveAccountDataset(uid, { name, rows }, signal) {
   if (previousImport?.importId !== importId) {
     void discardImport(db, uid, datasetRef, previousImport).catch(() => {});
   }
+}
+
+export async function loadReportSummary(uid, summaryId, signal) {
+  const db = requireFirestore();
+  requireAccount(uid, signal);
+  const snapshot = await getDocFromServer(doc(db, 'users', uid, 'report_summaries', summaryId));
+  requireAccount(uid, signal);
+  return snapshot.data()?.text ?? null;
+}
+
+export async function saveReportSummary(uid, summaryId, text, signal) {
+  const db = requireFirestore();
+  const summaryRef = doc(db, 'users', uid, 'report_summaries', summaryId);
+  return runTransaction(db, async (transaction) => {
+    requireAccount(uid, signal);
+    const snapshot = await transaction.get(summaryRef);
+    requireAccount(uid, signal);
+    if (snapshot.exists()) return snapshot.data().text;
+
+    transaction.set(summaryRef, { text });
+    return text;
+  });
 }
 
 function normalizeAspirasi(data, documentId) {

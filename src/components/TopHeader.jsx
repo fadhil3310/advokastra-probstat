@@ -6,6 +6,7 @@ import { ChevronRight, Database, Download, Loader2, Menu, RotateCcw, Upload, X }
  */
 function TopHeader({
   menuTitle,
+  showDatasetActions = true,
   contextLabel = '',
   isImporting = false,
   isImportDisabled = false,
@@ -46,7 +47,7 @@ function TopHeader({
         </h1>
       </div>
 
-      <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
+      <div className={showDatasetActions ? 'flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2' : 'hidden'}>
         {contextLabel && (
           <span className="glass-chip hidden items-center rounded-full px-2.5 py-1 font-mono text-[11px] tabular-nums text-slate-600 lg:inline-flex">
             {contextLabel}

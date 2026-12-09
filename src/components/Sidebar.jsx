@@ -5,6 +5,7 @@ import {
   LayoutGrid,
   LogOut,
   PieChart,
+  Settings,
   Table2,
   TrendingUp,
   X,
@@ -93,6 +94,10 @@ function Sidebar({
           hasAccentDot: true,
         },
       ],
+    },
+    {
+      label: 'Workspace',
+      items: [{ id: 'settings', label: 'Pengaturan', icon: Settings }],
     },
   ];
 
@@ -273,7 +278,7 @@ function Sidebar({
         aria-label="Ganti file CSV dari sidebar"
       />
 
-      <aside className="relative z-10 hidden w-64 shrink-0 flex-col justify-between p-3 md:sticky md:top-0 md:flex md:h-screen">
+      <aside className="relative z-10 hidden w-64 shrink-0 flex-col justify-between p-3 md:sticky md:top-0 md:flex md:h-screen md:overflow-y-auto">
         {renderSidebarContent(false)}
       </aside>
 

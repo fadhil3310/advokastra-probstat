@@ -17,6 +17,7 @@
 | `app_config/csv_template` | Template filename, columns, required columns, and sample rows. |
 | `users/{uid}/datasets/current` | Metadata for the account's latest successful CSV import (`name`, `rowCount`, `schemaVersion`, `importId`, `chunkCount`). |
 | `users/{uid}/datasets/current/imports/{importId}/chunks/{index}` | Numbered UTF-8 chunks of the normalized aspiration rows serialized as JSON bytes. |
+| `users/{uid}/report_summaries/{summaryId}` | Generated summary text keyed by a SHA-256 fingerprint of the category, program, and matching report contents. |
 
 Aspiration fields are `id`, `tanggal`, `minggu_ke`, `prodi`, `angkatan`, `kategori`, `urgensi`, `status`, nullable `durasi_hari`, and optional string `deskripsi`. The client treats missing descriptions as empty. The CSV template includes `deskripsi`, and legacy CSV files can omit it.
 
@@ -28,6 +29,7 @@ Aspiration fields are `id`, `tanggal`, `minggu_ke`, `prodi`, `angkatan`, `katego
 - Pass Firestore-loaded configuration into helpers/components. Do not reintroduce duplicate arrays for prodi, category, urgency, status, confidence levels, or alpha levels.
 - The public landing preview uses only the demo dataset. Signed-in workspaces restore the current Firebase UID's saved dataset and load the demo on request.
 - Successful CSV imports replace the account's saved dataset after Firestore commits the import. Keep demo and workspace clearing actions local to the current view.
+- The workspace keeps the LLM API key in memory. Summary generation is initiated by the signed-in user and sends group statistics and bounded report excerpts to the selected provider. Reuse cached summaries when the group contents match.
 - Do not place service-account JSON or private keys in the repository. `.env.local`, `.env`, and service-account files are ignored.
 
 ## Authentication rules
@@ -35,7 +37,7 @@ Aspiration fields are `id`, `tanggal`, `minggu_ke`, `prodi`, `angkatan`, `katego
 - Email/password registration and sign-in use Firebase Auth.
 - Guest access uses Firebase anonymous authentication.
 - Enable both providers and create at least one Email/Password user in Firebase Console before testing.
-- Firestore rules allow public reads of the demo dataset and the two documented configuration documents. Firebase accounts can read and write imports only under their own UID.
+- Firestore rules allow public reads of the demo dataset and the two documented configuration documents. Firebase accounts can access imports and cached summaries only under their own UID.
 
 ## Local setup
 
