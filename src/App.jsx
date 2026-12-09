@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Info, Loader2, X } from 'lucide-react';
+import AspirasiForm from './components/AspirasiForm';
 import DatasetDrawer from './components/DatasetDrawer';
 import LandingPage from './components/LandingPage';
 import LoginPage from './components/LoginPage';
@@ -131,6 +132,19 @@ function App() {
     ).size;
     return `Periode: ${weeks} Minggu · ${prodis} Prodi`;
   }, [dataset]);
+
+  const handleOpenAspirationForm = () => {
+    if (!csvTemplate) {
+      setNotification({
+        type: 'error',
+        title: 'Formulir aspirasi belum dapat dibuka',
+        details: [appDataError || 'Konfigurasi aspirasi belum tersedia dari Firebase.'],
+      });
+      return;
+    }
+
+    transitionToView('aspiration', 'Membuka formulir aspirasi...', null, 280);
+  };
 
   const handleOpenDashboard = (tabId = 'overview') => {
     const targetTab = MENU_TITLES[tabId] ? tabId : 'overview';
@@ -353,8 +367,17 @@ function App() {
           notification={notification}
           onDismissNotification={() => setNotification(null)}
           onOpenDashboard={handleOpenDashboard}
+          onOpenAspirationForm={handleOpenAspirationForm}
           onImportCSV={(file) => handleImportCSV(file, { fromLanding: true })}
           onDownloadTemplate={handleDownloadTemplate}
+        />
+      )}
+
+      {view === 'aspiration' && (
+        <AspirasiForm
+          analysisConfig={analysisConfig}
+          csvTemplate={csvTemplate}
+          onBackToLanding={() => transitionToView('landing', 'Kembali ke beranda...', null, 280)}
         />
       )}
 
@@ -389,7 +412,7 @@ function App() {
             rowCount={dataset.length}
           />
 
-          <div className="flex flex-1 p-2.5 md:pl-0">
+          <div className="flex min-w-0 flex-1 p-2.5 md:pl-0">
             <main className="flex min-h-full w-full flex-1 flex-col rounded-xl border border-zinc-200 bg-white">
               <TopHeader
                 menuTitle={currentMenuTitle}

@@ -28,6 +28,12 @@ npm run dev
 
 Seed command bersifat idempotent dan menyinkronkan koleksi default: dokumen dengan ID sama ditimpa, sedangkan dokumen default lama yang tidak lagi ada pada fixture dihapus. Detail struktur Firestore dan aturan bagi coding agents tersedia di [AGENTS.md](./AGENTS.md).
 
+## Isi Aspirasi
+
+Buka **Isi Aspirasi** dari beranda dan pilih kategori untuk melihat contoh deskripsi. Jelaskan masalah atau usulan, dampaknya, dan tindak lanjut yang diharapkan. Hasil pengisian diunduh sebagai CSV yang bisa dibagikan atau diimpor ke dashboard.
+
+Kolom `deskripsi` tersedia di template CSV dan bisa dicari di Explorer Dataset. CSV lama tetap bisa diimpor meski kolom ini kosong atau tidak tersedia.
+
 ## Verifikasi
 
 ```sh

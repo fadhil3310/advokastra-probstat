@@ -60,7 +60,7 @@ async function seed() {
         name: 'Default',
         description: 'Dataset simulasi aspirasi mahasiswa Advokastra UPI Kampus Cibiru',
         rowCount: defaultDataset.length,
-        schemaVersion: 1,
+        schemaVersion: 2,
         updatedAt: FieldValue.serverTimestamp(),
       },
     },
@@ -76,7 +76,7 @@ async function seed() {
       ref: db.collection('app_config').doc('csv_template'),
       data: {
         ...csvTemplateConfig,
-        schemaVersion: 1,
+        schemaVersion: 2,
         updatedAt: FieldValue.serverTimestamp(),
       },
     }

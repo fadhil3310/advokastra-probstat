@@ -157,6 +157,7 @@ function LandingPage({
   notification = null,
   onDismissNotification,
   onOpenDashboard,
+  onOpenAspirationForm,
   onImportCSV,
   onDownloadTemplate,
 }) {
@@ -302,7 +303,6 @@ function LandingPage({
                 data.
               </p>
 
-              {/* 2 Tombol CTA Utama */}
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <input
                   ref={fileInputRef}
@@ -319,6 +319,14 @@ function LandingPage({
                   className="glass-button glass-button-dark cursor-pointer rounded-xl px-5 py-3 text-sm font-medium text-white"
                 >
                   Mulai Analisis
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onOpenAspirationForm}
+                  className="glass-button glass-button-light cursor-pointer rounded-xl px-5 py-3 text-sm font-medium text-slate-800"
+                >
+                  Isi Aspirasi
                 </button>
 
                 <button

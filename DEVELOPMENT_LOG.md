@@ -6,6 +6,22 @@ Dokumen ini merupakan log terpusat untuk mencatat seluruh pengerjaan task, keput
 
 ---
 
+## [Task #15] — 2026-12-09
+
+### Formulir dan Deskripsi Aspirasi
+
+- `LandingPage`, `App`, dan `AspirasiForm` menyediakan pengisian satu aspirasi dari beranda, dengan contoh sesuai kategori dan unduhan CSV.
+- `normalizeAspirasi`, `normalizeCsvTemplate`, dan `parseAspirasiCSV` mendukung `deskripsi` pada dokumen Firestore dan CSV. `DatasetExplorerView` menampilkan dan mencari kolom ini, sedangkan `DatasetDrawer` menampilkannya pada panel data mentah.
+- Fixture default memiliki deskripsi untuk seluruh 90 aspirasi. Template CSV memiliki satu contoh untuk setiap kategori. Kontrak Firestore tercatat di `AGENTS.md`.
+
+### Verifikasi
+
+- `npm test` meluluskan 11 unit test. `npm run lint` dan `npm run build` berhasil.
+- `npm run seed:firebase` menulis 90 aspirasi dan memperbarui 2 dokumen konfigurasi. Jumlah dokumen yang dihapus adalah 0.
+- Pengujian runtime dilewati sesuai permintaan.
+
+---
+
 ## [Task #14] — 2026-11-26
 **Judul:** Migrasi Data Analitik & Autentikasi ke Firebase
 

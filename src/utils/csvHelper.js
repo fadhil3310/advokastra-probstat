@@ -143,6 +143,7 @@ function canonicalizeValue(raw, lookupMap) {
  * Mem-parse file atau teks CSV aspirasi mahasiswa menggunakan PapaParse.
  * - Mendukung delimiter `,` dan `;`
  * - Memvalidasi kolom wajib: `tanggal`, `prodi`, `angkatan`, `kategori`, `urgensi`, `status`
+ * - Menyimpan isi `deskripsi` jika kolom tersedia
  * - Otomatis menghitung `minggu_ke` berdasarkan selisih 7 hari dari tanggal paling awal jika tidak tersedia di CSV
  *
  * @param {File | Blob | string} input File CSV atau string CSV
@@ -340,6 +341,7 @@ export async function parseAspirasiCSV(input, options = {}) {
       prodi,
       angkatan,
       kategori,
+      deskripsi: String(rawRow.deskripsi ?? rawRow.deskripsi_aspirasi ?? '').trim(),
       urgensi,
       status,
       durasi_hari: durasiHari,
@@ -418,7 +420,7 @@ export function generateCSVTemplate(templateConfig, delimiter = ',') {
       fields: columns,
       data: sampleRows.map((row) => columns.map((col) => row[col] ?? '')),
     },
-    { delimiter }
+    { delimiter, escapeFormulae: true }
   );
 }
 

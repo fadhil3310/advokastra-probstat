@@ -23,6 +23,7 @@ test('defaultDataset berisi tepat 90 entri realistis 12 minggu (Sep–Nov 2026)'
   const weeklyCounts = new Map();
   for (const row of defaultDataset) {
     assert.ok(row.id);
+    assert.ok(row.deskripsi.trim(), `Deskripsi kosong: ${row.id}`);
     assert.match(row.tanggal, /^2026-(09|10|11)-\d{2}$/);
     assert.ok(Number.isInteger(row.minggu_ke) && row.minggu_ke >= 1 && row.minggu_ke <= 12);
     assert.ok(VALID_PRODI.includes(row.prodi), `Prodi tidak valid: ${row.prodi}`);
@@ -84,13 +85,14 @@ test('parseAspirasiCSV mendukung delimiter koma dan otomatis menghitung minggu_k
   assert.equal(result.data[1].minggu_ke, 2);
   assert.equal(result.data[2].minggu_ke, 4);
   assert.equal(result.data[2].durasi_hari, null);
+  assert.equal(result.data[0].deskripsi, '');
 });
 
 test('parseAspirasiCSV mendukung delimiter titik koma (;), BOM UTF-8, dan File/Blob', async () => {
   const csvWithBom =
-    '\uFEFFTanggal;Prodi;Angkatan;Kategori;Urgensi;Status;Durasi Hari\r\n' +
-    '2026-09-03;multimedia;2024;fasilitas kampus;tinggi;selesai;5\r\n' +
-    '2026-09-10;pgpaud;2025;kemahasiswaan;rendah;belum diproses;9\r\n';
+    '\uFEFFTanggal;Prodi;Angkatan;Kategori;Urgensi;Status;Durasi Hari;Deskripsi Aspirasi\r\n' +
+    '2026-09-03;multimedia;2024;fasilitas kampus;tinggi;selesai;5;"Proyektor rusak; mohon diperbaiki.\r\nTerima kasih."\r\n' +
+    '2026-09-10;pgpaud;2025;kemahasiswaan;rendah;belum diproses;9;\r\n';
 
   const fakeFile = {
     text: async () => csvWithBom,
@@ -105,6 +107,7 @@ test('parseAspirasiCSV mendukung delimiter titik koma (;), BOM UTF-8, dan File/B
   assert.equal(result.meta.delimiter, ';');
   assert.equal(result.data[0].prodi, 'Multimedia');
   assert.equal(result.data[0].kategori, 'Fasilitas Kampus');
+  assert.equal(result.data[0].deskripsi, 'Proyektor rusak; mohon diperbaiki.\r\nTerima kasih.');
   assert.equal(result.data[0].urgensi, 'Tinggi');
   assert.equal(result.data[0].status, 'Selesai');
   assert.equal(result.data[0].durasi_hari, 5);
@@ -139,4 +142,8 @@ test('generateCSVTemplate menghasilkan template valid yang dapat di-parse kembal
   });
   assert.equal(parsed.success, true);
   assert.equal(parsed.data.length, 5);
+  assert.deepEqual(
+    parsed.data.map((row) => row.deskripsi),
+    csvTemplateConfig.sampleRows.map((row) => row.deskripsi)
+  );
 });

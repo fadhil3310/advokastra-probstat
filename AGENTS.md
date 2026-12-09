@@ -16,7 +16,7 @@
 | `app_config/analysis` | `domains`, selector options, domain semantics, and default analysis parameters. |
 | `app_config/csv_template` | Template filename, columns, required columns, and sample rows. |
 
-Aspiration fields are `id`, `tanggal`, `minggu_ke`, `prodi`, `angkatan`, `kategori`, `urgensi`, `status`, and nullable `durasi_hari`.
+Aspiration fields are `id`, `tanggal`, `minggu_ke`, `prodi`, `angkatan`, `kategori`, `urgensi`, `status`, nullable `durasi_hari`, and optional string `deskripsi`. The client treats missing descriptions as empty. The CSV template includes `deskripsi`, and legacy CSV files can omit it.
 
 ## Data rules for agents
 
@@ -24,7 +24,7 @@ Aspiration fields are `id`, `tanggal`, `minggu_ke`, `prodi`, `angkatan`, `katego
 - When adding/changing analytical domain values or default rows, update the seed fixtures, rerun `npm run seed:firebase`, and keep the Firestore contract documented. The seed synchronizes and may delete stale documents inside `datasets/default/aspirations` only.
 - Runtime data access belongs in `src/services/firestoreService.js`; Firebase initialization belongs in `src/lib/firebase.js`.
 - Pass Firestore-loaded configuration into helpers/components. Do not reintroduce duplicate arrays for prodi, category, urgency, status, confidence levels, or alpha levels.
-- CSV imports are temporary in-memory analysis datasets. They are not persisted to Firestore unless the user explicitly requests persistence semantics.
+- CSV imports are temporary in-memory analysis datasets. The aspiration form downloads a CSV for the user to share or import. Persisting an import to Firestore requires an explicit user request.
 - Do not place service-account JSON or private keys in the repository. `.env.local`, `.env`, and service-account files are ignored.
 
 ## Authentication rules
