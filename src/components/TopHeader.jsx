@@ -1,18 +1,21 @@
 import { useRef } from 'react';
-import { ChevronRight, Database, Download, Loader2, Menu, Upload, X } from 'lucide-react';
+import { ChevronRight, Database, Download, Loader2, Menu, RotateCcw, Upload, X } from 'lucide-react';
 
 /**
  * Top bar ringkas di dalam kanvas utama, sekaligus mobile navbar dengan tombol menu drawer.
  */
 function TopHeader({
   menuTitle,
+  showDatasetActions = true,
   contextLabel = '',
   isImporting = false,
+  isImportDisabled = false,
   isDemoLoading = false,
   onOpenMobileNav,
   onImportCSV,
   onDownloadTemplate,
   onLoadDemo,
+  onRestoreDataset,
   onClearDataset,
 }) {
   const fileInputRef = useRef(null);
@@ -44,7 +47,7 @@ function TopHeader({
         </h1>
       </div>
 
-      <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
+      <div className={showDatasetActions ? 'flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2' : 'hidden'}>
         {contextLabel && (
           <span className="glass-chip hidden items-center rounded-full px-2.5 py-1 font-mono text-[11px] tabular-nums text-slate-600 lg:inline-flex">
             {contextLabel}
@@ -55,7 +58,7 @@ function TopHeader({
           ref={fileInputRef}
           type="file"
           accept=".csv,text/csv"
-          disabled={isImporting}
+          disabled={isImportDisabled}
           onChange={handleFileChange}
           className="hidden"
           aria-label="Pilih file CSV aspirasi"
@@ -74,7 +77,7 @@ function TopHeader({
 
         <button
           type="button"
-          disabled={isImporting}
+          disabled={isImportDisabled}
           onClick={() => fileInputRef.current?.click()}
           className="glass-button glass-button-dark glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-70 sm:px-3.5"
         >
@@ -106,12 +109,26 @@ function TopHeader({
           </button>
         )}
 
+        {onRestoreDataset && (
+          <button
+            type="button"
+            disabled={isImporting}
+            onClick={onRestoreDataset}
+            title="Muat dataset tersimpan di akun"
+            aria-label="Muat Dataset Akun"
+            className="glass-button glass-button-light glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-50 sm:px-3"
+          >
+            <RotateCcw className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+            <span className="hidden sm:inline">Dataset Akun</span>
+          </button>
+        )}
+
         {onClearDataset && (
           <button
             type="button"
             disabled={isImporting}
             onClick={onClearDataset}
-            title="Kosongkan"
+            title="Kosongkan tampilan analisis"
             aria-label="Kosongkan"
             className="glass-button glass-button-light glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-50 sm:px-3"
           >

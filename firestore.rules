@@ -13,5 +13,40 @@ service cloud.firestore {
     match /app_config/{configId} {
       allow get: if configId in ['analysis', 'csv_template'];
     }
+
+    function ownsAccount(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid}/report_summaries/{summaryId} {
+      allow get: if ownsAccount(uid);
+      allow create: if ownsAccount(uid)
+        && summaryId.matches('^[0-9a-f]{64}$')
+        && request.resource.data.keys().hasOnly(['text'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 6000;
+    }
+
+    match /users/{uid}/datasets/current {
+      allow get: if ownsAccount(uid);
+      allow create, update: if ownsAccount(uid)
+        && request.resource.data.keys().hasOnly(['importId', 'name', 'rowCount', 'chunkCount', 'schemaVersion'])
+        && request.resource.data.importId is string
+        && request.resource.data.importId.matches('^[A-Za-z0-9]{20}$')
+        && request.resource.data.name is string && request.resource.data.name.size() > 0
+        && request.resource.data.rowCount is int && request.resource.data.rowCount > 0
+        && request.resource.data.chunkCount is int && request.resource.data.chunkCount > 0
+        && request.resource.data.schemaVersion == 1;
+
+      match /imports/{importId}/chunks/{chunkId} {
+        allow read, delete: if ownsAccount(uid);
+        allow create, update: if ownsAccount(uid)
+          && request.resource.data.keys().hasOnly(['payload'])
+          && request.resource.data.payload is bytes
+          && request.resource.data.payload.size() > 0
+          && request.resource.data.payload.size() <= 524288;
+      }
+    }
   }
 }

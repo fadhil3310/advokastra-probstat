@@ -14,7 +14,15 @@ import {
 
 ensureChartsRegistered();
 
-function OverviewView({ dataset = [], analysisConfig }) {
+function OverviewView({
+  dataset = [],
+  analysisConfig,
+  reportFilters,
+  onReportFiltersChange,
+  reportSummaries,
+  llmSettings,
+  onOpenSettings,
+}) {
   const [selectedField, setSelectedField] = useState(
     analysisConfig.defaults.overviewField
   );
@@ -277,6 +285,12 @@ function OverviewView({ dataset = [], analysisConfig }) {
         summary={topCategorySummary}
         highUrgency={highUrgency}
         completedStatus={completedStatus}
+        dataset={dataset}
+        filters={reportFilters}
+        onFiltersChange={onReportFiltersChange}
+        summaries={reportSummaries}
+        settings={llmSettings}
+        onOpenSettings={onOpenSettings}
       />
 
       {/* Tabel Distribusi Frekuensi */}

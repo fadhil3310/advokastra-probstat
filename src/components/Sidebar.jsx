@@ -5,6 +5,7 @@ import {
   LayoutGrid,
   LogOut,
   PieChart,
+  Settings,
   Table2,
   TrendingUp,
   X,
@@ -20,7 +21,7 @@ function Sidebar({
   onBackToLanding,
   onLogout,
   onImportCSV,
-  isImporting = false,
+  isImportDisabled = false,
   onOpenDrawer,
   isMobileOpen = false,
   onCloseMobile,
@@ -93,6 +94,10 @@ function Sidebar({
           hasAccentDot: true,
         },
       ],
+    },
+    {
+      label: 'Workspace',
+      items: [{ id: 'settings', label: 'Pengaturan', icon: Settings }],
     },
   ];
 
@@ -221,14 +226,14 @@ function Sidebar({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              disabled={isImporting}
+              disabled={isImportDisabled}
               className="cursor-pointer text-[11px] font-medium text-slate-700 transition-colors hover:text-[#0D1B2D] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Ganti CSV
             </button>
             <button
               type="button"
-              disabled={rowCount === 0 || isImporting}
+              disabled={rowCount === 0 || isImportDisabled}
               onClick={onOpenDrawer}
               className="cursor-pointer text-[11px] font-medium text-slate-500 transition-colors hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -267,13 +272,13 @@ function Sidebar({
         ref={fileInputRef}
         type="file"
         accept=".csv,text/csv"
-        disabled={isImporting}
+        disabled={isImportDisabled}
         onChange={handleFileChange}
         className="hidden"
         aria-label="Ganti file CSV dari sidebar"
       />
 
-      <aside className="relative z-10 hidden w-64 shrink-0 flex-col justify-between p-3 md:sticky md:top-0 md:flex md:h-screen">
+      <aside className="relative z-10 hidden w-64 shrink-0 flex-col justify-between p-3 md:sticky md:top-0 md:flex md:h-screen md:overflow-y-auto">
         {renderSidebarContent(false)}
       </aside>
 

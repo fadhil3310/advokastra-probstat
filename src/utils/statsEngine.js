@@ -695,6 +695,20 @@ export function calculatePoisson(data, targetX, categoryFilter = 'ALL') {
   };
 }
 
+export function selectReportSamples(rows, highUrgency, limit = 5) {
+  return [...rows].sort((a, b) => {
+    const descA = String(a?.deskripsi ?? '').trim() ? 1 : 0;
+    const descB = String(b?.deskripsi ?? '').trim() ? 1 : 0;
+    if (descB !== descA) return descB - descA;
+
+    const urgA = String(a?.urgensi ?? '') === highUrgency ? 1 : 0;
+    const urgB = String(b?.urgensi ?? '') === highUrgency ? 1 : 0;
+    if (urgB !== urgA) return urgB - urgA;
+
+    return String(b?.tanggal ?? '').localeCompare(String(a?.tanggal ?? ''), 'id');
+  }).slice(0, limit);
+}
+
 /**
  * Menganalisis kategori aspirasi dengan frekuensi terbanyak (modus kategori) beserta
  * sebaran prodi, urgensi, status, durasi rata-rata, dan daftar laporan terkait (termasuk `deskripsi` jika tersedia).
@@ -772,19 +786,7 @@ export function analyzeTopCategory(data, semantics = {}) {
     else if (status === pendingStatus) pendingCount += 1;
   }
 
-  const sortedItems = [...categoryRows].sort((a, b) => {
-    const descA = String(a?.deskripsi ?? '').trim() ? 1 : 0;
-    const descB = String(b?.deskripsi ?? '').trim() ? 1 : 0;
-    if (descB !== descA) return descB - descA;
-
-    const urgA = String(a?.urgensi ?? '') === highUrgency ? 1 : 0;
-    const urgB = String(b?.urgensi ?? '') === highUrgency ? 1 : 0;
-    if (urgB !== urgA) return urgB - urgA;
-
-    return String(b?.tanggal ?? '').localeCompare(String(a?.tanggal ?? ''), 'id');
-  });
-
-  const recentItems = sortedItems.slice(0, 5).map((row) => ({
+  const recentItems = selectReportSamples(categoryRows, highUrgency).map((row) => ({
     id: String(row?.id ?? ''),
     tanggal: String(row?.tanggal ?? ''),
     prodi: String(row?.prodi ?? ''),
@@ -797,10 +799,7 @@ export function analyzeTopCategory(data, semantics = {}) {
         : null,
     deskripsi: String(row?.deskripsi ?? '').trim(),
   }));
-
-  const hasDescriptions = categoryRows.some(
-    (row) => String(row?.deskripsi ?? '').trim().length > 0
-  );
+  const hasDescriptions = Boolean(recentItems[0]?.deskripsi);
 
   return {
     hasData: true,

@@ -15,6 +15,9 @@
 | `datasets/default/aspirations/{id}` | One demo aspiration record per document. Document ID and `id` should match. |
 | `app_config/analysis` | `domains`, selector options, domain semantics, and default analysis parameters. |
 | `app_config/csv_template` | Template filename, columns, required columns, and sample rows. |
+| `users/{uid}/datasets/current` | Metadata for the account's latest successful CSV import (`name`, `rowCount`, `schemaVersion`, `importId`, `chunkCount`). |
+| `users/{uid}/datasets/current/imports/{importId}/chunks/{index}` | Numbered UTF-8 chunks of the normalized aspiration rows serialized as JSON bytes. |
+| `users/{uid}/report_summaries/{summaryId}` | Generated summary text keyed by a SHA-256 fingerprint of the category, program, and matching report contents. |
 
 Aspiration fields are `id`, `tanggal`, `minggu_ke`, `prodi`, `angkatan`, `kategori`, `urgensi`, `status`, nullable `durasi_hari`, and optional string `deskripsi`. The client treats missing descriptions as empty. The CSV template includes `deskripsi`, and legacy CSV files can omit it.
 
@@ -24,8 +27,9 @@ Aspiration fields are `id`, `tanggal`, `minggu_ke`, `prodi`, `angkatan`, `katego
 - When adding/changing analytical domain values or default rows, update the seed fixtures, rerun `npm run seed:firebase`, and keep the Firestore contract documented. The seed synchronizes and may delete stale documents inside `datasets/default/aspirations` only.
 - Runtime data access belongs in `src/services/firestoreService.js`; Firebase initialization belongs in `src/lib/firebase.js`.
 - Pass Firestore-loaded configuration into helpers/components. Do not reintroduce duplicate arrays for prodi, category, urgency, status, confidence levels, or alpha levels.
-- The public landing preview uses only the demo dataset. Signed-in workspaces start empty and load the demo on request.
-- CSV imports are temporary in-memory analysis datasets scoped to the current Firebase UID and tab. Clear them on sign-out, account change, or reload. Persisting an import to Firestore requires an explicit user request.
+- The public landing preview uses only the demo dataset. Signed-in workspaces restore the current Firebase UID's saved dataset and load the demo on request.
+- Successful CSV imports replace the account's saved dataset after Firestore commits the import. Keep demo and workspace clearing actions local to the current view.
+- The workspace keeps the LLM API key in memory. Summary generation is initiated by the signed-in user and sends group statistics and bounded report excerpts to the selected provider. Reuse cached summaries when the group contents match.
 - Do not place service-account JSON or private keys in the repository. `.env.local`, `.env`, and service-account files are ignored.
 
 ## Authentication rules
@@ -33,7 +37,7 @@ Aspiration fields are `id`, `tanggal`, `minggu_ke`, `prodi`, `angkatan`, `katego
 - Email/password registration and sign-in use Firebase Auth.
 - Guest access uses Firebase anonymous authentication.
 - Enable both providers and create at least one Email/Password user in Firebase Console before testing.
-- Firestore rules allow public reads of the demo dataset and the two documented configuration documents. All other reads and all client writes are denied.
+- Firestore rules allow public reads of the demo dataset and the two documented configuration documents. Firebase accounts can access imports and cached summaries only under their own UID.
 
 ## Local setup
 
@@ -53,5 +57,5 @@ npm run lint
 npm run build
 ```
 
-When Firebase credentials are available, also verify email/password registration and sign-in, anonymous sign-in, Firestore loading, CSV import, template download, loading and clearing the demo, and account switches in the same browser.
+When Firebase credentials are available, also verify email/password registration and sign-in, anonymous sign-in, Firestore loading, CSV import and restore, template download, loading and clearing the demo, and account switches in the same browser.
 

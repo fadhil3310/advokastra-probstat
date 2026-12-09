@@ -1,8 +1,36 @@
+import { useMemo } from 'react';
+import { selectReportSamples } from '../../utils/statsEngine';
+import ReportSummary from './ReportSummary';
+
 function TopCategoryPanel({
   summary,
   highUrgency = 'Tinggi',
   completedStatus = 'Selesai',
+  dataset,
+  filters,
+  onFiltersChange,
+  summaries,
+  settings,
+  onOpenSettings,
 }) {
+  const [categories, programs] = useMemo(() => ['kategori', 'prodi'].map((field) =>
+    [...new Set(dataset.map((row) => row[field]))].sort((a, b) => a.localeCompare(b, 'id'))
+  ), [dataset]);
+  const category = filters.category === '' || categories.includes(filters.category)
+    ? filters.category
+    : summary?.topCategory?.value ?? '';
+  const prodi = programs.includes(filters.prodi) ? filters.prodi : '';
+  const filteredRows = useMemo(() => dataset.filter((row) =>
+    (!category || row.kategori === category) && (!prodi || row.prodi === prodi)
+  ), [dataset, category, prodi]);
+  const reportSamples = useMemo(
+    () => category === summary?.topCategory?.value && !prodi
+      ? summary.recentItems
+      : selectReportSamples(filteredRows, highUrgency),
+    [category, prodi, summary, filteredRows, highUrgency]
+  );
+  const hasDescriptions = reportSamples.some((row) => row.deskripsi?.trim());
+
   if (!summary?.hasData || !summary?.topCategory) {
     return null;
   }
@@ -14,9 +42,6 @@ function TopCategoryPanel({
     tiedCategories,
     topCategories,
     breakdown,
-    hasDescriptions,
-    recentItems,
-    totalCategoryItems,
   } = summary;
 
   const maxCategoryCount = topCategory.count || 1;
@@ -161,17 +186,14 @@ function TopCategoryPanel({
           </div>
         </div>
 
-        {/* Kanan: Daftar Item Kategori Terbanyak (Mendukung Deskripsi) */}
         <div className="flex flex-col lg:col-span-7">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-medium text-slate-500">
-              Sampel Laporan · {topCategory.value}
-            </span>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs font-semibold text-[#0D1B2D]">Sampel Laporan</h3>
             <div className="flex items-center gap-2">
               <span className="font-mono text-[11px] tabular-nums text-slate-400">
-                {recentItems.length} dari {totalCategoryItems}
+                {reportSamples.length} dari {filteredRows.length}
               </span>
-              {!hasDescriptions && (
+              {filteredRows.length > 0 && !hasDescriptions && (
                 <span className="rounded-md border border-slate-200/80 bg-slate-50 px-1.5 py-0.5 text-[10px] text-slate-500">
                   Tanpa deskripsi
                 </span>
@@ -179,13 +201,55 @@ function TopCategoryPanel({
             </div>
           </div>
 
+          <div className="my-3 grid gap-2.5 sm:grid-cols-2">
+            <div className="min-w-0">
+              <label htmlFor="reports-category" className="mb-1 block text-[11px] font-medium text-slate-600">Kategori</label>
+              <select
+                id="reports-category"
+                value={category}
+                onChange={(event) => onFiltersChange({ category: event.target.value, prodi })}
+                className="dash-input h-9 w-full rounded-lg px-3 text-xs"
+              >
+                <option value="">Semua kategori</option>
+                {categories.map((value) => <option key={value} value={value}>{value}</option>)}
+              </select>
+            </div>
+            <div className="min-w-0">
+              <label htmlFor="reports-prodi" className="mb-1 block text-[11px] font-medium text-slate-600">Prodi</label>
+              <select
+                id="reports-prodi"
+                value={prodi}
+                onChange={(event) => onFiltersChange({ category, prodi: event.target.value })}
+                className="dash-input h-9 w-full rounded-lg px-3 text-xs"
+              >
+                <option value="">Semua prodi</option>
+                {programs.map((value) => <option key={value} value={value}>{value}</option>)}
+              </select>
+            </div>
+          </div>
+
+          {filteredRows.length > 0 && (
+            <ReportSummary
+              rows={filteredRows}
+              category={category}
+              prodi={prodi}
+              highUrgency={highUrgency}
+              summaries={summaries}
+              settings={settings}
+              onOpenSettings={onOpenSettings}
+            />
+          )}
+
           <div className="dash-card-subtle divide-y divide-slate-200/60 rounded-lg">
-            {recentItems.map((item, idx) => {
+            {reportSamples.length === 0 && (
+              <p className="px-3.5 py-3 text-xs text-slate-600">Tidak ada laporan untuk filter ini.</p>
+            )}
+            {reportSamples.map((item, idx) => {
               const isHighUrgency = item.urgensi === highUrgency;
               const isCompleted = item.status === completedStatus;
               return (
                 <div
-                  key={item.id || `${item.tanggal}-${idx}`}
+                  key={`${item.id}-${idx}`}
                   className="px-3.5 py-2.5 transition-colors hover:bg-white/65"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -232,6 +296,7 @@ function TopCategoryPanel({
                     </div>
                   </div>
 
+                  {!category && <p className="mt-1 text-[11px] text-slate-500">{item.kategori}</p>}
                   {item.deskripsi && (
                     <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
                       {item.deskripsi}

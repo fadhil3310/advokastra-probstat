@@ -15,6 +15,7 @@ const MENU_TITLES = {
   chisquare: 'Uji Independensi Chi-Square',
   regression: 'Prediksi Tren (Regresi)',
   poisson: 'Peluang Lonjakan (Poisson)',
+  settings: 'Pengaturan',
 };
 
 const PAGE_PATHS = {
