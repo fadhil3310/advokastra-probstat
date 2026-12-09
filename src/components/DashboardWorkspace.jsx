@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Link2, X } from 'lucide-react';
 import DatasetDrawer from './DatasetDrawer';
+import GoogleSheetModal from './GoogleSheetModal';
 import LogoutConfirmModal from './LogoutConfirmModal';
 import Sidebar from './Sidebar';
 import TopHeader from './TopHeader';
@@ -12,6 +13,10 @@ import PoissonView from './dashboard/PoissonView';
 import ProportionView from './dashboard/ProportionView';
 import RegressionView from './dashboard/RegressionView';
 import { downloadCSVTemplate, parseAspirasiCSV } from '../utils/csvHelper';
+import {
+  fetchGoogleSheetCsv,
+  validateAndConvertSheetRows,
+} from '../utils/googleSheetHelper';
 
 const ANALYSIS_VIEWS = {
   overview: OverviewView,
@@ -135,6 +140,79 @@ function DashboardWorkspace({
     onPanelChange(null);
   };
 
+  const handleApplyGoogleSheet = ({
+    rows: sheetRows,
+    name,
+    meta,
+    warnings = [],
+    sheetConfig,
+  }) => {
+    setDataset({ rows: sheetRows, name, sheetConfig });
+    onPanelChange(null);
+    setNotification({
+      type: 'success',
+      title: `Berhasil memuat "${name}" dari Google Spreadsheet`,
+      details: [
+        `${meta?.validRows ?? sheetRows.length} baris valid siap dianalisis.`,
+        ...warnings,
+      ],
+    });
+  };
+
+  const handleRefreshSheet = async () => {
+    const sheetConfig = dataset?.sheetConfig;
+    if (!sheetConfig || isImporting) return;
+
+    setIsImporting(true);
+    try {
+      const [fetched] = await Promise.all([
+        fetchGoogleSheetCsv(sheetConfig.url, { gid: sheetConfig.gid }),
+        new Promise((resolve) => setTimeout(resolve, 420)),
+      ]);
+
+      const { parseResult } = await validateAndConvertSheetRows({
+        rows: fetched.rows,
+        mapping: sheetConfig.mapping,
+        defaultValues: sheetConfig.defaultValues,
+        analysisConfig,
+        csvTemplate,
+        preferMonthFirst: sheetConfig.preferMonthFirst,
+      });
+
+      if (parseResult.success) {
+        setDataset((prev) => ({
+          ...prev,
+          rows: parseResult.data,
+        }));
+        setNotification({
+          type: 'success',
+          title: `Sinkronisasi "${dataset.name}" berhasil`,
+          details: [
+            `${parseResult.meta.validRows} baris terbaru dimuat dari Google Spreadsheet.`,
+            ...parseResult.warnings,
+          ],
+        });
+      } else {
+        setNotification({
+          type: 'error',
+          title: `Struktur "${dataset.name}" berubah saat sinkronisasi`,
+          details: [
+            ...parseResult.errors.slice(0, 3),
+            'Buka ulang menu Link Sheet untuk menyesuaikan pemetaan kolom.',
+          ],
+        });
+      }
+    } catch (error) {
+      setNotification({
+        type: 'error',
+        title: 'Gagal menyinkronkan Google Spreadsheet',
+        details: [error?.message || 'Spreadsheet tidak dapat diakses saat ini.'],
+      });
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
   const handleConfirmLogout = async () => {
     if (isSigningOut) return;
     try {
@@ -155,13 +233,24 @@ function DashboardWorkspace({
 
   return (
     <div className={`ios-page ${pageAnimationClass} app-atmosphere flex min-h-screen flex-col text-[#0D1B2D] md:flex-row`}>
-      <TopProgressBar active={isImporting} message={isImporting ? 'Memproses file CSV...' : null} />
+      <TopProgressBar
+        active={isImporting}
+        message={
+          isImporting
+            ? dataset?.sheetConfig
+              ? 'Menyinkronkan Google Spreadsheet...'
+              : 'Memproses file CSV...'
+            : null
+        }
+      />
       <Sidebar
         activeTab={activeTab}
         onSelectTab={onSelectTab}
         onBackToLanding={onBackToLanding}
         onLogout={() => onPanelChange('logout')}
         onImportCSV={handleImportCSV}
+        onOpenSheetModal={() => onPanelChange('sheet')}
+        onRefreshSheet={dataset?.sheetConfig ? handleRefreshSheet : undefined}
         isImporting={isImporting}
         onOpenDrawer={() => onPanelChange('dataset')}
         isMobileOpen={openPanel === 'navigation'}
@@ -180,6 +269,8 @@ function DashboardWorkspace({
             isDemoLoading={!demoDataset && !demoError}
             onOpenMobileNav={() => onPanelChange('navigation')}
             onImportCSV={handleImportCSV}
+            onOpenSheetModal={() => onPanelChange('sheet')}
+            onRefreshSheet={dataset?.sheetConfig ? handleRefreshSheet : undefined}
             onDownloadTemplate={handleDownloadTemplate}
             onLoadDemo={dataset?.isDemo ? undefined : handleLoadDemo}
             onClearDataset={dataset ? handleClearDataset : undefined}
@@ -223,9 +314,28 @@ function DashboardWorkspace({
               ) : (
                 <div className="dash-card-subtle rounded-xl px-6 py-12 text-center">
                   <h2 className="text-sm font-semibold text-[#0D1B2D]">Belum ada dataset</h2>
-                  <p className="mt-2 text-sm text-slate-600">
-                    Impor CSV untuk menganalisis data Anda, atau pilih Muat Demo untuk mencoba dasbor.
+                  <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-slate-600 sm:text-sm">
+                    Impor CSV, tempel tautan Google Spreadsheet hasil Google Form, atau muat dataset demo untuk mulai menganalisis.
                   </p>
+                  <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                    <button
+                      type="button"
+                      disabled={isImporting}
+                      onClick={() => onPanelChange('sheet')}
+                      className="glass-button glass-button-dark glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Link2 className="h-3.5 w-3.5" />
+                      <span>Impor Link Google Sheet</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isImporting || (!demoDataset && !demoError)}
+                      onClick={handleLoadDemo}
+                      className="glass-button glass-button-light glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <span>Muat Demo</span>
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -239,6 +349,17 @@ function DashboardWorkspace({
         dataset={rows}
         datasetName={datasetName}
       />
+
+      {openPanel === 'sheet' && (
+        <GoogleSheetModal
+          analysisConfig={analysisConfig}
+          csvTemplate={csvTemplate}
+          initialUrl={dataset?.sheetConfig?.url ?? ''}
+          initialName={dataset?.sheetConfig?.datasetName ?? ''}
+          onClose={() => onPanelChange(null)}
+          onApplyDataset={handleApplyGoogleSheet}
+        />
+      )}
 
       <LogoutConfirmModal
         isOpen={openPanel === 'logout'}

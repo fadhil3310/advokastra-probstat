@@ -1,5 +1,15 @@
 import { useRef } from 'react';
-import { ChevronRight, Database, Download, Loader2, Menu, Upload, X } from 'lucide-react';
+import {
+  ChevronRight,
+  Database,
+  Download,
+  Link2,
+  Loader2,
+  Menu,
+  RefreshCw,
+  Upload,
+  X,
+} from 'lucide-react';
 
 /**
  * Top bar ringkas di dalam kanvas utama, sekaligus mobile navbar dengan tombol menu drawer.
@@ -11,6 +21,8 @@ function TopHeader({
   isDemoLoading = false,
   onOpenMobileNav,
   onImportCSV,
+  onOpenSheetModal,
+  onRefreshSheet,
   onDownloadTemplate,
   onLoadDemo,
   onClearDataset,
@@ -87,6 +99,36 @@ function TopHeader({
             {isImporting ? 'Memproses...' : 'Import CSV'}
           </span>
         </button>
+
+        <button
+          type="button"
+          disabled={isImporting}
+          onClick={onOpenSheetModal}
+          title="Impor dari Link Google Spreadsheet"
+          aria-label="Impor dari Link Google Spreadsheet"
+          className="glass-button glass-button-light glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-50 sm:px-3"
+        >
+          <Link2 className="h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
+          <span className="hidden md:inline">Link Sheet</span>
+        </button>
+
+        {onRefreshSheet && (
+          <button
+            type="button"
+            disabled={isImporting}
+            onClick={onRefreshSheet}
+            title="Sinkronkan Ulang Google Spreadsheet"
+            aria-label="Sinkronkan Ulang Google Spreadsheet"
+            className="glass-button glass-button-light glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-50 sm:px-3"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 shrink-0 text-[#0D9488] ${
+                isImporting ? 'animate-spin' : ''
+              }`}
+            />
+            <span className="hidden lg:inline">Refresh</span>
+          </button>
+        )}
 
         {onLoadDemo && (
           <button

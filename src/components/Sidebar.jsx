@@ -5,6 +5,7 @@ import {
   LayoutGrid,
   LogOut,
   PieChart,
+  RefreshCw,
   Table2,
   TrendingUp,
   X,
@@ -20,6 +21,8 @@ function Sidebar({
   onBackToLanding,
   onLogout,
   onImportCSV,
+  onOpenSheetModal,
+  onRefreshSheet,
   isImporting = false,
   onOpenDrawer,
   isMobileOpen = false,
@@ -217,15 +220,43 @@ function Sidebar({
             </p>
           </div>
 
-          <div className="mt-2 flex items-center justify-between gap-2 border-t border-slate-200/60 pt-2">
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isImporting}
-              className="cursor-pointer text-[11px] font-medium text-slate-700 transition-colors hover:text-[#0D1B2D] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Ganti CSV
-            </button>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/60 pt-2">
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isImporting}
+                className="cursor-pointer text-[11px] font-medium text-slate-700 transition-colors hover:text-[#0D1B2D] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Ganti CSV
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onCloseMobile?.();
+                  onOpenSheetModal?.();
+                }}
+                disabled={isImporting}
+                className="cursor-pointer text-[11px] font-medium text-[#0D9488] transition-colors hover:text-[#0F766E] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Link Sheet
+              </button>
+              {onRefreshSheet && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onCloseMobile?.();
+                    onRefreshSheet();
+                  }}
+                  disabled={isImporting}
+                  title="Tarik data terbaru dari Google Spreadsheet"
+                  aria-label="Refresh Google Sheet"
+                  className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-slate-600 transition-colors hover:text-[#0D1B2D] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <RefreshCw className={`h-3 w-3 ${isImporting ? 'animate-spin' : ''}`} />
+                </button>
+              )}
+            </div>
             <button
               type="button"
               disabled={rowCount === 0 || isImporting}

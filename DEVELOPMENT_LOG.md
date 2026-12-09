@@ -6,6 +6,34 @@ Dokumen ini merupakan log terpusat untuk mencatat seluruh pengerjaan task, keput
 
 ---
 
+## [Task #25] — 2026-12-09 23:25 WIB (Branch `feat/google-sheet-import`)
+
+### Ringkasan Perubahan
+Implementasi fitur **Impor Link Google Spreadsheet (Respons Google Form)** di branch terpisah `feat/google-sheet-import` (berangkat dari `main` setelah PR #3) agar pengurus Advokastra dapat menempelkan URL Google Sheet publik/terpublikasi, memetakan kolom secara otomatis maupun manual, melihat pratinjau tervalidasi, menyinkronkan ulang data (*Refresh*), dan memuatnya ke workspace tanpa menyentuh Firestore atau `main`.
+
+### Detail Perubahan Source Code
+1. **`src/utils/csvHelper.js`**:
+   - Mengekspor dan memperluas `parseNormalizedDate(rawDate, options)` untuk mendukung `Timestamp` Google Form (termasuk jam, AM/PM, zona waktu seperti `WIB`) serta opsi `preferMonthFirst` (`MM/DD/YYYY` vs `DD/MM/YYYY`).
+   - Memperbarui `parseAspirasiCSV(input, options)` agar meneruskan opsi `preferMonthFirst` ke parser tanggal.
+   - Mengekspor helper `triggerCsvDownload(csvContent, filename)` untuk berbagi mekanisme unduhan CSV antara `downloadCSVTemplate` dan ekspor CSV terstandar hasil konversi Google Sheet.
+2. **`src/utils/googleSheetHelper.js`** *(File Baru)*:
+   - Mengimplementasikan `parseGoogleSheetUrl`, `parseRawSheetCsv`, `fetchGoogleSheetCsv` (endpoint `/gviz/tq?tqx=out:csv` dan `/pub?output=csv` dengan `credentials: 'omit'` serta penolakan respons HTML/halaman login saat sheet privat).
+   - Mengimplementasikan `suggestSheetColumnMapping`, `inferPreferMonthFirst`, `buildStandardCsvFromSheet`, dan `validateAndConvertSheetRows` yang menormalisasi label Prodi/Angkatan/Kategori/Urgensi/Status sesuai kontrak `analysisConfig` dan `csvTemplate.columns` dari Firestore serta mengisi default terkonfigurasi (`status`/`urgensi`/`minggu_ke`/`durasi_hari`) bila tidak tersedia di Google Form.
+3. **`src/components/GoogleSheetModal.jsx`** *(File Baru)*:
+   - Modal 2 langkah (Input URL Google Sheet + label dataset opsional -> Pemetaan kolom otomatis/manual, opsi nilai default, inferensi format tanggal, pratinjau 3 baris tervalidasi, tombol **Unduh CSV Terstandar**, dan **Muat ke Dashboard**).
+4. **`src/components/DashboardWorkspace.jsx`**, **`src/components/TopHeader.jsx`**, **`src/components/Sidebar.jsx`**:
+   - Menambahkan tombol aksi **Link Sheet** dan tombol **Refresh** kondisional saat dataset aktif berasal dari Google Spreadsheet.
+   - Menyimpan metadata sinkronisasi sheet secara sementara di memori tab & terikat UID (`sheetSyncState`), memicu modal via `openPanel === 'sheet'`, dan menambahkan pintasan `Impor Link Google Sheet` pada empty state workspace.
+5. **`tests/googleSheetHelper.test.js`** *(File Baru)*:
+   - Menambahkan 4 unit test (`parseNormalizedDate`, `parseGoogleSheetUrl`, `fetchGoogleSheetCsv`, `suggestSheetColumnMapping` & `validateAndConvertSheetRows`).
+
+### Hasil Verifikasi
+- `npm test`: **16/16 test lulus** (`0 failed`).
+- `npm run lint` (`oxlint`): **0 error**, **1 warning pra-ada** (`OverviewView.jsx`), **0 warning** pada seluruh file baru/terubah.
+- `npm run build` (`vite build`): **sukses** dalam 2.71s.
+
+---
+
 ## [Task #24] — 2026-12-09 21:40 WIB (Branch `feat/ui-landing-tone`)
 **Judul:** Rekonstruksi Navbar & Konten Bawah Hero pada `LandingPage.jsx`
 
