@@ -836,4 +836,3 @@ export function analyzeTopCategory(data, semantics = {}) {
     totalCategoryItems: categoryCount,
   };
 }
-

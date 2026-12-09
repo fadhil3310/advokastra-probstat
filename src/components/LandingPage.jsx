@@ -4,7 +4,6 @@ import {
   ArrowRight,
   BarChart2,
   FileText,
-  Send,
   Table2,
   TrendingUp,
   X,
@@ -25,7 +24,7 @@ const WORKFLOW_STEPS = [
     lineClass: 'bg-[#1E324B]/20',
     title: 'Ingesti & Validasi Data',
     description:
-      'Kumpulkan aspirasi dari formulir atau unggah ekspor CSV dengan validasi kolom otomatis, termasuk dukungan deskripsi kasus.',
+      'Impor data aspirasi dari CSV, termasuk ekspor respons Google Forms, dengan validasi kolom otomatis dan dukungan deskripsi kasus.',
   },
   {
     number: '02',
@@ -172,7 +171,6 @@ function LandingPage({
   notification = null,
   onDismissNotification,
   onOpenDashboard,
-  onOpenAspirationForm,
 }) {
   const previewStats = useMemo(() => {
     const descriptive = calculateDescriptive(dataset, 'kategori');
@@ -240,23 +238,13 @@ function LandingPage({
             ))}
           </nav>
 
-          {/* Kanan: Aksi Formulir & Dashboard */}
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={onOpenAspirationForm}
-              className="glass-button glass-button-light glass-button-sm cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 sm:px-3"
-            >
-              Isi Aspirasi
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenDashboard('overview')}
-              className="glass-button glass-button-dark glass-button-sm cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium text-white sm:px-3.5"
-            >
-              Dashboard
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => onOpenDashboard('overview')}
+            className="glass-button glass-button-dark glass-button-sm shrink-0 cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium text-white sm:px-3.5"
+          >
+            Dashboard
+          </button>
         </div>
       </header>
 
@@ -318,20 +306,13 @@ function LandingPage({
                 dan prediksi tren volume aspirasi berbasis
                 data.
               </p>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
+              <div className="mt-5">
                 <button
                   type="button"
                   onClick={() => onOpenDashboard('overview')}
                   className="glass-button glass-button-dark cursor-pointer rounded-xl px-5 py-3 text-sm font-medium text-white"
                 >
                   Mulai Analisis
-                </button>
-                <button
-                  type="button"
-                  onClick={onOpenAspirationForm}
-                  className="glass-button glass-button-light cursor-pointer rounded-xl px-5 py-3 text-sm font-medium text-slate-800"
-                >
-                  Isi Aspirasi
                 </button>
               </div>
             </div>
@@ -549,7 +530,7 @@ function LandingPage({
           </div>
         </section>
 
-        {/* Section A — Alur Kerja Sistem & Peran Pengguna */}
+        {/* Section A — Alur Kerja Sistem */}
         <section id="alur-kerja" className="relative z-10 px-4 py-12 sm:px-6 sm:py-16">
           <div className="mx-auto max-w-5xl">
             <div className="max-w-xl">
@@ -558,7 +539,7 @@ function LandingPage({
                 Alur Kerja Sistem
               </span>
               <h2 className="mt-3 text-2xl font-semibold tracking-[-0.025em] text-[#0D1B2D] sm:text-[28px]">
-                Dari formulir aspirasi menjadi dasar kebijakan terukur
+                Dari data aspirasi menjadi dasar kebijakan terukur
               </h2>
             </div>
 
@@ -590,53 +571,27 @@ function LandingPage({
               ))}
             </div>
 
-            {/* Pintu Masuk Dua Peran */}
-            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="dash-card flex flex-col justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center">
-                <div className="flex items-start gap-3">
-                  <span className="glass-chip mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#0D9488]">
-                    <Send className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <h3 className="text-xs font-semibold text-[#0D1B2D]">
-                      Untuk Mahasiswa
-                    </h3>
-                    <p className="mt-0.5 text-xs text-slate-600">
-                      Isi laporan terpandu dengan contoh kategori dan unduh file CSV.
-                    </p>
-                  </div>
+            <div className="dash-card mt-5 flex flex-col justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center">
+              <div className="flex items-start gap-3">
+                <span className="glass-chip mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#0D1B2D]">
+                  <FileText className="h-4 w-4" />
+                </span>
+                <div>
+                  <h3 className="text-xs font-semibold text-[#0D1B2D]">
+                    Untuk Pengurus Advokastra
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    Impor CSV dan baca hasil analisis statistik.
+                  </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={onOpenAspirationForm}
-                  className="glass-button glass-button-light glass-button-sm shrink-0 cursor-pointer rounded-lg px-3.5 py-2 text-xs font-medium text-slate-700"
-                >
-                  Isi Aspirasi
-                </button>
               </div>
-
-              <div className="dash-card flex flex-col justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center">
-                <div className="flex items-start gap-3">
-                  <span className="glass-chip mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#0D1B2D]">
-                    <FileText className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <h3 className="text-xs font-semibold text-[#0D1B2D]">
-                      Untuk Pengurus Advokastra
-                    </h3>
-                    <p className="mt-0.5 text-xs text-slate-600">
-                      Kelola dataset CSV/Firestore dan baca hasil statistik inferensial.
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onOpenDashboard('overview')}
-                  className="glass-button glass-button-dark glass-button-sm shrink-0 cursor-pointer rounded-lg px-3.5 py-2 text-xs font-medium text-white"
-                >
-                  Buka Dashboard
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => onOpenDashboard('overview')}
+                className="glass-button glass-button-dark glass-button-sm shrink-0 cursor-pointer rounded-lg px-3.5 py-2 text-xs font-medium text-white"
+              >
+                Buka Dashboard
+              </button>
             </div>
           </div>
         </section>
@@ -778,7 +733,7 @@ function LandingPage({
                   Pantau kategori dominan, uji keterkaitan antar variabel, dan proyeksikan volume laporan mingguan.
                 </p>
 
-                <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <div className="mt-5">
                   <button
                     type="button"
                     onClick={() => onOpenDashboard('overview')}
@@ -786,13 +741,6 @@ function LandingPage({
                   >
                     <span>Buka Dashboard</span>
                     <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onOpenAspirationForm}
-                    className="cursor-pointer rounded-lg border border-white/25 px-3.5 py-2 text-xs font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white"
-                  >
-                    Isi Aspirasi
                   </button>
                 </div>
               </div>

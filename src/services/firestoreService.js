@@ -9,8 +9,6 @@ import {
   isFirebaseConfigured,
 } from '../lib/firebase';
 
-export const DEFAULT_DATASET_ID = 'default';
-
 function requireFirestore() {
   if (!isFirebaseConfigured || !firestoreDb) {
     throw new Error(firebaseConfigurationError || 'Cloud Firestore belum tersedia.');
@@ -92,18 +90,15 @@ function normalizeCsvTemplate(rawTemplate = {}) {
   return template;
 }
 
-export async function loadApplicationData() {
+export async function loadDemoDataset() {
   const db = requireFirestore();
-  const datasetRef = doc(db, 'datasets', DEFAULT_DATASET_ID);
+  const datasetRef = doc(db, 'datasets', 'default');
   const aspirationsRef = collection(datasetRef, 'aspirations');
 
-  const [datasetSnapshot, aspirationsSnapshot, analysisSnapshot, csvSnapshot] =
-    await Promise.all([
-      getDoc(datasetRef),
-      getDocs(query(aspirationsRef, orderBy('tanggal'))),
-      getDoc(doc(db, 'app_config', 'analysis')),
-      getDoc(doc(db, 'app_config', 'csv_template')),
-    ]);
+  const [datasetSnapshot, aspirationsSnapshot] = await Promise.all([
+    getDoc(datasetRef),
+    getDocs(query(aspirationsRef, orderBy('tanggal'))),
+  ]);
 
   if (!datasetSnapshot.exists()) {
     throw new Error('Dataset Firestore "datasets/default" belum tersedia. Jalankan npm run seed:firebase.');
@@ -111,34 +106,37 @@ export async function loadApplicationData() {
   if (aspirationsSnapshot.empty) {
     throw new Error('Koleksi Firestore "datasets/default/aspirations" masih kosong. Jalankan seed script.');
   }
-  if (!analysisSnapshot.exists() || !csvSnapshot.exists()) {
-    throw new Error('Dokumen app_config belum lengkap. Jalankan npm run seed:firebase.');
-  }
-
-  const datasetMeta = datasetSnapshot.data();
-  const analysisConfig = validateAnalysisConfig(
-    normalizeAnalysisConfig(analysisSnapshot.data())
-  );
-  const csvTemplate = normalizeCsvTemplate(csvSnapshot.data());
-  const datasetName = String(datasetMeta.name ?? '').trim();
-  if (!datasetName) {
+  const name = String(datasetSnapshot.data().name ?? '').trim();
+  if (!name) {
     throw new Error('Field name wajib tersedia pada datasets/default.');
   }
 
   return {
-    dataset: aspirationsSnapshot.docs
+    name,
+    rows: aspirationsSnapshot.docs
       .map(normalizeAspirasi)
       .sort((a, b) =>
         a.tanggal === b.tanggal
           ? a.id.localeCompare(b.id, 'id')
           : a.tanggal.localeCompare(b.tanggal, 'id')
       ),
-    datasetSource: {
-      isDefault: true,
-      name: datasetName,
-    },
-    analysisConfig,
-    csvTemplate,
+  };
+}
+
+export async function loadApplicationConfig() {
+  const db = requireFirestore();
+  const [analysisSnapshot, csvSnapshot] = await Promise.all([
+    getDoc(doc(db, 'app_config', 'analysis')),
+    getDoc(doc(db, 'app_config', 'csv_template')),
+  ]);
+
+  if (!analysisSnapshot.exists() || !csvSnapshot.exists()) {
+    throw new Error('Dokumen app_config belum lengkap. Jalankan npm run seed:firebase.');
+  }
+
+  return {
+    analysisConfig: validateAnalysisConfig(normalizeAnalysisConfig(analysisSnapshot.data())),
+    csvTemplate: normalizeCsvTemplate(csvSnapshot.data()),
   };
 }
 

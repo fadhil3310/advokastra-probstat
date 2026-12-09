@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { ChevronRight, Download, Loader2, Menu, RotateCcw, Upload } from 'lucide-react';
+import { ChevronRight, Database, Download, Loader2, Menu, Upload, X } from 'lucide-react';
 
 /**
  * Top bar ringkas di dalam kanvas utama, sekaligus mobile navbar dengan tombol menu drawer.
@@ -7,13 +7,13 @@ import { ChevronRight, Download, Loader2, Menu, RotateCcw, Upload } from 'lucide
 function TopHeader({
   menuTitle,
   contextLabel = '',
-  isDefaultDataset = true,
   isImporting = false,
-  isLoading = false,
+  isDemoLoading = false,
   onOpenMobileNav,
   onImportCSV,
   onDownloadTemplate,
-  onResetDataset,
+  onLoadDemo,
+  onClearDataset,
 }) {
   const fileInputRef = useRef(null);
 
@@ -26,7 +26,7 @@ function TopHeader({
   };
 
   return (
-    <header className="sticky top-0 z-20 flex min-h-14 shrink-0 items-center justify-between gap-2 rounded-t-xl border-b border-white/75 bg-white/75 px-3.5 py-2 backdrop-blur-md sm:gap-4 sm:rounded-t-2xl sm:px-6 md:static md:bg-white/38">
+    <header className="sticky top-0 z-20 flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 rounded-t-xl border-b border-white/75 bg-white/75 px-3.5 py-2 backdrop-blur-md sm:gap-4 sm:rounded-t-2xl sm:px-6 md:static md:bg-white/38">
       <div className="flex min-w-0 items-center gap-2 text-xs">
         <button
           type="button"
@@ -44,15 +44,18 @@ function TopHeader({
         </h1>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-        <span className="glass-chip hidden items-center rounded-full px-2.5 py-1 font-mono text-[11px] tabular-nums text-slate-600 lg:inline-flex">
-          {contextLabel}
-        </span>
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
+        {contextLabel && (
+          <span className="glass-chip hidden items-center rounded-full px-2.5 py-1 font-mono text-[11px] tabular-nums text-slate-600 lg:inline-flex">
+            {contextLabel}
+          </span>
+        )}
 
         <input
           ref={fileInputRef}
           type="file"
           accept=".csv,text/csv"
+          disabled={isImporting}
           onChange={handleFileChange}
           className="hidden"
           aria-label="Pilih file CSV aspirasi"
@@ -85,22 +88,40 @@ function TopHeader({
           </span>
         </button>
 
-        {!isDefaultDataset && (
+        {onLoadDemo && (
           <button
             type="button"
-            onClick={onResetDataset}
-            className="glass-button glass-button-light glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-700 sm:px-3"
-            title="Kembalikan ke dataset default"
-            aria-label="Kembalikan ke dataset default"
+            disabled={isImporting || isDemoLoading}
+            onClick={onLoadDemo}
+            title="Muat Demo"
+            aria-label="Muat Demo"
+            className="glass-button glass-button-light glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-50 sm:px-3"
           >
-            <RotateCcw className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-            <span className="hidden sm:inline">Reset</span>
+            {isDemoLoading ? (
+              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
+            ) : (
+              <Database className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+            )}
+            <span className="hidden sm:inline">Muat Demo</span>
+          </button>
+        )}
+
+        {onClearDataset && (
+          <button
+            type="button"
+            disabled={isImporting}
+            onClick={onClearDataset}
+            title="Kosongkan"
+            aria-label="Kosongkan"
+            className="glass-button glass-button-light glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-50 sm:px-3"
+          >
+            <X className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+            <span className="hidden sm:inline">Kosongkan</span>
           </button>
         )}
       </div>
 
-      {/* Garis progress halus di batas bawah top bar saat berpindah tab atau memuat CSV */}
-      {(isLoading || isImporting) && (
+      {isImporting && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-[2.5px] overflow-hidden bg-slate-100"

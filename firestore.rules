@@ -1,0 +1,17 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /datasets/default {
+      allow get: if true;
+
+      match /aspirations/{id} {
+        allow read: if true;
+      }
+    }
+
+    match /app_config/{configId} {
+      allow get: if configId in ['analysis', 'csv_template'];
+    }
+  }
+}

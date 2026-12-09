@@ -20,6 +20,7 @@ function Sidebar({
   onBackToLanding,
   onLogout,
   onImportCSV,
+  isImporting = false,
   onOpenDrawer,
   isMobileOpen = false,
   onCloseMobile,
@@ -98,6 +99,7 @@ function Sidebar({
   const handleFileChange = (event) => {
     const file = event.target.files?.[0];
     if (file && onImportCSV) {
+      if (isMobileOpen) onCloseMobile?.();
       onImportCSV(file);
     }
     event.target.value = '';
@@ -156,8 +158,8 @@ function Sidebar({
                       key={item.id}
                       type="button"
                       onClick={() => {
-                        onSelectTab(item.id);
                         onCloseMobile?.();
+                        onSelectTab(item.id);
                       }}
                       aria-current={isActive ? 'page' : undefined}
                       className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] transition-all ${
@@ -215,30 +217,20 @@ function Sidebar({
             </p>
           </div>
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".csv,text/csv"
-            onChange={handleFileChange}
-            className="hidden"
-            aria-label="Ganti file CSV dari sidebar"
-          />
-
           <div className="mt-2 flex items-center justify-between gap-2 border-t border-slate-200/60 pt-2">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="cursor-pointer text-[11px] font-medium text-slate-700 transition-colors hover:text-[#0D1B2D]"
+              disabled={isImporting}
+              className="cursor-pointer text-[11px] font-medium text-slate-700 transition-colors hover:text-[#0D1B2D] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Ganti CSV
             </button>
             <button
               type="button"
-              onClick={() => {
-                onCloseMobile?.();
-                onOpenDrawer();
-              }}
-              className="cursor-pointer text-[11px] font-medium text-slate-500 transition-colors hover:text-slate-800"
+              disabled={rowCount === 0 || isImporting}
+              onClick={onOpenDrawer}
+              className="cursor-pointer text-[11px] font-medium text-slate-500 transition-colors hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Pratinjau →
             </button>
@@ -256,10 +248,7 @@ function Sidebar({
 
           <button
             type="button"
-            onClick={() => {
-              onCloseMobile?.();
-              onLogout();
-            }}
+            onClick={onLogout}
             className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-slate-500 transition-all hover:bg-white/90 hover:text-[#0D1B2D]"
             title="Keluar dari sesi dan kembali ke halaman awal"
             aria-label="Keluar"
@@ -274,6 +263,16 @@ function Sidebar({
 
   return (
     <>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".csv,text/csv"
+        disabled={isImporting}
+        onChange={handleFileChange}
+        className="hidden"
+        aria-label="Ganti file CSV dari sidebar"
+      />
+
       <aside className="relative z-10 hidden w-64 shrink-0 flex-col justify-between p-3 md:sticky md:top-0 md:flex md:h-screen">
         {renderSidebarContent(false)}
       </aside>
