@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { triggerCsvDownload } from '../utils/csvHelper';
+import ConfirmModal from './ConfirmModal';
 import {
   evaluateSheetSubmission,
   fetchGoogleSheetCsv,
@@ -78,6 +79,7 @@ function GoogleSheetModal({
   csvTemplate,
   initialUrl = '',
   initialName = '',
+  existingCustomDatasetName = '',
   onClose,
   onApplyDataset,
 }) {
@@ -107,6 +109,7 @@ function GoogleSheetModal({
     isValidating: false,
     evaluation: null,
   });
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
 
   const validationSeqRef = useRef(0);
 
@@ -120,15 +123,44 @@ function GoogleSheetModal({
   );
   const requiredSet = useMemo(() => new Set(requiredColumns), [requiredColumns]);
 
+  let workflowState = SHEET_WORKFLOW_STATES.IDLE;
+  if (isFetching) {
+    workflowState = SHEET_WORKFLOW_STATES.FETCHING;
+  } else if (fetchError) {
+    workflowState = SHEET_WORKFLOW_STATES.REJECTED_ACCESS;
+  } else if (rawSheet) {
+    workflowState =
+      evaluationState.isValidating || !evaluationState.evaluation
+        ? SHEET_WORKFLOW_STATES.VALIDATING
+        : evaluationState.evaluation.workflowState;
+  }
+
+  const shouldConfirmDiscard = Boolean(
+    rawSheet && workflowState !== SHEET_WORKFLOW_STATES.REJECTED_UNUSABLE
+  );
+
+  const requestCloseModal = () => {
+    if (isFetching) return;
+    if (shouldConfirmDiscard) {
+      setShowDiscardConfirm(true);
+    } else {
+      onClose();
+    }
+  };
+
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape' && !isFetching) {
-        onClose();
+      if (event.key === 'Escape' && !isFetching && !showDiscardConfirm) {
+        if (shouldConfirmDiscard) {
+          setShowDiscardConfirm(true);
+        } else {
+          onClose();
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isFetching, onClose]);
+  }, [isFetching, shouldConfirmDiscard, showDiscardConfirm, onClose]);
 
   const runEvaluation = async (
     sheetData,
@@ -175,18 +207,6 @@ function GoogleSheetModal({
   };
 
   const urlCheck = sheetUrl.trim() ? parseGoogleSheetUrl(sheetUrl) : null;
-
-  let workflowState = SHEET_WORKFLOW_STATES.IDLE;
-  if (isFetching) {
-    workflowState = SHEET_WORKFLOW_STATES.FETCHING;
-  } else if (fetchError) {
-    workflowState = SHEET_WORKFLOW_STATES.REJECTED_ACCESS;
-  } else if (rawSheet) {
-    workflowState =
-      evaluationState.isValidating || !evaluationState.evaluation
-        ? SHEET_WORKFLOW_STATES.VALIDATING
-        : evaluationState.evaluation.workflowState;
-  }
 
   const activeBadge = WORKFLOW_BADGES[workflowState] ?? WORKFLOW_BADGES[SHEET_WORKFLOW_STATES.IDLE];
   const evaluation = evaluationState.evaluation;
@@ -298,9 +318,7 @@ function GoogleSheetModal({
     >
       <div
         className="animate-overlay-in fixed inset-0 bg-slate-950/30 backdrop-blur-[3px]"
-        onClick={() => {
-          if (!isFetching) onClose();
-        }}
+        onClick={requestCloseModal}
         aria-hidden="true"
       />
 
@@ -339,7 +357,7 @@ function GoogleSheetModal({
             <button
               type="button"
               disabled={isFetching}
-              onClick={onClose}
+              onClick={requestCloseModal}
               className="glass-button glass-button-light glass-button-sm inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-600 hover:text-[#0D1B2D] disabled:cursor-not-allowed disabled:opacity-50"
               aria-label="Tutup dialog Google Sheet"
             >
@@ -737,11 +755,17 @@ function GoogleSheetModal({
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {canAccept && existingCustomDatasetName && (
+              <span className="hidden text-[11px] text-slate-500 sm:inline">
+                Mengganti <strong className="font-medium text-slate-700">{existingCustomDatasetName}</strong>
+              </span>
+            )}
+
             <button
               type="button"
               disabled={isFetching}
-              onClick={onClose}
+              onClick={requestCloseModal}
               className="glass-button glass-button-light glass-button-sm inline-flex h-8 cursor-pointer items-center justify-center rounded-lg px-3 text-xs font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Batal
@@ -753,11 +777,36 @@ function GoogleSheetModal({
               onClick={handleConfirmImport}
               className="glass-button glass-button-dark glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-4 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-55"
             >
-              <span>Muat ke Dashboard</span>
+              <span>
+                {existingCustomDatasetName ? 'Ganti & Muat ke Dashboard' : 'Muat ke Dashboard'}
+              </span>
             </button>
           </div>
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={showDiscardConfirm}
+        zIndexClass="z-[60]"
+        icon={AlertCircle}
+        title="Tutup impor Google Spreadsheet?"
+        description={
+          rawSheet ? (
+            <>
+              Data dari Sheet ({rawSheet.rows.length} baris) beserta penyesuaian
+              pemetaan kolom belum dimuat ke dashboard dan akan hilang.
+            </>
+          ) : null
+        }
+        closeLabel="Lanjut mengedit pemetaan"
+        cancelLabel="Lanjut Mengedit"
+        confirmLabel="Ya, Tutup & Buang"
+        onCancel={() => setShowDiscardConfirm(false)}
+        onConfirm={() => {
+          setShowDiscardConfirm(false);
+          onClose();
+        }}
+      />
     </div>
   );
 }

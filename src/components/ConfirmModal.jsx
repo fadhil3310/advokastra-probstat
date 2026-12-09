@@ -7,6 +7,7 @@ import { Loader2, X } from 'lucide-react';
 function ConfirmModal({
   isOpen,
   isPending = false,
+  zIndexClass = 'z-50',
   icon: Icon,
   title,
   description,
@@ -35,7 +36,7 @@ function ConfirmModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className={`fixed inset-0 ${zIndexClass} flex items-center justify-center p-4`}
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}

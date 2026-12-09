@@ -1,5 +1,13 @@
-import { useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle2, Link2, Trash2, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Database,
+  FileUp,
+  Link2,
+  Trash2,
+  X,
+} from 'lucide-react';
 import ConfirmModal from './ConfirmModal';
 import DatasetDrawer from './DatasetDrawer';
 import GoogleSheetModal from './GoogleSheetModal';
@@ -50,12 +58,24 @@ function DashboardWorkspace({
 }) {
   const [dataset, setDataset] = useState(null);
   const [isImporting, setIsImporting] = useState(false);
+  const [pendingCsvImport, setPendingCsvImport] = useState(null);
   const [notification, setNotification] = useState(null);
 
   const { analysisConfig, csvTemplate } = applicationConfig;
   const rows = dataset?.rows ?? EMPTY_ROWS;
   const datasetName = dataset?.name ?? 'Belum ada dataset';
   const AnalysisView = ANALYSIS_VIEWS[activeTab];
+  const hasUnsavedImportedDataset = Boolean(dataset && !dataset.isDemo);
+
+  useEffect(() => {
+    if (!hasUnsavedImportedDataset) return undefined;
+    const handleBeforeUnload = (event) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasUnsavedImportedDataset]);
 
   const contextLabel = useMemo(() => {
     if (rows.length === 0) return '';
@@ -63,6 +83,20 @@ function DashboardWorkspace({
     const prodis = new Set(rows.map((row) => row.prodi)).size;
     return `Periode: ${weeks} Minggu · ${prodis} Prodi`;
   }, [rows]);
+
+  const activateCsvDataset = (fileName, result) => {
+    setDataset({ rows: result.data, name: fileName });
+    setPendingCsvImport(null);
+    onPanelChange(null);
+    setNotification({
+      type: 'success',
+      title: `Berhasil mengimpor "${fileName}"`,
+      details: [
+        `${result.meta.validRows} baris valid dimuat (delimiter "${result.meta.delimiter}").`,
+        ...result.warnings,
+      ],
+    });
+  };
 
   const handleImportCSV = async (file) => {
     if (isImporting) return;
@@ -78,15 +112,12 @@ function DashboardWorkspace({
       ]);
 
       if (result.success) {
-        setDataset({ rows: result.data, name: file.name });
-        setNotification({
-          type: 'success',
-          title: `Berhasil mengimpor "${file.name}"`,
-          details: [
-            `${result.meta.validRows} baris valid dimuat (delimiter "${result.meta.delimiter}").`,
-            ...result.warnings,
-          ],
-        });
+        if (hasUnsavedImportedDataset) {
+          setPendingCsvImport({ fileName: file.name, result });
+          onPanelChange('confirm-csv');
+        } else {
+          activateCsvDataset(file.name, result);
+        }
       } else {
         setNotification({
           type: 'error',
@@ -103,6 +134,16 @@ function DashboardWorkspace({
     } finally {
       setIsImporting(false);
     }
+  };
+
+  const handleCancelCsvReplace = () => {
+    setPendingCsvImport(null);
+    onPanelChange(null);
+  };
+
+  const handleConfirmCsvReplace = () => {
+    if (!pendingCsvImport) return;
+    activateCsvDataset(pendingCsvImport.fileName, pendingCsvImport.result);
   };
 
   const handleDownloadTemplate = () => {
@@ -122,18 +163,32 @@ function DashboardWorkspace({
     }
   };
 
-  const handleLoadDemo = () => {
+  const applyLoadDemo = () => {
     if (!demoDataset) {
       setNotification({
         type: 'error',
         title: 'Dataset demo belum dapat dimuat',
         details: [demoError],
       });
+      onPanelChange(null);
       return;
     }
 
     setDataset({ name: `Demo · ${demoDataset.name}`, rows: demoDataset.rows, isDemo: true });
     setNotification(null);
+    onPanelChange(null);
+  };
+
+  const handleLoadDemo = () => {
+    if (!demoDataset) {
+      applyLoadDemo();
+      return;
+    }
+    if (hasUnsavedImportedDataset) {
+      onPanelChange('confirm-demo');
+      return;
+    }
+    applyLoadDemo();
   };
 
   const handleClearDataset = () => {
@@ -379,10 +434,56 @@ function DashboardWorkspace({
           csvTemplate={csvTemplate}
           initialUrl={dataset?.sheetConfig?.url ?? ''}
           initialName={dataset?.sheetConfig?.datasetName ?? ''}
+          existingCustomDatasetName={hasUnsavedImportedDataset ? datasetName : ''}
           onClose={() => onPanelChange(null)}
           onApplyDataset={handleApplyGoogleSheet}
         />
       )}
+
+      <ConfirmModal
+        isOpen={openPanel === 'confirm-demo'}
+        icon={Database}
+        title="Ganti dataset impor dengan Data Demo?"
+        description={(
+          <>
+            Dataset aktif{' '}
+            <span className="font-medium text-slate-800">
+              {datasetName} ({rows.length} baris)
+            </span>{' '}
+            {dataset?.sheetConfig
+              ? 'beserta tautan Google Sheet yang sedang terhubung '
+              : ''}
+            akan digantikan oleh dataset demo.
+          </>
+        )}
+        closeLabel="Tutup konfirmasi muat demo"
+        confirmLabel="Ya, Muat Demo"
+        onCancel={() => onPanelChange(null)}
+        onConfirm={applyLoadDemo}
+      />
+
+      <ConfirmModal
+        isOpen={openPanel === 'confirm-csv' && Boolean(pendingCsvImport)}
+        icon={FileUp}
+        title="Gantikan dataset aktif dengan file CSV?"
+        description={
+          pendingCsvImport ? (
+            <>
+              File{' '}
+              <span className="font-medium text-slate-800">
+                {pendingCsvImport.fileName} ({pendingCsvImport.result.meta.validRows} baris)
+              </span>{' '}
+              siap dimuat dan akan menggantikan{' '}
+              <span className="font-medium text-slate-800">{datasetName}</span>
+              {dataset?.sheetConfig ? ' serta memutuskan tautan Google Sheet saat ini' : ''}.
+            </>
+          ) : null
+        }
+        closeLabel="Tutup konfirmasi ganti CSV"
+        confirmLabel="Ya, Gantikan"
+        onCancel={handleCancelCsvReplace}
+        onConfirm={handleConfirmCsvReplace}
+      />
 
       <ConfirmModal
         isOpen={openPanel === 'clear'}

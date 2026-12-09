@@ -6,6 +6,30 @@ Dokumen ini merupakan log terpusat untuk mencatat seluruh pengerjaan task, keput
 
 ---
 
+## [Task #29] — 2026-12-10 00:19 WIB (Branch `feat/google-sheet-import`)
+
+### Ringkasan Perubahan
+Melengkapi konfirmasi dan pengaman pada seluruh operasi sensitif yang sebelumnya berpotensi menimpa atau membuang data impor tanpa sengaja (`Muat Demo`, `Import CSV`/`Ganti CSV`, penutupan modal Google Sheet, dan peringatan tutup/muat ulang tab browser).
+
+### Detail Perubahan Source Code
+1. **`src/components/ConfirmModal.jsx`**:
+   - Menambahkan prop opsional `zIndexClass = 'z-50'` agar modal konfirmasi dapat ditumpuk aman di atas modal lain (mis. konfirmasi penutupan `GoogleSheetModal` pada `z-[60]`).
+2. **`src/components/DashboardWorkspace.jsx`**:
+   - Menambahkan state `pendingCsvImport` dan dialog `confirm-csv` sebelum menimpa dataset non-demo yang sedang aktif saat mengimpor CSV baru.
+   - Menambahkan dialog `confirm-demo` sebelum mengganti dataset non-demo dengan dataset demo via tombol `Muat Demo`.
+   - Menambahkan event listener `beforeunload` ketika dataset impor sementara (`!dataset.isDemo`) sedang aktif agar browser memberi peringatan sebelum reload/tutup tab.
+   - Meneruskan prop `existingCustomDatasetName` ke `GoogleSheetModal`.
+3. **`src/components/GoogleSheetModal.jsx`**:
+   - Menambahkan state `showDiscardConfirm` untuk mengonfirmasi penutupan (`X`, `Batal`, `Esc`, klik backdrop) apabila data Sheet layak/dalam peninjauan (`shouldConfirmDiscard`) sudah diambil namun belum dimuat ke dashboard.
+   - Menampilkan konteks `Mengganti <nama dataset>` dan label tombol `Ganti & Muat ke Dashboard` saat dataset impor non-demo sedang aktif.
+
+### Hasil Verifikasi
+- `npm test`: **20/20 test lulus** (`0 failed`).
+- `npm run lint` (`oxlint`): **0 error**, **1 warning pra-ada** (`OverviewView.jsx`), **0 warning** pada file baru/terubah.
+- `npm run build` (`vite build`): **sukses** dalam 3.28s.
+
+---
+
 ## [Task #28] — 2026-12-10 00:15 WIB (Branch `feat/google-sheet-import`)
 
 ### Ringkasan Perubahan
