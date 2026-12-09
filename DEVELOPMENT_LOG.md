@@ -6,6 +6,32 @@ Dokumen ini merupakan log terpusat untuk mencatat seluruh pengerjaan task, keput
 
 ---
 
+## [Task #27] — 2026-12-10 00:12 WIB (Branch `feat/google-sheet-import`)
+
+### Ringkasan Perubahan
+Audit fungsional dan pengujian integrasi E2E pada data impor Google Spreadsheet/Form di seluruh modul statistik dan tampilan dashboard, disertai perbaikan 4 kasus tepi (*edge case*) yang ditemukan.
+
+### Detail Perubahan Source Code
+1. **`src/utils/csvHelper.js`**:
+   - Mengekspor helper `stripTimeSuffix(rawValue)` untuk memotong akhiran waktu/zona waktu pada `Timestamp` Google Form termasuk pemisah koma (mis. `09/12/2026, 23.45.12 WIB`).
+2. **`src/utils/googleSheetHelper.js`**:
+   - Memperbarui `parseGoogleSheetUrl` agar mendukung tautan Chrome multi-akun Google (`/spreadsheets/u/0/d/...`).
+   - Memakai ulang `stripTimeSuffix` di `inferPreferMonthFirst`.
+3. **`src/components/dashboard/ChiSquareView.jsx`**:
+   - Memperbaiki tampilan kartu statistik uji saat `chi.isValid === false` (misalnya ketika kolom `urgensi`/`status` dari Google Form hanya memiliki satu nilai default) agar menampilkan `—` dan keputusan `Tidak Dapat Diuji` ketimbang menyesatkan sebagai `Gagal Tolak H₀`.
+4. **`src/components/dashboard/DatasetExplorerView.jsx`**:
+   - Menambahkan pengamanan *effective filter* (`effectiveProdi`, `effectiveAngkatan`, `effectiveKategori`, `effectiveStatus`) agar pergantian atau impor ulang dataset dengan subset domain berbeda tidak menyisakan nilai filter usang (`0 baris`).
+5. **`tests/importedWorkflowE2E.test.js`** *(File Baru)*:
+   - Menambahkan 2 pengujian integrasi E2E yang memverifikasi alur URL multi-akun, timestamp `WIB`, sheet minggu tunggal dengan status/urgensi default, sheet multi-minggu berkolom tertukar, round-trip CSV, serta keakuratan keluaran seluruh fungsi di `statsEngine.js`.
+
+### Hasil Verifikasi
+- `npm test`: **20/20 test lulus** (`0 failed`).
+- `npm run lint` (`oxlint`): **0 error**, **1 warning pra-ada** (`OverviewView.jsx`), **0 warning** pada file terdampak.
+- `npm run build` (`vite build`): **sukses** dalam 2.12s.
+- Browser DevTools otomatis tidak tersambung (`DevToolsActivePort` belum aktif pada Chrome user).
+
+---
+
 ## [Task #26] — 2026-12-09 23:48 WIB (Branch `feat/google-sheet-import`)
 
 ### Ringkasan Perubahan

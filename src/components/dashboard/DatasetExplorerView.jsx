@@ -54,17 +54,34 @@ function DatasetExplorerView({
     };
   }, [dataset]);
 
+  const effectiveProdi =
+    prodiFilter === 'ALL' || filterOptions.prodi.includes(prodiFilter)
+      ? prodiFilter
+      : 'ALL';
+  const effectiveAngkatan =
+    angkatanFilter === 'ALL' || filterOptions.angkatan.includes(angkatanFilter)
+      ? angkatanFilter
+      : 'ALL';
+  const effectiveKategori =
+    kategoriFilter === 'ALL' || filterOptions.kategori.includes(kategoriFilter)
+      ? kategoriFilter
+      : 'ALL';
+  const effectiveStatus =
+    statusFilter === 'ALL' || filterOptions.status.includes(statusFilter)
+      ? statusFilter
+      : 'ALL';
+
   const filteredRows = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return dataset.filter((row) => {
-      if (prodiFilter !== 'ALL' && String(row.prodi) !== prodiFilter) return false;
-      if (angkatanFilter !== 'ALL' && String(row.angkatan) !== angkatanFilter) {
+      if (effectiveProdi !== 'ALL' && String(row.prodi) !== effectiveProdi) return false;
+      if (effectiveAngkatan !== 'ALL' && String(row.angkatan) !== effectiveAngkatan) {
         return false;
       }
-      if (kategoriFilter !== 'ALL' && String(row.kategori) !== kategoriFilter) {
+      if (effectiveKategori !== 'ALL' && String(row.kategori) !== effectiveKategori) {
         return false;
       }
-      if (statusFilter !== 'ALL' && String(row.status) !== statusFilter) return false;
+      if (effectiveStatus !== 'ALL' && String(row.status) !== effectiveStatus) return false;
       if (!query) return true;
 
       return (
@@ -79,10 +96,10 @@ function DatasetExplorerView({
   }, [
     dataset,
     searchQuery,
-    prodiFilter,
-    angkatanFilter,
-    kategoriFilter,
-    statusFilter,
+    effectiveProdi,
+    effectiveAngkatan,
+    effectiveKategori,
+    effectiveStatus,
   ]);
 
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
@@ -92,10 +109,10 @@ function DatasetExplorerView({
 
   const hasActiveFilter =
     searchQuery.trim() !== '' ||
-    prodiFilter !== 'ALL' ||
-    angkatanFilter !== 'ALL' ||
-    kategoriFilter !== 'ALL' ||
-    statusFilter !== 'ALL';
+    effectiveProdi !== 'ALL' ||
+    effectiveAngkatan !== 'ALL' ||
+    effectiveKategori !== 'ALL' ||
+    effectiveStatus !== 'ALL';
 
   const resetFilters = () => {
     setSearchQuery('');
@@ -127,7 +144,7 @@ function DatasetExplorerView({
           </div>
 
           <select
-            value={prodiFilter}
+            value={effectiveProdi}
             onChange={(e) => {
               setProdiFilter(e.target.value);
               setPage(1);
@@ -144,7 +161,7 @@ function DatasetExplorerView({
           </select>
 
           <select
-            value={angkatanFilter}
+            value={effectiveAngkatan}
             onChange={(e) => {
               setAngkatanFilter(e.target.value);
               setPage(1);
@@ -161,7 +178,7 @@ function DatasetExplorerView({
           </select>
 
           <select
-            value={kategoriFilter}
+            value={effectiveKategori}
             onChange={(e) => {
               setKategoriFilter(e.target.value);
               setPage(1);
@@ -178,7 +195,7 @@ function DatasetExplorerView({
           </select>
 
           <select
-            value={statusFilter}
+            value={effectiveStatus}
             onChange={(e) => {
               setStatusFilter(e.target.value);
               setPage(1);

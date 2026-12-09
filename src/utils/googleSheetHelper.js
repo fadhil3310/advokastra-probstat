@@ -3,6 +3,7 @@ import {
   detectCsvDelimiter,
   parseAspirasiCSV,
   parseNormalizedDate,
+  stripTimeSuffix,
   validateCohortYear,
 } from './csvHelper.js';
 
@@ -122,7 +123,7 @@ export function parseGoogleSheetUrl(rawUrl, overrideGid = null) {
     ? String(overrideGid).trim()
     : extractedGid;
 
-  const publishedMatch = /^\/spreadsheets\/d\/e\/([^/]+)/i.exec(parsed.pathname);
+  const publishedMatch = /^\/spreadsheets(?:\/u\/\d+)?\/d\/e\/([^/]+)/i.exec(parsed.pathname);
   if (publishedMatch) {
     const publishedId = publishedMatch[1];
     const gidSuffix = gid ? `&gid=${encodeURIComponent(gid)}` : '';
@@ -137,7 +138,7 @@ export function parseGoogleSheetUrl(rawUrl, overrideGid = null) {
     };
   }
 
-  const sheetMatch = /^\/spreadsheets\/d\/([^/]+)/i.exec(parsed.pathname);
+  const sheetMatch = /^\/spreadsheets(?:\/u\/\d+)?\/d\/([^/]+)/i.exec(parsed.pathname);
   if (!sheetMatch || !sheetMatch[1] || sheetMatch[1].toLowerCase() === 'e') {
     return {
       valid: false,
@@ -751,9 +752,7 @@ export function inferPreferMonthFirst(rows = [], dateHeader = '') {
       hasAmPm = true;
     }
 
-    const datePart = raw
-      .replace(/(?:[T\s]+)\d{1,2}[:.]\d{2}.*$/i, '')
-      .trim();
+    const datePart = stripTimeSuffix(raw);
     const slashMatch = /^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/.exec(datePart);
     if (slashMatch) {
       const first = Number(slashMatch[1]);

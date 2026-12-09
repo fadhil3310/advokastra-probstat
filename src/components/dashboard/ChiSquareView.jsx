@@ -120,7 +120,7 @@ function ChiSquareView({ dataset = [], analysisConfig }) {
         <div className="dash-card dash-card-hover rounded-xl p-3.5 sm:p-4">
           <p className="text-[11px] font-medium text-slate-500 sm:text-xs">χ² Hitung</p>
           <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[#0D1B2D] sm:mt-2 sm:text-2xl">
-            {chi.chiSquareStat.toFixed(3)}
+            {chi.isValid ? chi.chiSquareStat.toFixed(3) : '—'}
           </p>
           <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-500 sm:text-xs">
             N = {chi.grandTotal} observasi
@@ -142,35 +142,51 @@ function ChiSquareView({ dataset = [], analysisConfig }) {
         <div className="dash-card dash-card-hover rounded-xl p-3.5 sm:p-4">
           <p className="text-[11px] font-medium text-slate-500 sm:text-xs">p-Value</p>
           <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[#0D1B2D] sm:mt-2 sm:text-2xl">
-            {chi.pValue.toFixed(4)}
+            {chi.isValid ? chi.pValue.toFixed(4) : '—'}
           </p>
           <p className="mt-1 text-[11px] text-slate-500 sm:text-xs">
-            {chi.pValue < chi.alpha ? `p < ${chi.alpha}` : `p ≥ ${chi.alpha}`}
+            {!chi.isValid
+              ? 'Minimal 2 kelas'
+              : chi.pValue < chi.alpha
+                ? `p < ${chi.alpha}`
+                : `p ≥ ${chi.alpha}`}
           </p>
         </div>
 
         <div
           className={`dash-card dash-card-hover rounded-xl p-3.5 sm:p-4 ${
-            chi.isSignificant
-              ? 'ring-1 ring-orange-300/60'
-              : 'ring-1 ring-teal-300/50'
+            !chi.isValid
+              ? 'ring-1 ring-slate-300/70'
+              : chi.isSignificant
+                ? 'ring-1 ring-orange-300/60'
+                : 'ring-1 ring-teal-300/50'
           }`}
         >
           <div className="flex items-center justify-between gap-1">
             <p className="text-[11px] font-medium text-slate-500 sm:text-xs">Keputusan Uji</p>
             <span
               className={`h-2 w-2 shrink-0 rounded-full ${
-                chi.isSignificant ? 'bg-[#F97316]' : 'bg-[#0D9488]'
+                !chi.isValid
+                  ? 'bg-slate-400'
+                  : chi.isSignificant
+                    ? 'bg-[#F97316]'
+                    : 'bg-[#0D9488]'
               }`}
             />
           </div>
           <p className="mt-1.5 text-sm font-semibold text-[#0D1B2D] sm:mt-2 sm:text-base">
-            {chi.isSignificant ? 'Tolak H₀ (Signifikan)' : 'Gagal Tolak H₀'}
+            {!chi.isValid
+              ? 'Tidak Dapat Diuji'
+              : chi.isSignificant
+                ? 'Tolak H₀ (Signifikan)'
+                : 'Gagal Tolak H₀'}
           </p>
           <p className="mt-1 text-[11px] text-slate-500 sm:text-xs">
-            {chi.isSignificant
-              ? 'Ada asosiasi signifikan'
-              : 'Tidak ada asosiasi cukup'}
+            {!chi.isValid
+              ? 'Variabel hanya memiliki < 2 nilai'
+              : chi.isSignificant
+                ? 'Ada asosiasi signifikan'
+                : 'Tidak ada asosiasi cukup'}
           </p>
         </div>
       </div>

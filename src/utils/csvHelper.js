@@ -94,6 +94,21 @@ export function detectCsvDelimiter(csvText) {
 }
 
 /**
+ * Membuang akhiran waktu/zona waktu pada Timestamp Google Form (mis. ` 14:30:00 PM`, `, 23.45.12 WIB`, `T08:00:00Z`).
+ * @param {string} rawValue
+ * @returns {string}
+ */
+export function stripTimeSuffix(rawValue) {
+  return String(rawValue ?? '')
+    .trim()
+    .replace(
+      /(?:\s*,\s*|[T\s]+)\d{1,2}[:.]\d{2}(?:[:.]\d{2}(?:\.\d+)?)?(?:\s*(?:AM|PM))?(?:\s*(?:WIB|WITA|WIT|GMT[+-]\d{1,2}(?::?\d{2})?|Z|[+-]\d{2}:?\d{2}))?$/i,
+      ''
+    )
+    .trim();
+}
+
+/**
  * Memvalidasi dan menormalkan string tanggal (termasuk format Timestamp Google Form) ke `YYYY-MM-DD`.
  * Mendukung `YYYY-MM-DD`, `YYYY/MM/DD`, `DD/MM/YYYY`, `DD-MM-YYYY`, `MM/DD/YYYY`, dan akhiran jam.
  * @param {string} rawDate
@@ -104,12 +119,7 @@ export function parseNormalizedDate(rawDate, options = {}) {
   const value = String(rawDate ?? '').trim();
   if (!value) return null;
 
-  const datePart = value
-    .replace(
-      /(?:[T\s]+)\d{1,2}[:.]\d{2}(?:[:.]\d{2}(?:\.\d+)?)?(?:\s*(?:AM|PM))?(?:\s*(?:Z|[+-]\d{2}:?\d{2}))?$/i,
-      ''
-    )
-    .trim();
+  const datePart = stripTimeSuffix(value);
 
   let year;
   let month;
