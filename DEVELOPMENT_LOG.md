@@ -6,6 +6,26 @@ Dokumen ini merupakan log terpusat untuk mencatat seluruh pengerjaan task, keput
 
 ---
 
+## [Task #28] — 2026-12-10 00:15 WIB (Branch `feat/google-sheet-import`)
+
+### Ringkasan Perubahan
+Menambahkan dialog konfirmasi sebelum mengosongkan dataset aktif (`Kosongkan`) di workspace dengan mengekstrak komponen modal konfirmasi bersama agar konsisten dengan dialog konfirmasi keluar.
+
+### Detail Perubahan Source Code
+1. **`src/components/ConfirmModal.jsx`** *(File Baru)*:
+   - Mengimplementasikan komponen modal konfirmasi frosted-glass generik (`glass-card`, `glass-button`, tombol Escape & klik backdrop) agar dapat dipakai ulang untuk berbagai aksi sensitif.
+2. **`src/components/LogoutConfirmModal.jsx`**:
+   - Direfaktor memakai `ConfirmModal` sehingga tidak ada duplikasi markup dialog konfirmasi.
+3. **`src/components/DashboardWorkspace.jsx`**:
+   - Mengubah aksi `onClearDataset` pada `TopHeader` agar membuka panel konfirmasi (`onPanelChange('clear')`), dan merender `ConfirmModal` dengan informasi nama dataset aktif serta jumlah baris sebelum memanggil `handleClearDataset`.
+
+### Hasil Verifikasi
+- `npm test`: **20/20 test lulus** (`0 failed`).
+- `npm run lint` (`oxlint`): **0 error**, **1 warning pra-ada** (`OverviewView.jsx`), **0 warning** pada file baru/terubah.
+- `npm run build` (`vite build`): **sukses** dalam 2.71s.
+
+---
+
 ## [Task #27] — 2026-12-10 00:12 WIB (Branch `feat/google-sheet-import`)
 
 ### Ringkasan Perubahan

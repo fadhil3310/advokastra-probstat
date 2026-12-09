@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle2, Link2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Link2, Trash2, X } from 'lucide-react';
+import ConfirmModal from './ConfirmModal';
 import DatasetDrawer from './DatasetDrawer';
 import GoogleSheetModal from './GoogleSheetModal';
 import LogoutConfirmModal from './LogoutConfirmModal';
@@ -295,7 +296,7 @@ function DashboardWorkspace({
             onRefreshSheet={dataset?.sheetConfig ? handleRefreshSheet : undefined}
             onDownloadTemplate={handleDownloadTemplate}
             onLoadDemo={dataset?.isDemo ? undefined : handleLoadDemo}
-            onClearDataset={dataset ? handleClearDataset : undefined}
+            onClearDataset={dataset ? () => onPanelChange('clear') : undefined}
           />
 
           <div className="flex-1 p-3.5 sm:p-6">
@@ -382,6 +383,28 @@ function DashboardWorkspace({
           onApplyDataset={handleApplyGoogleSheet}
         />
       )}
+
+      <ConfirmModal
+        isOpen={openPanel === 'clear'}
+        icon={Trash2}
+        title="Kosongkan dataset aktif?"
+        description={(
+          <>
+            Data{' '}
+            <span className="font-medium text-slate-800">
+              {datasetName} ({rows.length} baris)
+            </span>{' '}
+            akan dihapus dari ruang kerja.{' '}
+            {dataset?.isDemo
+              ? 'Anda dapat memuat ulang dataset demo kapan saja.'
+              : 'Anda perlu mengimpor ulang CSV atau Google Sheet jika ingin menganalisisnya kembali.'}
+          </>
+        )}
+        closeLabel="Tutup konfirmasi kosongkan dataset"
+        confirmLabel="Ya, Kosongkan"
+        onCancel={() => onPanelChange(null)}
+        onConfirm={handleClearDataset}
+      />
 
       <LogoutConfirmModal
         isOpen={openPanel === 'logout'}
