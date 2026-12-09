@@ -59,7 +59,7 @@ function DatasetDrawer({
 
         <div className="flex-1 overflow-auto">
           <table className="w-full border-collapse text-left text-xs">
-            <thead className="sticky top-0 border-b border-slate-200/80 bg-slate-50/95 text-[11px] font-medium text-slate-500">
+            <thead className="sticky top-0 border-b border-slate-200/80 bg-slate-50/95 text-[11px] font-medium text-slate-500 backdrop-blur-xs">
               <tr>
                 <th className="px-4 py-2.5">ID</th>
                 <th className="px-4 py-2.5">Tanggal</th>
@@ -73,9 +73,9 @@ function DatasetDrawer({
                 <th className="px-4 py-2.5 text-right">Durasi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-200/50">
               {dataset.map((row, idx) => (
-                <tr key={row.id || idx} className="hover:bg-slate-50/70">
+                <tr key={row.id || idx} className="transition-colors hover:bg-white/75">
                   <td className="whitespace-nowrap px-4 py-2 font-mono text-[11px] text-slate-500">
                     {row.id}
                   </td>

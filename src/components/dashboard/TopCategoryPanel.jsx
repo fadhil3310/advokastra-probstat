@@ -54,11 +54,11 @@ function TopCategoryPanel({
         </div>
 
         <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-          <div className="dash-card-subtle flex items-baseline gap-1.5 rounded-lg px-3 py-1.5">
+          <div className="flex items-baseline gap-1.5 rounded-lg border border-orange-200/80 bg-orange-50/55 px-3 py-1.5">
             <span className="font-mono text-base font-semibold tabular-nums text-[#0D1B2D]">
               {topCategory.count}
             </span>
-            <span className="text-xs text-slate-500">kasus</span>
+            <span className="text-xs text-slate-600">kasus</span>
             <span className="font-mono text-xs font-medium tabular-nums text-orange-600">
               ({topCategory.relativeFreq.toFixed(1)}%)
             </span>
@@ -74,7 +74,7 @@ function TopCategoryPanel({
         {/* Kiri: Metrik Dampak & Top 3 */}
         <div className="space-y-4 lg:col-span-5">
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="dash-card-subtle rounded-lg p-3">
+            <div className="dash-card-subtle dash-card-hover rounded-lg p-3">
               <p className="text-[11px] text-slate-500">Prodi Terbanyak</p>
               <p className="mt-1 truncate text-sm font-medium text-[#0D1B2D]">
                 {breakdown.topProdi ? breakdown.topProdi.value : '—'}
@@ -86,7 +86,7 @@ function TopCategoryPanel({
               </p>
             </div>
 
-            <div className="dash-card-subtle rounded-lg p-3">
+            <div className="dash-card-subtle dash-card-hover rounded-lg p-3">
               <p className="text-[11px] text-slate-500">Urgensi {highUrgency}</p>
               <p className="mt-1 font-mono text-sm font-medium tabular-nums text-[#0D1B2D]">
                 {breakdown.highUrgencyCount}
@@ -96,7 +96,7 @@ function TopCategoryPanel({
               </p>
             </div>
 
-            <div className="dash-card-subtle rounded-lg p-3">
+            <div className="dash-card-subtle dash-card-hover rounded-lg p-3">
               <p className="text-[11px] text-slate-500">Status {completedStatus}</p>
               <p className="mt-1 font-mono text-sm font-medium tabular-nums text-[#0D1B2D]">
                 {breakdown.completedPct.toFixed(1)}%
@@ -106,7 +106,7 @@ function TopCategoryPanel({
               </p>
             </div>
 
-            <div className="dash-card-subtle rounded-lg p-3">
+            <div className="dash-card-subtle dash-card-hover rounded-lg p-3">
               <p className="text-[11px] text-slate-500">Rata-rata Durasi</p>
               <p className="mt-1 font-mono text-sm font-medium tabular-nums text-[#0D1B2D]">
                 {breakdown.avgDuration !== null
@@ -186,7 +186,7 @@ function TopCategoryPanel({
               return (
                 <div
                   key={item.id || `${item.tanggal}-${idx}`}
-                  className="px-3.5 py-2.5"
+                  className="px-3.5 py-2.5 transition-colors hover:bg-white/65"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2 text-xs">

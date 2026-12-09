@@ -72,11 +72,15 @@ function RegressionView({ dataset = [], analysisConfig }) {
           label: 'Aktual Mingguan',
           data: actualSeries,
           borderColor: '#1E324B',
-          backgroundColor: '#1E324B',
+          backgroundColor: 'rgba(30, 50, 75, 0.08)',
+          fill: true,
           borderWidth: 2,
           pointRadius: 3.5,
-          pointHoverRadius: 5,
-          tension: 0.2,
+          pointHoverRadius: 5.5,
+          pointBackgroundColor: '#1E324B',
+          pointBorderColor: '#FFFFFF',
+          pointBorderWidth: 1.5,
+          tension: 0.25,
         },
         {
           label: 'Garis Regresi (ŷ = a + bx)',
@@ -95,8 +99,11 @@ function RegressionView({ dataset = [], analysisConfig }) {
           backgroundColor: '#F97316',
           borderWidth: 2,
           borderDash: [4, 4],
-          pointRadius: 4,
-          pointHoverRadius: 5,
+          pointRadius: 4.5,
+          pointHoverRadius: 6,
+          pointBackgroundColor: '#F97316',
+          pointBorderColor: '#FFFFFF',
+          pointBorderWidth: 1.5,
           tension: 0,
         },
       ],
@@ -219,26 +226,26 @@ function RegressionView({ dataset = [], analysisConfig }) {
             </p>
 
             <div className="mt-4 grid grid-cols-2 gap-2.5">
-              <div className="dash-card-subtle rounded-lg p-2.5">
+              <div className="dash-card-subtle dash-card-hover rounded-lg p-2.5">
                 <p className="text-[11px] text-slate-500">Slope (b)</p>
                 <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#0D1B2D]">
                   {regression.slope >= 0 ? '+' : ''}
                   {regression.slope.toFixed(4)}
                 </p>
               </div>
-              <div className="dash-card-subtle rounded-lg p-2.5">
+              <div className="dash-card-subtle dash-card-hover rounded-lg p-2.5">
                 <p className="text-[11px] text-slate-500">Intercept (a)</p>
                 <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#0D1B2D]">
                   {regression.intercept.toFixed(4)}
                 </p>
               </div>
-              <div className="dash-card-subtle rounded-lg p-2.5">
+              <div className="dash-card-subtle dash-card-hover rounded-lg p-2.5">
                 <p className="text-[11px] text-slate-500">Korelasi (r)</p>
                 <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#0D1B2D]">
                   {regression.r.toFixed(4)}
                 </p>
               </div>
-              <div className="dash-card-subtle rounded-lg p-2.5">
+              <div className="dash-card-subtle dash-card-hover rounded-lg p-2.5">
                 <p className="text-[11px] text-slate-500">Determinasi (R²)</p>
                 <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#0D1B2D]">
                   {(regression.rSquared * 100).toFixed(2)}%
@@ -290,7 +297,7 @@ function RegressionView({ dataset = [], analysisConfig }) {
             {regression.predictions.map((pred) => (
               <div
                 key={pred.minggu_ke}
-                className="dash-card-subtle flex items-center justify-between rounded-lg px-3.5 py-2.5 text-xs"
+                className="dash-card-subtle flex items-center justify-between rounded-lg px-3.5 py-2.5 text-xs transition-colors hover:bg-white/80"
               >
                 <span className="inline-flex items-center gap-2 font-medium text-slate-800">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#F97316]" />
@@ -312,7 +319,7 @@ function RegressionView({ dataset = [], analysisConfig }) {
           </div>
           <div className="max-h-60 overflow-y-auto">
             <table className="w-full border-collapse text-left text-xs">
-              <thead className="sticky top-0 border-b border-slate-200/80 bg-slate-50/90 text-[11px] font-medium text-slate-500">
+              <thead className="sticky top-0 border-b border-slate-200/80 bg-slate-100/85 text-[11px] font-medium text-slate-500 backdrop-blur-xs">
                 <tr>
                   <th className="px-5 py-2">Minggu Ke</th>
                   <th className="px-4 py-2 text-right">Aktual (y)</th>
@@ -320,11 +327,11 @@ function RegressionView({ dataset = [], analysisConfig }) {
                   <th className="px-5 py-2 text-right">Residual (y − ŷ)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-mono text-[11px] tabular-nums">
+              <tbody className="divide-y divide-slate-200/55 font-mono text-[11px] tabular-nums">
                 {regression.weeklyData.map((row) => {
                   const residual = row.actual - row.fitted;
                   return (
-                    <tr key={row.minggu_ke} className="hover:bg-slate-50/70">
+                    <tr key={row.minggu_ke} className="transition-colors hover:bg-white/75">
                       <td className="px-5 py-2 font-sans font-medium text-slate-800">
                         Minggu {row.minggu_ke}
                       </td>

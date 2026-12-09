@@ -6,6 +6,23 @@ Dokumen ini merupakan log terpusat untuk mencatat seluruh pengerjaan task, keput
 
 ---
 
+## [Task #22] — 2026-12-09 21:20 WIB (Branch `feat/ui-landing-tone`)
+**Judul:** Polish Detail Grafik, Tabel, Aksen Status, & Responsivitas Header (Fase 3)
+
+1. **Grafik Chart.js & Tooltip (`chartSetup.js`, `OverviewView.jsx`, `RegressionView.jsx`, `PoissonView.jsx`)**:
+   - Menyeragamkan tipografi judul & isi tooltip pada `BASE_TOOLTIP_STYLE` menggunakan `BASE_CHART_FONT` (`Geist`).
+   - Menambahkan `hoverBackgroundColor` dan sudut membulat `borderRadius` pada grafik batang `OverviewView` dan `PoissonView`.
+   - Menambahkan area fill lembut (`rgba(30, 50, 75, 0.08)`) serta border titik putih pada grafik `Line` `RegressionView` agar lebih kontras dan terbaca.
+2. **Aksen Status, Tabel, & Responsivitas (`TopHeader.jsx`, `DatasetDrawer.jsx`, `TopCategoryPanel.jsx`, `DatasetExplorerView.jsx`, `ProportionView.jsx`, `ChiSquareView.jsx`)**:
+   - Memperbaiki pembungkus `TopHeader` (`flex-wrap min-h-14 py-2 px-4 sm:px-6`) agar tombol tidak terpotong di layar sempit.
+   - Memoles visual track interval kepercayaan pada `ProportionView` (gradasi `#1E324B` → `#0D9488` + halo lembut pada titik `p̂`), ring highlight status signifikansi pada `ChiSquareView`, badge kasus oranye lembut + `.dash-card-hover` di `TopCategoryPanel`, serta efek hover baris dan sticky frosted header pada seluruh tabel data (`OverviewView`, `DatasetExplorerView`, `DatasetDrawer`, `ProportionView`, `ChiSquareView`, `RegressionView`, `PoissonView`).
+3. **Verifikasi**:
+   - `npm test`: **12/12 subtest lulus** (`fail 0`).
+   - `npm run lint`: **0 error** (`5` warning bawaan pada 32 file).
+   - `npm run build`: **sukses** (`vite build` selesai dalam 2.03s).
+
+---
+
 ## [Task #21] — 2026-12-09 21:10 WIB (Branch `feat/ui-landing-tone`)
 **Judul:** Penguatan Atmosfer Langit, Kedalaman Frosted Glass, & Keterbacaan Insight (Fase 2–3)
 

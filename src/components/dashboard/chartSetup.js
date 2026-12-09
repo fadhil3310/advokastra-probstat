@@ -41,5 +41,11 @@ export const BASE_TOOLTIP_STYLE = {
   padding: 10,
   cornerRadius: 10,
   displayColors: true,
-  boxPadding: 4,
+  boxPadding: 5,
+  titleFont: {
+    ...BASE_CHART_FONT,
+    size: 12,
+    weight: '600',
+  },
+  bodyFont: BASE_CHART_FONT,
 };

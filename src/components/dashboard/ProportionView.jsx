@@ -215,14 +215,14 @@ function ProportionView({ dataset = [], analysisConfig }) {
             <div className="mt-6 px-2">
               <div className="relative h-2.5 w-full rounded-full bg-slate-200/70">
                 <div
-                  className="absolute top-0 h-full rounded-full bg-[#1E324B]"
+                  className="absolute top-0 h-full rounded-full bg-gradient-to-r from-[#1E324B] to-[#0D9488]"
                   style={{
                     left: `${lowerPct}%`,
                     width: `${Math.max(1, upperPct - lowerPct)}%`,
                   }}
                 />
                 <div
-                  className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#F97316] shadow-xs"
+                  className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#F97316] shadow-[0_0_0_4px_rgba(249,115,22,0.18)]"
                   style={{ left: `${pHatPct}%` }}
                   title={`p̂ = ${pHatPct.toFixed(2)}%`}
                 />
@@ -264,7 +264,7 @@ function ProportionView({ dataset = [], analysisConfig }) {
 
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
-            <thead className="border-b border-slate-200/80 bg-slate-50/75 text-[11px] font-medium text-slate-500">
+            <thead className="border-b border-slate-200/80 bg-slate-100/55 text-[11px] font-medium text-slate-500">
               <tr>
                 <th className="px-5 py-2.5">Nilai Target</th>
                 <th className="px-4 py-2.5 text-right">x / n</th>
@@ -275,7 +275,7 @@ function ProportionView({ dataset = [], analysisConfig }) {
                 <th className="px-5 py-2.5 text-right">Syarat Normal</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-200/55">
               {allComparison.map((row) => {
                 const isSelected = row.targetValue === effectiveTarget;
                 return (
@@ -283,7 +283,7 @@ function ProportionView({ dataset = [], analysisConfig }) {
                     key={row.targetValue}
                     onClick={() => setTargetValue(row.targetValue)}
                     className={`cursor-pointer transition-colors ${
-                      isSelected ? 'bg-orange-50/45' : 'hover:bg-slate-50/70'
+                      isSelected ? 'bg-orange-50/55' : 'hover:bg-white/75'
                     }`}
                   >
                     <td className="px-5 py-2.5 font-medium text-[#0D1B2D]">

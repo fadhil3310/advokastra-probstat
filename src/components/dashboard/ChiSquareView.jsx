@@ -117,7 +117,13 @@ function ChiSquareView({ dataset = [], analysisConfig }) {
 
       {/* Ringkasan Statistik Uji */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="dash-card dash-card-hover rounded-xl p-4">
+        <div
+          className={`dash-card dash-card-hover rounded-xl p-4 ${
+            chi.isSignificant
+              ? 'ring-1 ring-orange-300/60'
+              : 'ring-1 ring-teal-300/50'
+          }`}
+        >
           <p className="text-xs font-medium text-slate-500">χ² Hitung</p>
           <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#0D1B2D]">
             {chi.chiSquareStat.toFixed(3)}
@@ -127,7 +133,13 @@ function ChiSquareView({ dataset = [], analysisConfig }) {
           </p>
         </div>
 
-        <div className="dash-card dash-card-hover rounded-xl p-4">
+        <div
+          className={`dash-card dash-card-hover rounded-xl p-4 ${
+            chi.isSignificant
+              ? 'ring-1 ring-orange-300/60'
+              : 'ring-1 ring-teal-300/50'
+          }`}
+        >
           <p className="text-xs font-medium text-slate-500">
             χ² Tabel (Kritis)
           </p>
@@ -139,7 +151,13 @@ function ChiSquareView({ dataset = [], analysisConfig }) {
           </p>
         </div>
 
-        <div className="dash-card dash-card-hover rounded-xl p-4">
+        <div
+          className={`dash-card dash-card-hover rounded-xl p-4 ${
+            chi.isSignificant
+              ? 'ring-1 ring-orange-300/60'
+              : 'ring-1 ring-teal-300/50'
+          }`}
+        >
           <p className="text-xs font-medium text-slate-500">p-Value</p>
           <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#0D1B2D]">
             {chi.pValue.toFixed(4)}
@@ -149,7 +167,13 @@ function ChiSquareView({ dataset = [], analysisConfig }) {
           </p>
         </div>
 
-        <div className="dash-card dash-card-hover rounded-xl p-4">
+        <div
+          className={`dash-card dash-card-hover rounded-xl p-4 ${
+            chi.isSignificant
+              ? 'ring-1 ring-orange-300/60'
+              : 'ring-1 ring-teal-300/50'
+          }`}
+        >
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-slate-500">Keputusan Uji</p>
             <span
@@ -232,7 +256,7 @@ function ChiSquareView({ dataset = [], analysisConfig }) {
 
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
-              <thead className="border-b border-slate-200/80 bg-slate-50/75 text-[11px] font-medium text-slate-500">
+              <thead className="border-b border-slate-200/80 bg-slate-100/60 text-[11px] font-medium text-slate-500">
                 <tr>
                   <th className="px-5 py-2.5">{rowLabelTitle}</th>
                   {chi.colLabels.map((col) => (
@@ -240,14 +264,14 @@ function ChiSquareView({ dataset = [], analysisConfig }) {
                       {col}
                     </th>
                   ))}
-                  <th className="bg-slate-100/70 px-5 py-2.5 text-right font-semibold text-slate-700">
+                  <th className="bg-slate-100/75 px-5 py-2.5 text-right font-semibold text-slate-700">
                     Total Baris
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-200/55">
                 {chi.rowLabels.map((rLabel, i) => (
-                  <tr key={rLabel} className="hover:bg-slate-50/60">
+                  <tr key={rLabel} className="transition-colors hover:bg-white/75">
                     <td className="px-5 py-3 font-medium text-[#0D1B2D]">
                       {rLabel}
                     </td>
@@ -278,13 +302,13 @@ function ChiSquareView({ dataset = [], analysisConfig }) {
                         </td>
                       );
                     })}
-                    <td className="bg-slate-50/70 px-5 py-3 text-right font-mono font-medium tabular-nums text-[#0D1B2D]">
+                    <td className="bg-slate-100/45 px-5 py-3 text-right font-mono font-medium tabular-nums text-[#0D1B2D]">
                       {chi.rowTotals[i]}
                     </td>
                   </tr>
                 ))}
               </tbody>
-              <tfoot className="border-t border-slate-200/80 bg-slate-50/80 font-mono text-xs font-medium tabular-nums text-slate-800">
+              <tfoot className="border-t border-slate-200/80 bg-slate-100/55 font-mono text-xs font-medium tabular-nums text-slate-800">
                 <tr>
                   <td className="px-5 py-2.5 font-sans text-slate-700">Total Kolom</td>
                   {chi.colTotals.map((total, idx) => (

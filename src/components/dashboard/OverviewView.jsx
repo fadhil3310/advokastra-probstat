@@ -64,7 +64,10 @@ function OverviewView({ dataset = [], analysisConfig }) {
           backgroundColor: descriptive.frequencies.map((item) =>
             modeSet.has(item.value) ? '#F97316' : '#1E324B'
           ),
-          borderRadius: 6,
+          hoverBackgroundColor: descriptive.frequencies.map((item) =>
+            modeSet.has(item.value) ? '#EA580C' : '#263950'
+          ),
+          borderRadius: 8,
           maxBarThickness: 44,
         },
       ],
@@ -289,7 +292,7 @@ function OverviewView({ dataset = [], analysisConfig }) {
 
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
-            <thead className="border-b border-slate-200/80 bg-slate-50/75 text-[11px] font-medium text-slate-500">
+            <thead className="border-b border-slate-200/80 bg-slate-100/55 text-[11px] font-medium text-slate-500">
               <tr>
                 <th className="px-5 py-2.5">Nilai {activeDimLabel}</th>
                 <th className="px-4 py-2.5">Proporsi Visual</th>
@@ -299,11 +302,11 @@ function OverviewView({ dataset = [], analysisConfig }) {
                 <th className="px-5 py-2.5 text-right">Kumulatif (%)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-200/55">
               {descriptive.frequencies.map((row) => {
                 const isMode = descriptive.mode.values.includes(row.value);
                 return (
-                  <tr key={row.value} className="hover:bg-slate-50/70">
+                  <tr key={row.value} className="transition-colors hover:bg-white/75">
                     <td className="px-5 py-3 font-medium text-[#0D1B2D]">
                       <span className="inline-flex items-center gap-2">
                         <span>{row.value}</span>

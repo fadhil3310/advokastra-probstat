@@ -46,7 +46,10 @@ function PoissonView({ dataset = [], analysisConfig }) {
           backgroundColor: poisson.pmfDistribution.map((item) =>
             item.isTarget ? '#F97316' : '#1E324B'
           ),
-          borderRadius: 4,
+          hoverBackgroundColor: poisson.pmfDistribution.map((item) =>
+            item.isTarget ? '#EA580C' : '#263950'
+          ),
+          borderRadius: 6,
         },
       ],
     }),
@@ -157,7 +160,7 @@ function PoissonView({ dataset = [], analysisConfig }) {
 
           <div className="dash-card rounded-xl p-5">
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="dash-card-subtle rounded-lg p-3">
+              <div className="dash-card-subtle dash-card-hover rounded-lg p-3">
                 <p className="text-[11px] text-slate-500">Laju Rata-rata (λ)</p>
                 <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#0D1B2D]">
                   {poisson.lambda.toFixed(2)}
@@ -167,7 +170,7 @@ function PoissonView({ dataset = [], analysisConfig }) {
                 </p>
               </div>
 
-              <div className="rounded-lg border border-orange-200/90 bg-orange-50/55 p-3">
+              <div className="dash-card-hover rounded-lg border border-orange-200/90 bg-orange-50/55 p-3">
                 <p className="text-[11px] text-slate-600">
                   Tepat P(X = {poisson.targetX})
                 </p>
@@ -177,7 +180,7 @@ function PoissonView({ dataset = [], analysisConfig }) {
                 <p className="text-[10px] text-orange-600">Target aktif</p>
               </div>
 
-              <div className="dash-card-subtle rounded-lg p-3">
+              <div className="dash-card-subtle dash-card-hover rounded-lg p-3">
                 <p className="text-[11px] text-slate-500">
                   Minimal P(X ≥ {poisson.targetX})
                 </p>
@@ -187,7 +190,7 @@ function PoissonView({ dataset = [], analysisConfig }) {
                 <p className="text-[10px] text-slate-400">Risiko lonjakan</p>
               </div>
 
-              <div className="dash-card-subtle rounded-lg p-3">
+              <div className="dash-card-subtle dash-card-hover rounded-lg p-3">
                 <p className="text-[11px] text-slate-500">
                   Maksimal P(X ≤ {poisson.targetX})
                 </p>
@@ -244,20 +247,20 @@ function PoissonView({ dataset = [], analysisConfig }) {
 
         <div className="max-h-60 overflow-y-auto">
           <table className="w-full border-collapse text-left text-xs">
-            <thead className="sticky top-0 border-b border-slate-200/80 bg-slate-50/90 text-[11px] font-medium text-slate-500">
+            <thead className="sticky top-0 border-b border-slate-200/80 bg-slate-100/85 text-[11px] font-medium text-slate-500 backdrop-blur-xs">
               <tr>
                 <th className="px-5 py-2">Jumlah Kedatangan (k)</th>
                 <th className="px-4 py-2 text-right">P(X = k)</th>
                 <th className="px-5 py-2 text-right">Kumulatif P(X ≤ k)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-mono text-[11px] tabular-nums">
+            <tbody className="divide-y divide-slate-200/55 font-mono text-[11px] tabular-nums">
               {poisson.pmfDistribution.map((row) => (
                 <tr
                   key={row.k}
                   onClick={() => setTargetX(row.k)}
-                  className={`cursor-pointer ${
-                    row.isTarget ? 'bg-orange-50/55 font-semibold' : 'hover:bg-slate-50/70'
+                  className={`cursor-pointer transition-colors ${
+                    row.isTarget ? 'bg-orange-50/65 font-semibold' : 'hover:bg-white/75'
                   }`}
                 >
                   <td className="px-5 py-2 text-[#0D1B2D]">
