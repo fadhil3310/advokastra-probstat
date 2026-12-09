@@ -125,14 +125,13 @@ function AspirasiForm({ analysisConfig, csvTemplate, onBackToLanding }) {
               <label htmlFor="aspirasi-deskripsi" className={LABEL_CLASS}>
                 Deskripsi Aspirasi
               </label>
-              <div id="aspirasi-deskripsi-panduan" className="mt-1 space-y-1.5 text-sm text-slate-600">
+              <div id="aspirasi-deskripsi-panduan" className="mt-1 space-y-2 text-xs leading-relaxed text-slate-600">
                 <p>
-                  Jelaskan masalah atau usulan, kapan dan di mana hal itu terjadi jika relevan, siapa
-                  yang terdampak, dan tindak lanjut yang kamu harapkan.
+                  Jelaskan masalah atau usulan, waktu/lokasi kejadian jika relevan, pihak terdampak, dan tindak lanjut yang diharapkan.
                 </p>
                 {example && (
-                  <p className="text-slate-500">
-                    <span className="font-medium text-slate-700">Contoh</span> · {example}
+                  <p className="dash-insight rounded-lg border-l-[#0D9488] px-3 py-2 text-xs text-slate-700">
+                    <span className="font-semibold text-[#0D1B2D]">Contoh:</span> {example}
                   </p>
                 )}
               </div>

@@ -6,6 +6,24 @@ Dokumen ini merupakan log terpusat untuk mencatat seluruh pengerjaan task, keput
 
 ---
 
+## [Task #21] — 2026-12-09 21:10 WIB (Branch `feat/ui-landing-tone`)
+**Judul:** Penguatan Atmosfer Langit, Kedalaman Frosted Glass, & Keterbacaan Insight (Fase 2–3)
+
+1. **Kedalaman Atmosfer & Permukaan Glass (`src/index.css`)**:
+   - Memperkaya `.app-atmosphere` (langit biru lembut + glow teal/oranye + grid `48px` halus + berkas cahaya diagonal `.app-atmosphere::after` selaras dengan `.hero-god-rays`).
+   - Menyesuaikan transparansi `.dash-shell` (frosted glass blur) dan `.dash-card` (highlight atas + bayangan slate tipis) agar lapisan shell dan kartu memiliki pemisahan kedalaman yang jelas.
+   - Menambahkan `.dash-card-hover` untuk efek interaktif ringan pada kartu KPI dan `.dash-insight` untuk kotak interpretasi ber-aksen garis kiri.
+2. **Shell, Form, dan Keterbacaan Modul**:
+   - `TopHeader.jsx` dan `Sidebar.jsx`: menambahkan efek header frosted (`bg-white/38 backdrop-blur-md`) serta highlight hover halus pada item navigasi & tombol `Keluar`.
+   - `AspirasiForm.jsx`: menampilkan contoh aspirasi dalam kotak `.dash-insight` ber-aksen teal agar lebih mudah dipindai.
+   - `OverviewView.jsx`, `ProportionView.jsx`, `ChiSquareView.jsx`, `RegressionView.jsx`, dan `PoissonView.jsx`: menambahkan `.dash-card-hover` pada kartu metrik utama serta memformat seluruh blok kesimpulan/interpretasi dengan `.dash-insight`.
+3. **Verifikasi**:
+   - `npm test`: **12/12 subtest lulus** (`fail 0`).
+   - `npm run lint`: **0 error** (`5` warning bawaan pada 32 file).
+   - `npm run build`: **sukses** (`vite build` selesai dalam 2.51s).
+
+---
+
 ## [Task #20] — 2026-12-09 21:00 WIB (Branch `feat/ui-landing-tone`)
 **Judul:** Penyelarasan Seluruh UI Dashboard, Login, & Formulir dengan Tone Landing Page
 

@@ -146,7 +146,7 @@ function OverviewView({ dataset = [], analysisConfig }) {
 
       {/* KPI Strip Utama */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="dash-card rounded-xl p-4">
+        <div className="dash-card dash-card-hover rounded-xl p-4">
           <p className="text-xs font-medium text-slate-500">Total Aspirasi</p>
           <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#0D1B2D]">
             {descriptive.totalCount}
@@ -159,7 +159,7 @@ function OverviewView({ dataset = [], analysisConfig }) {
           </p>
         </div>
 
-        <div className="dash-card rounded-xl p-4">
+        <div className="dash-card dash-card-hover rounded-xl p-4">
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-slate-500">
               Modus ({activeDimLabel})
@@ -176,7 +176,7 @@ function OverviewView({ dataset = [], analysisConfig }) {
           </p>
         </div>
 
-        <div className="dash-card rounded-xl p-4">
+        <div className="dash-card dash-card-hover rounded-xl p-4">
           <p className="text-xs font-medium text-slate-500">
             Rata-rata Durasi Tindak Lanjut
           </p>
@@ -188,7 +188,7 @@ function OverviewView({ dataset = [], analysisConfig }) {
           </p>
         </div>
 
-        <div className="dash-card rounded-xl p-4">
+        <div className="dash-card dash-card-hover rounded-xl p-4">
           <p className="text-xs font-medium text-slate-500">
             Urgensi {highUrgency}
           </p>

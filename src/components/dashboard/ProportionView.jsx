@@ -136,7 +136,7 @@ function ProportionView({ dataset = [], analysisConfig }) {
         {/* Output Metrik & Visualisasi Interval Kanan */}
         <div className="space-y-4 lg:col-span-8">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="dash-card rounded-xl p-4">
+            <div className="dash-card dash-card-hover rounded-xl p-4">
               <p className="text-[11px] font-medium text-slate-500">
                 Proporsi Sampel (p̂)
               </p>
@@ -148,7 +148,7 @@ function ProportionView({ dataset = [], analysisConfig }) {
               </p>
             </div>
 
-            <div className="dash-card rounded-xl p-4">
+            <div className="dash-card dash-card-hover rounded-xl p-4">
               <p className="text-[11px] font-medium text-slate-500">
                 Standard Error (SE)
               </p>
@@ -160,7 +160,7 @@ function ProportionView({ dataset = [], analysisConfig }) {
               </p>
             </div>
 
-            <div className="dash-card rounded-xl p-4">
+            <div className="dash-card dash-card-hover rounded-xl p-4">
               <p className="text-[11px] font-medium text-slate-500">
                 Margin of Error (ME)
               </p>
@@ -172,7 +172,7 @@ function ProportionView({ dataset = [], analysisConfig }) {
               </p>
             </div>
 
-            <div className="dash-card rounded-xl p-4">
+            <div className="dash-card dash-card-hover rounded-xl p-4">
               <div className="flex items-center justify-between">
                 <p className="text-[11px] font-medium text-slate-500">
                   Selang Kepercayaan
@@ -237,7 +237,14 @@ function ProportionView({ dataset = [], analysisConfig }) {
               </div>
             </div>
 
-            <div className="dash-card-subtle mt-4 rounded-lg p-3.5 text-xs leading-relaxed text-slate-700">
+            <div
+              className={`dash-insight mt-5 rounded-lg px-4 py-3 text-xs leading-relaxed text-slate-700 ${
+                ci.normalConditionMet ? 'border-l-[#0D9488]' : 'border-l-[#F97316]'
+              }`}
+            >
+              <span className="mb-1 block text-[11px] font-semibold text-[#0D1B2D]">
+                Interpretasi Estimasi
+              </span>
               {ci.interpretation}
             </div>
           </div>

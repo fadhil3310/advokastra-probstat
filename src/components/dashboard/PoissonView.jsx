@@ -222,7 +222,10 @@ function PoissonView({ dataset = [], analysisConfig }) {
             <Bar data={chartData} options={chartOptions} />
           </div>
 
-          <div className="dash-card-subtle mt-4 rounded-lg p-3.5 text-xs leading-relaxed text-slate-700">
+          <div className="dash-insight mt-4 rounded-lg border-l-[#F97316] px-4 py-3 text-xs leading-relaxed text-slate-700">
+            <span className="mb-1 block text-[11px] font-semibold text-[#0D1B2D]">
+              Interpretasi Peluang
+            </span>
             {poisson.interpretation}
           </div>
         </div>

@@ -117,7 +117,7 @@ function ChiSquareView({ dataset = [], analysisConfig }) {
 
       {/* Ringkasan Statistik Uji */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="dash-card rounded-xl p-4">
+        <div className="dash-card dash-card-hover rounded-xl p-4">
           <p className="text-xs font-medium text-slate-500">χ² Hitung</p>
           <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#0D1B2D]">
             {chi.chiSquareStat.toFixed(3)}
@@ -127,7 +127,7 @@ function ChiSquareView({ dataset = [], analysisConfig }) {
           </p>
         </div>
 
-        <div className="dash-card rounded-xl p-4">
+        <div className="dash-card dash-card-hover rounded-xl p-4">
           <p className="text-xs font-medium text-slate-500">
             χ² Tabel (Kritis)
           </p>
@@ -139,7 +139,7 @@ function ChiSquareView({ dataset = [], analysisConfig }) {
           </p>
         </div>
 
-        <div className="dash-card rounded-xl p-4">
+        <div className="dash-card dash-card-hover rounded-xl p-4">
           <p className="text-xs font-medium text-slate-500">p-Value</p>
           <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#0D1B2D]">
             {chi.pValue.toFixed(4)}
@@ -149,12 +149,12 @@ function ChiSquareView({ dataset = [], analysisConfig }) {
           </p>
         </div>
 
-        <div className="dash-card rounded-xl p-4">
+        <div className="dash-card dash-card-hover rounded-xl p-4">
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-slate-500">Keputusan Uji</p>
             <span
               className={`h-2 w-2 rounded-full ${
-                chi.isSignificant ? 'bg-[#F97316]' : 'bg-slate-400'
+                chi.isSignificant ? 'bg-[#F97316]' : 'bg-[#0D9488]'
               }`}
             />
           </div>
@@ -175,9 +175,13 @@ function ChiSquareView({ dataset = [], analysisConfig }) {
           <h2 className="text-sm font-semibold text-[#0D1B2D]">
             Kesimpulan Uji Hipotesis ({rowLabelTitle} vs {colLabelTitle})
           </h2>
-          <p className="mt-2 text-xs leading-relaxed text-slate-700">
+          <div
+            className={`dash-insight mt-3 rounded-lg px-4 py-3 text-xs leading-relaxed text-slate-700 ${
+              chi.isSignificant ? 'border-l-[#F97316]' : 'border-l-[#0D9488]'
+            }`}
+          >
             {chi.conclusion}
-          </p>
+          </div>
           {chi.assumptionWarning && (
             <p className="mt-3 rounded-lg border border-orange-200/80 bg-orange-50/55 px-3 py-2 text-xs text-orange-800">
               {chi.assumptionWarning}

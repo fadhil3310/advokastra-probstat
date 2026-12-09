@@ -115,7 +115,7 @@ function Sidebar({
         <nav aria-label="Menu utama dashboard" className="mt-2">
           {navGroups.map((group) => (
             <div key={group.label}>
-              <p className="mt-5 mb-1.5 px-2.5 text-[11px] font-medium text-slate-400">
+              <p className="mt-5 mb-1.5 px-2.5 text-[11px] font-medium text-slate-500/85">
                 {group.label}
               </p>
               <div className="space-y-1">
@@ -131,7 +131,7 @@ function Sidebar({
                       className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] transition-all ${
                         isActive
                           ? 'glass-button glass-button-dark glass-button-sm font-medium text-white'
-                          : 'font-normal text-slate-600 hover:bg-white/75 hover:text-[#0D1B2D]'
+                          : 'font-normal text-slate-600 hover:bg-white/75 hover:text-[#0D1B2D] hover:shadow-[inset_0_1px_0_white]'
                       }`}
                     >
                       <span className="flex min-w-0 items-center gap-2.5">
@@ -222,7 +222,7 @@ function Sidebar({
           <button
             type="button"
             onClick={onLogout}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-medium text-slate-500 transition-colors hover:bg-slate-100/80 hover:text-[#0D1B2D]"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-slate-500 transition-all hover:bg-white/90 hover:text-[#0D1B2D]"
             title="Keluar dari sesi dan kembali ke halaman awal"
             aria-label="Keluar"
           >

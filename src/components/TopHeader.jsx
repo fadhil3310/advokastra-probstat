@@ -25,7 +25,7 @@ function TopHeader({
   };
 
   return (
-    <header className="relative flex h-14 shrink-0 items-center justify-between gap-4 border-b border-slate-200/70 px-6">
+    <header className="relative flex h-14 shrink-0 items-center justify-between gap-4 rounded-t-2xl border-b border-white/75 bg-white/38 px-6 backdrop-blur-md">
       <div className="flex min-w-0 items-center gap-1.5 text-xs">
         <span className="text-slate-400">Workspace</span>
         <ChevronRight className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
