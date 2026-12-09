@@ -6,6 +6,34 @@ Dokumen ini merupakan log terpusat untuk mencatat seluruh pengerjaan task, keput
 
 ---
 
+## [Task #26] — 2026-12-09 23:48 WIB (Branch `feat/google-sheet-import`)
+
+### Ringkasan Perubahan
+Penyempurnaan mekanisme impor Google Spreadsheet agar mampu menyesuaikan kolom berbasis pola isi data (termasuk memulihkan kolom yang tertukar tempat atau memakai header umum), menegakkan validasi domain ketat terhadap konfigurasi Firestore, menolak data yang tidak layak pakai secara eksplisit, serta menampilkan seluruh state alur keputusan pada UI modal dan sinkronisasi ulang.
+
+### Detail Perubahan Source Code
+1. **`src/utils/csvHelper.js`**:
+   - Menambahkan dan mengekspor helper `validateCohortYear(rawValue, angkatanDomain)` untuk memeriksa kelayakan tahun angkatan berbasis rentang domain Firestore.
+   - Memperluas `parseAspirasiCSV` dengan opsi `strictDomains` serta pelaporan multi-kolom bermasalah per baris dan metrik `meta.invalidRowCount`.
+2. **`src/utils/googleSheetHelper.js`**:
+   - Mengekspor `SHEET_WORKFLOW_STATES` (`idle`, `fetching`, `rejected_access`, `validating`, `needs_review`, `rejected_unusable`, `accepted_ready`) dan `FIELD_DISPLAY_NAMES`.
+   - Menambahkan `profileColumnByContent`, algoritma penugasan optimal `solveMaxWeightAssignment` (Hungarian), serta `inspectSheetColumnMapping` untuk mengenali header asing/umum berdasarkan isi sel dan memulihkan kolom yang tertukar secara otomatis.
+   - Memperbarui `validateAndConvertSheetRows` agar mengaktifkan `strictDomains: true` serta menambahkan `evaluateSheetSubmission` untuk mengevaluasi konflik kolom, kelayakan struktur Sheet, tingkat pelanggaran domain, daftar penyesuaian otomatis, dan status per kolom (`fieldStatus`).
+3. **`src/components/GoogleSheetModal.jsx`**:
+   - Menampilkan badge state aktif di header modal (`Menunggu Tautan`, `Mengambil Data`, `Ditolak · Akses`, `Memeriksa Data`, `Perlu Penyesuaian`, `Ditolak · Tidak Layak`, `Diterima · Siap Dimuat`).
+   - Menambahkan banner penolakan tegas (`REJECTED_ACCESS` / `REJECTED_UNUSABLE`), banner penyesuaian (`NEEDS_REVIEW`), kotak `Penyesuaian Otomatis Diterapkan`, badge status diagnostik di tiap kartu kolom, dan membatasi tombol `Muat ke Dashboard` serta `Unduh CSV Terstandar` hanya pada state `accepted_ready`.
+4. **`src/components/DashboardWorkspace.jsx`**:
+   - Memperbarui `handleApplyGoogleSheet` dan `handleRefreshSheet` agar menolak sinkronisasi ulang ketika kolom sebelumnya hilang atau baris terbaru melanggar domain, sembari tetap mempertahankan dataset valid yang sedang aktif.
+5. **`tests/googleSheetHelper.test.js`**:
+   - Menambahkan 2 unit test (`inspectSheetColumnMapping & evaluateSheetSubmission` untuk pemulihan kolom ketukar + header umum, serta penolakan Sheet tidak relevan, domain tidak valid, dan konflik kolom ganda).
+
+### Hasil Verifikasi
+- `npm test`: **18/18 test lulus** (`0 failed`).
+- `npm run lint` (`oxlint`): **0 error**, **1 warning pra-ada** (`OverviewView.jsx`), **0 warning** pada seluruh file yang ditambahkan/diubah.
+- `npm run build` (`vite build`): **sukses** dalam 2.69s.
+
+---
+
 ## [Task #25] — 2026-12-09 23:25 WIB (Branch `feat/google-sheet-import`)
 
 ### Ringkasan Perubahan

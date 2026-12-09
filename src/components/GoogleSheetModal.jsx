@@ -1,38 +1,77 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  Ban,
   CheckCircle2,
   Download,
   FileSpreadsheet,
   Link2,
   Loader2,
+  Sparkles,
+  Wrench,
   X,
 } from 'lucide-react';
 import { triggerCsvDownload } from '../utils/csvHelper';
 import {
+  evaluateSheetSubmission,
   fetchGoogleSheetCsv,
+  FIELD_DISPLAY_NAMES,
   inferPreferMonthFirst,
+  inspectSheetColumnMapping,
   parseGoogleSheetUrl,
-  suggestSheetColumnMapping,
+  SHEET_WORKFLOW_STATES,
   USE_DEFAULT_COLUMN,
-  validateAndConvertSheetRows,
 } from '../utils/googleSheetHelper';
 
-const FIELD_LABELS = {
-  id: 'ID Laporan',
-  tanggal: 'Tanggal / Timestamp',
-  minggu_ke: 'Minggu Ke',
-  prodi: 'Program Studi',
-  angkatan: 'Angkatan',
-  kategori: 'Kategori Aspirasi',
-  deskripsi: 'Deskripsi Aspirasi',
-  urgensi: 'Tingkat Urgensi',
-  status: 'Status Penanganan',
-  durasi_hari: 'Durasi (Hari)',
+const WORKFLOW_BADGES = {
+  [SHEET_WORKFLOW_STATES.IDLE]: {
+    label: 'Menunggu Tautan',
+    pillClass: 'border-slate-200/90 bg-white/80 text-slate-600',
+    dotClass: 'bg-slate-400',
+  },
+  [SHEET_WORKFLOW_STATES.FETCHING]: {
+    label: 'Mengambil Data',
+    pillClass: 'border-sky-200 bg-sky-50/90 text-sky-700',
+    dotClass: 'bg-sky-500 animate-pulse',
+  },
+  [SHEET_WORKFLOW_STATES.REJECTED_ACCESS]: {
+    label: 'Ditolak · Akses',
+    pillClass: 'border-red-200 bg-red-50/90 text-red-700',
+    dotClass: 'bg-red-500',
+  },
+  [SHEET_WORKFLOW_STATES.VALIDATING]: {
+    label: 'Memeriksa Data',
+    pillClass: 'border-slate-200 bg-slate-100/90 text-slate-700',
+    dotClass: 'bg-[#F97316] animate-pulse',
+  },
+  [SHEET_WORKFLOW_STATES.NEEDS_REVIEW]: {
+    label: 'Perlu Penyesuaian',
+    pillClass: 'border-amber-200 bg-amber-50/90 text-amber-800',
+    dotClass: 'bg-[#F97316]',
+  },
+  [SHEET_WORKFLOW_STATES.REJECTED_UNUSABLE]: {
+    label: 'Ditolak · Tidak Layak',
+    pillClass: 'border-red-200 bg-red-50/95 text-red-700',
+    dotClass: 'bg-red-600',
+  },
+  [SHEET_WORKFLOW_STATES.ACCEPTED_READY]: {
+    label: 'Diterima · Siap Dimuat',
+    pillClass: 'border-teal-200 bg-teal-50/90 text-teal-700',
+    dotClass: 'bg-[#0D9488]',
+  },
+};
+
+const FIELD_BADGE_TONES = {
+  teal: 'border-teal-200/90 bg-teal-50/90 text-teal-700',
+  sky: 'border-sky-200/90 bg-sky-50/90 text-sky-700',
+  amber: 'border-amber-200/90 bg-amber-50/90 text-amber-800',
+  red: 'border-red-200/90 bg-red-50/95 text-red-700',
+  slate: 'border-slate-200/80 bg-slate-100/80 text-slate-500',
 };
 
 /**
- * Modal untuk mengimpor dan memetakan data dari link Google Spreadsheet (termasuk respons Google Form).
+ * Modal untuk mengimpor, meninjau penyesuaian otomatis, memetakan kolom,
+ * dan memvalidasi kelayakan data dari link Google Spreadsheet.
  */
 function GoogleSheetModal({
   analysisConfig,
@@ -57,16 +96,16 @@ function GoogleSheetModal({
   const [isFetching, setIsFetching] = useState(false);
   const [fetchError, setFetchError] = useState(null);
   const [rawSheet, setRawSheet] = useState(null);
+  const [inspection, setInspection] = useState(null);
   const [mapping, setMapping] = useState({});
   const [defaultValues, setDefaultValues] = useState(() => ({
     status: defaultPendingStatus || statusOptions[0] || '',
     urgensi: urgencyOptions[1] || urgencyOptions[0] || '',
   }));
   const [preferMonthFirst, setPreferMonthFirst] = useState(false);
-  const [previewState, setPreviewState] = useState({
+  const [evaluationState, setEvaluationState] = useState({
     isValidating: false,
-    csvText: '',
-    parseResult: null,
+    evaluation: null,
   });
 
   const validationSeqRef = useRef(0);
@@ -91,39 +130,44 @@ function GoogleSheetModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isFetching, onClose]);
 
-  const runPreviewValidation = async (
+  const runEvaluation = async (
     sheetData,
+    sheetInspection,
     nextMapping,
     nextDefaults,
     nextPreferMdy
   ) => {
     if (!sheetData) return;
     const token = ++validationSeqRef.current;
-    setPreviewState((prev) => ({ ...prev, isValidating: true }));
+    setEvaluationState((prev) => ({ ...prev, isValidating: true }));
 
     try {
-      const { csvText, parseResult } = await validateAndConvertSheetRows({
+      const evaluation = await evaluateSheetSubmission({
+        headers: sheetData.headers,
         rows: sheetData.rows,
         mapping: nextMapping,
         defaultValues: nextDefaults,
         analysisConfig,
         csvTemplate,
         preferMonthFirst: nextPreferMdy,
+        inspection: sheetInspection,
       });
+
       if (validationSeqRef.current === token) {
-        setPreviewState({ isValidating: false, csvText, parseResult });
+        setEvaluationState({ isValidating: false, evaluation });
       }
     } catch (error) {
       if (validationSeqRef.current === token) {
-        setPreviewState({
+        setEvaluationState({
           isValidating: false,
-          csvText: '',
-          parseResult: {
-            success: false,
-            data: [],
-            errors: [error?.message || 'Gagal memproses baris Google Spreadsheet.'],
-            warnings: [],
-            meta: { totalRows: sheetData.rows.length, validRows: 0 },
+          evaluation: {
+            workflowState: SHEET_WORKFLOW_STATES.REJECTED_UNUSABLE,
+            statusTitle: 'Ditolak — Gagal Memproses Spreadsheet',
+            reasons: [error?.message || 'Spreadsheet tidak dapat diproses.'],
+            adjustments: [],
+            fieldStatus: {},
+            csvText: '',
+            parseResult: null,
           },
         });
       }
@@ -131,6 +175,24 @@ function GoogleSheetModal({
   };
 
   const urlCheck = sheetUrl.trim() ? parseGoogleSheetUrl(sheetUrl) : null;
+
+  let workflowState = SHEET_WORKFLOW_STATES.IDLE;
+  if (isFetching) {
+    workflowState = SHEET_WORKFLOW_STATES.FETCHING;
+  } else if (fetchError) {
+    workflowState = SHEET_WORKFLOW_STATES.REJECTED_ACCESS;
+  } else if (rawSheet) {
+    workflowState =
+      evaluationState.isValidating || !evaluationState.evaluation
+        ? SHEET_WORKFLOW_STATES.VALIDATING
+        : evaluationState.evaluation.workflowState;
+  }
+
+  const activeBadge = WORKFLOW_BADGES[workflowState] ?? WORKFLOW_BADGES[SHEET_WORKFLOW_STATES.IDLE];
+  const evaluation = evaluationState.evaluation;
+  const canAccept =
+    workflowState === SHEET_WORKFLOW_STATES.ACCEPTED_READY &&
+    Boolean(evaluation?.parseResult?.success);
 
   const handleFetchSheet = async (event) => {
     event.preventDefault();
@@ -140,32 +202,37 @@ function GoogleSheetModal({
     setIsFetching(true);
     try {
       const fetched = await fetchGoogleSheetCsv(sheetUrl);
-      const suggestedMapping = suggestSheetColumnMapping(
-        fetched.headers,
-        targetColumns,
-        requiredColumns
-      );
+      const sheetInspection = inspectSheetColumnMapping({
+        headers: fetched.headers,
+        rows: fetched.rows,
+        targetFields: targetColumns,
+        requiredColumns,
+        analysisConfig,
+      });
       const inferredMonthFirst = inferPreferMonthFirst(
         fetched.rows,
-        suggestedMapping.tanggal
+        sheetInspection.mapping.tanggal
       );
 
       setRawSheet(fetched);
-      setMapping(suggestedMapping);
+      setInspection(sheetInspection);
+      setMapping(sheetInspection.mapping);
       setPreferMonthFirst(inferredMonthFirst);
       if (!datasetLabel.trim()) {
         setDatasetLabel(fetched.parsedUrl.shortLabel || 'Google Sheet');
       }
 
-      await runPreviewValidation(
+      await runEvaluation(
         fetched,
-        suggestedMapping,
+        sheetInspection,
+        sheetInspection.mapping,
         defaultValues,
         inferredMonthFirst
       );
     } catch (error) {
       setRawSheet(null);
-      setPreviewState({ isValidating: false, csvText: '', parseResult: null });
+      setInspection(null);
+      setEvaluationState({ isValidating: false, evaluation: null });
       setFetchError(error?.message || 'Gagal mengambil data dari Google Spreadsheet.');
     } finally {
       setIsFetching(false);
@@ -175,30 +242,31 @@ function GoogleSheetModal({
   const handleMappingChange = (field, value) => {
     const nextMapping = { ...mapping, [field]: value };
     setMapping(nextMapping);
-    runPreviewValidation(rawSheet, nextMapping, defaultValues, preferMonthFirst);
+    runEvaluation(rawSheet, inspection, nextMapping, defaultValues, preferMonthFirst);
   };
 
   const handleDefaultValueChange = (field, value) => {
     const nextDefaults = { ...defaultValues, [field]: value };
     setDefaultValues(nextDefaults);
-    runPreviewValidation(rawSheet, mapping, nextDefaults, preferMonthFirst);
+    runEvaluation(rawSheet, inspection, mapping, nextDefaults, preferMonthFirst);
   };
 
   const handleDateOrderChange = (preferMdy) => {
     setPreferMonthFirst(preferMdy);
-    runPreviewValidation(rawSheet, mapping, defaultValues, preferMdy);
+    runEvaluation(rawSheet, inspection, mapping, defaultValues, preferMdy);
   };
 
   const handleConfirmImport = () => {
-    if (!rawSheet || !previewState.parseResult?.success) return;
+    if (!canAccept || !rawSheet) return;
     const finalName =
       datasetLabel.trim() || rawSheet.parsedUrl.shortLabel || 'Google Sheet';
 
     onApplyDataset({
-      rows: previewState.parseResult.data,
+      rows: evaluation.parseResult.data,
       name: finalName,
-      meta: previewState.parseResult.meta,
-      warnings: previewState.parseResult.warnings,
+      meta: evaluation.parseResult.meta,
+      warnings: evaluation.parseResult.warnings,
+      adjustments: evaluation.adjustments,
       sheetConfig: {
         url: sheetUrl.trim(),
         datasetName: finalName,
@@ -211,15 +279,15 @@ function GoogleSheetModal({
   };
 
   const handleDownloadNormalizedCsv = () => {
-    if (!previewState.parseResult?.success || !previewState.csvText) return;
+    if (!canAccept || !evaluation?.csvText) return;
     const safeSlug = (datasetLabel.trim() || 'google_sheet')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '_')
       .replace(/^_|_$/g, '');
-    triggerCsvDownload(previewState.csvText, `aspirasi_${safeSlug || 'sheet'}.csv`);
+    triggerCsvDownload(evaluation.csvText, `aspirasi_${safeSlug || 'sheet'}.csv`);
   };
 
-  const previewRows = previewState.parseResult?.data?.slice(0, 3) ?? [];
+  const previewRows = evaluation?.parseResult?.data?.slice(0, 3) ?? [];
 
   return (
     <div
@@ -237,7 +305,7 @@ function GoogleSheetModal({
       />
 
       <div className="animate-page-enter glass-card relative z-10 flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl">
-        {/* Header Modal */}
+        {/* Header Modal + Badge State */}
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200/70 bg-white/55 px-5 py-4 backdrop-blur-sm">
           <div className="flex min-w-0 items-center gap-3">
             <div className="glass-card-subtle relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg">
@@ -255,20 +323,29 @@ function GoogleSheetModal({
                 Impor Link Google Spreadsheet
               </h2>
               <p className="truncate text-[11px] text-slate-500">
-                Hubungkan Sheet respons Google Form dan olah otomatis ke format standar CSV.
+                Sesuaikan kolom otomatis dari isi Sheet, validasi domain, dan muat ke workspace.
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            disabled={isFetching}
-            onClick={onClose}
-            className="glass-button glass-button-light glass-button-sm inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-600 hover:text-[#0D1B2D] disabled:cursor-not-allowed disabled:opacity-50"
-            aria-label="Tutup dialog Google Sheet"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <span
+              className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium sm:inline-flex ${activeBadge.pillClass}`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${activeBadge.dotClass}`} aria-hidden="true" />
+              <span>{activeBadge.label}</span>
+            </span>
+
+            <button
+              type="button"
+              disabled={isFetching}
+              onClick={onClose}
+              className="glass-button glass-button-light glass-button-sm inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-600 hover:text-[#0D1B2D] disabled:cursor-not-allowed disabled:opacity-50"
+              aria-label="Tutup dialog Google Sheet"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         {/* Konten Scrollable */}
@@ -347,19 +424,116 @@ function GoogleSheetModal({
             </div>
           </form>
 
-          {fetchError && (
+          {/* State: Ditolak Akses / URL */}
+          {workflowState === SHEET_WORKFLOW_STATES.REJECTED_ACCESS && fetchError && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50/80 p-3.5 text-xs text-red-700"
+              className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50/85 p-3.5 text-xs text-red-700"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <p className="leading-relaxed">{fetchError}</p>
+              <Ban className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+              <div className="space-y-0.5">
+                <p className="font-semibold text-red-900">Ditolak — Gagal Mengakses Spreadsheet</p>
+                <p className="leading-relaxed">{fetchError}</p>
+              </div>
             </div>
           )}
 
-          {/* Langkah 2: Pemetaan Kolom & Pratinjau */}
+          {/* Langkah 2: Hasil Evaluasi, Penyesuaian Otomatis, & Pemetaan Kolom */}
           {rawSheet && (
             <div className="space-y-4 border-t border-slate-200/70 pt-4">
+              {/* Banner Keputusan State */}
+              {evaluation && (
+                <div className="space-y-2.5">
+                  {workflowState === SHEET_WORKFLOW_STATES.REJECTED_UNUSABLE && (
+                    <div
+                      role="alert"
+                      className="rounded-xl border border-red-200 bg-red-50/85 px-4 py-3 text-xs text-red-800"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <Ban className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="font-semibold text-red-950">
+                              {evaluation.statusTitle}
+                            </p>
+                            <span className="rounded-full border border-red-200 bg-white/80 px-2 py-0.5 font-mono text-[10px] font-medium text-red-700">
+                              0/{rawSheet.rows.length} diterima
+                            </span>
+                          </div>
+                          <ul className="list-inside list-disc space-y-0.5 text-[11px] leading-relaxed text-red-700">
+                            {evaluation.reasons.map((reason, idx) => (
+                              <li key={idx}>{reason}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {workflowState === SHEET_WORKFLOW_STATES.NEEDS_REVIEW && (
+                    <div
+                      role="status"
+                      className="dash-insight rounded-xl border-l-[#F97316] px-4 py-3 text-xs text-slate-700"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <Wrench className="mt-0.5 h-4 w-4 shrink-0 text-[#F97316]" />
+                        <div className="space-y-1">
+                          <p className="font-semibold text-[#0D1B2D]">
+                            {evaluation.statusTitle}
+                          </p>
+                          <ul className="list-inside list-disc space-y-0.5 text-[11px] leading-relaxed text-slate-600">
+                            {evaluation.reasons.map((reason, idx) => (
+                              <li key={idx}>{reason}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {workflowState === SHEET_WORKFLOW_STATES.ACCEPTED_READY && (
+                    <div
+                      role="status"
+                      className="dash-insight rounded-xl border-l-[#0D9488] px-4 py-3 text-xs text-slate-700"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0D9488]" />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="font-semibold text-[#0D1B2D]">
+                              {evaluation.statusTitle}
+                            </p>
+                            <span className="glass-chip rounded-full px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums text-[#0D9488]">
+                              {evaluation.parseResult.meta.validRows} baris valid
+                            </span>
+                          </div>
+                          {evaluation.parseResult.warnings?.length > 0 && (
+                            <p className="text-[11px] text-slate-500">
+                              {evaluation.parseResult.warnings[0]}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {evaluation.adjustments.length > 0 && (
+                    <div className="dash-card-subtle rounded-xl px-3.5 py-2.5 text-[11px] text-slate-600">
+                      <div className="mb-1 flex items-center gap-1.5 font-medium text-[#0D1B2D]">
+                        <Sparkles className="h-3.5 w-3.5 text-[#0D9488]" />
+                        <span>Penyesuaian Otomatis Diterapkan</span>
+                      </div>
+                      <ul className="list-inside list-disc space-y-0.5 text-slate-600">
+                        {evaluation.adjustments.map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Kontrol Pemetaan Kolom */}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold text-[#0D1B2D]">
@@ -397,25 +571,38 @@ function GoogleSheetModal({
                   const isUsingDefault = mappedValue === USE_DEFAULT_COLUMN;
                   const domainDefaultOptions =
                     field === 'status' ? statusOptions : urgencyOptions;
+                  const colStatus = evaluation?.fieldStatus?.[field];
+                  const badgeTone = FIELD_BADGE_TONES[colStatus?.tone ?? 'slate'];
 
                   return (
                     <div
                       key={field}
-                      className="dash-card-subtle rounded-xl p-3"
+                      className={`dash-card-subtle rounded-xl p-3 ${
+                        colStatus?.tone === 'red' ? 'border-red-200/90 bg-red-50/40' : ''
+                      }`}
                     >
                       <div className="mb-1.5 flex items-center justify-between gap-2">
                         <label
                           htmlFor={`map-${field}`}
                           className="text-[11px] font-semibold text-[#0D1B2D]"
                         >
-                          {FIELD_LABELS[field] || field}
+                          {FIELD_DISPLAY_NAMES[field] || field}
                           {isRequired && (
                             <span className="ml-0.5 text-[#F97316]" title="Wajib">*</span>
                           )}
                         </label>
-                        <span className="font-mono text-[10px] text-slate-400">
-                          {field}
-                        </span>
+
+                        {colStatus ? (
+                          <span
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${badgeTone}`}
+                          >
+                            {colStatus.label}
+                          </span>
+                        ) : (
+                          <span className="font-mono text-[10px] text-slate-400">
+                            {field}
+                          </span>
+                        )}
                       </div>
 
                       <select
@@ -460,102 +647,75 @@ function GoogleSheetModal({
                           </select>
                         </div>
                       )}
+
+                      {colStatus?.detail && (
+                        <p className="mt-1.5 flex items-start gap-1 text-[10px] leading-snug text-red-600">
+                          <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" />
+                          <span>{colStatus.detail}</span>
+                        </p>
+                      )}
                     </div>
                   );
                 })}
               </div>
 
-              {/* Status Validasi & Pratinjau Baris */}
-              {previewState.parseResult && (
-                <div className="space-y-2.5">
-                  {previewState.parseResult.success ? (
-                    <div className="dash-insight flex items-start gap-2.5 rounded-xl border-l-[#0D9488] px-3.5 py-2.5 text-xs text-slate-700">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0D9488]" />
-                      <div>
-                        <p className="font-medium text-[#0D1B2D]">
-                          Siap dimuat: {previewState.parseResult.meta.validRows} baris valid telah disesuaikan ke format standar aplikasi.
-                        </p>
-                        {previewState.parseResult.warnings?.length > 0 && (
-                          <p className="mt-0.5 text-[11px] text-slate-500">
-                            {previewState.parseResult.warnings[0]}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="dash-insight flex items-start gap-2.5 rounded-xl border-l-[#F97316] px-3.5 py-2.5 text-xs text-slate-700">
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#F97316]" />
-                      <div className="space-y-0.5">
-                        <p className="font-medium text-[#0D1B2D]">
-                          Periksa pemetaan kolom sebelum memuat data:
-                        </p>
-                        <ul className="list-inside list-disc text-[11px] text-slate-600">
-                          {previewState.parseResult.errors.slice(0, 3).map((err, idx) => (
-                            <li key={idx}>{err}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  )}
-
-                  {previewRows.length > 0 && (
-                    <div className="dash-card overflow-hidden rounded-xl">
-                      <div className="flex items-center justify-between border-b border-slate-200/70 bg-slate-100/50 px-3.5 py-2">
-                        <span className="text-[11px] font-medium text-slate-600">
-                          Pratinjau Hasil Olahan (3 baris pertama)
-                        </span>
-                        <span className="font-mono text-[10px] text-slate-400">
-                          format standar CSV
-                        </span>
-                      </div>
-                      <div className="overflow-x-auto">
-                        <table className="w-full border-collapse text-left text-[11px]">
-                          <thead className="border-b border-slate-200/70 bg-slate-50/75 text-slate-500">
-                            <tr>
-                              <th className="px-3 py-2">Tanggal</th>
-                              <th className="px-2.5 py-2 text-right">Mg</th>
-                              <th className="px-3 py-2">Prodi</th>
-                              <th className="px-2.5 py-2">Angkatan</th>
-                              <th className="px-3 py-2">Kategori</th>
-                              <th className="px-3 py-2">Urgensi</th>
-                              <th className="px-3 py-2">Status</th>
-                              <th className="px-3 py-2">Deskripsi</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-200/50">
-                            {previewRows.map((row) => (
-                              <tr key={row.id}>
-                                <td className="whitespace-nowrap px-3 py-2 font-mono tabular-nums text-slate-700">
-                                  {row.tanggal}
-                                </td>
-                                <td className="whitespace-nowrap px-2.5 py-2 text-right font-mono tabular-nums text-slate-600">
-                                  {row.minggu_ke}
-                                </td>
-                                <td className="whitespace-nowrap px-3 py-2 font-medium text-[#0D1B2D]">
-                                  {row.prodi}
-                                </td>
-                                <td className="whitespace-nowrap px-2.5 py-2 font-mono tabular-nums text-slate-600">
-                                  {row.angkatan}
-                                </td>
-                                <td className="whitespace-nowrap px-3 py-2 text-slate-700">
-                                  {row.kategori}
-                                </td>
-                                <td className="whitespace-nowrap px-3 py-2 text-slate-700">
-                                  {row.urgensi}
-                                </td>
-                                <td className="whitespace-nowrap px-3 py-2 text-slate-600">
-                                  {row.status}
-                                </td>
-                                <td className="max-w-44 truncate px-3 py-2 text-slate-600">
-                                  {row.deskripsi || '—'}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  )}
+              {/* Pratinjau Baris Valid (hanya muncul saat Diterima) */}
+              {canAccept && previewRows.length > 0 && (
+                <div className="dash-card overflow-hidden rounded-xl">
+                  <div className="flex items-center justify-between border-b border-slate-200/70 bg-slate-100/50 px-3.5 py-2">
+                    <span className="text-[11px] font-medium text-slate-600">
+                      Pratinjau Hasil Olahan (3 baris pertama)
+                    </span>
+                    <span className="font-mono text-[10px] text-slate-400">
+                      format standar CSV
+                    </span>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse text-left text-[11px]">
+                      <thead className="border-b border-slate-200/70 bg-slate-50/75 text-slate-500">
+                        <tr>
+                          <th className="px-3 py-2">Tanggal</th>
+                          <th className="px-2.5 py-2 text-right">Mg</th>
+                          <th className="px-3 py-2">Prodi</th>
+                          <th className="px-2.5 py-2">Angkatan</th>
+                          <th className="px-3 py-2">Kategori</th>
+                          <th className="px-3 py-2">Urgensi</th>
+                          <th className="px-3 py-2">Status</th>
+                          <th className="px-3 py-2">Deskripsi</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200/50">
+                        {previewRows.map((row) => (
+                          <tr key={row.id}>
+                            <td className="whitespace-nowrap px-3 py-2 font-mono tabular-nums text-slate-700">
+                              {row.tanggal}
+                            </td>
+                            <td className="whitespace-nowrap px-2.5 py-2 text-right font-mono tabular-nums text-slate-600">
+                              {row.minggu_ke}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-2 font-medium text-[#0D1B2D]">
+                              {row.prodi}
+                            </td>
+                            <td className="whitespace-nowrap px-2.5 py-2 font-mono tabular-nums text-slate-600">
+                              {row.angkatan}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-2 text-slate-700">
+                              {row.kategori}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-2 text-slate-700">
+                              {row.urgensi}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-2 text-slate-600">
+                              {row.status}
+                            </td>
+                            <td className="max-w-44 truncate px-3 py-2 text-slate-600">
+                              {row.deskripsi || '—'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               )}
             </div>
@@ -565,7 +725,7 @@ function GoogleSheetModal({
         {/* Footer Modal */}
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 bg-white/60 px-5 py-3.5 backdrop-blur-sm">
           <div>
-            {previewState.parseResult?.success && (
+            {canAccept && (
               <button
                 type="button"
                 onClick={handleDownloadNormalizedCsv}
@@ -589,11 +749,7 @@ function GoogleSheetModal({
 
             <button
               type="button"
-              disabled={
-                isFetching ||
-                previewState.isValidating ||
-                !previewState.parseResult?.success
-              }
+              disabled={!canAccept}
               onClick={handleConfirmImport}
               className="glass-button glass-button-dark glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-4 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-55"
             >

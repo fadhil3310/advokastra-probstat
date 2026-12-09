@@ -15,6 +15,7 @@ import RegressionView from './dashboard/RegressionView';
 import { downloadCSVTemplate, parseAspirasiCSV } from '../utils/csvHelper';
 import {
   fetchGoogleSheetCsv,
+  USE_DEFAULT_COLUMN,
   validateAndConvertSheetRows,
 } from '../utils/googleSheetHelper';
 
@@ -145,6 +146,7 @@ function DashboardWorkspace({
     name,
     meta,
     warnings = [],
+    adjustments = [],
     sheetConfig,
   }) => {
     setDataset({ rows: sheetRows, name, sheetConfig });
@@ -153,7 +155,8 @@ function DashboardWorkspace({
       type: 'success',
       title: `Berhasil memuat "${name}" dari Google Spreadsheet`,
       details: [
-        `${meta?.validRows ?? sheetRows.length} baris valid siap dianalisis.`,
+        `${meta?.validRows ?? sheetRows.length} baris valid diterima dan siap dianalisis.`,
+        ...adjustments.slice(0, 2),
         ...warnings,
       ],
     });
@@ -169,6 +172,25 @@ function DashboardWorkspace({
         fetchGoogleSheetCsv(sheetConfig.url, { gid: sheetConfig.gid }),
         new Promise((resolve) => setTimeout(resolve, 420)),
       ]);
+
+      const missingMappedHeaders = Object.values(sheetConfig.mapping ?? {}).filter(
+        (header) =>
+          header &&
+          header !== USE_DEFAULT_COLUMN &&
+          !fetched.headers.includes(header)
+      );
+
+      if (missingMappedHeaders.length > 0) {
+        setNotification({
+          type: 'error',
+          title: `Sinkronisasi "${dataset.name}" ditolak — struktur kolom berubah`,
+          details: [
+            `Kolom berikut tidak lagi ditemukan di Sheet: ${missingMappedHeaders.join(', ')}.`,
+            'Data sebelumnya tetap dipertahankan. Buka menu Link Sheet untuk meninjau ulang pemetaan.',
+          ],
+        });
+        return;
+      }
 
       const { parseResult } = await validateAndConvertSheetRows({
         rows: fetched.rows,
@@ -188,17 +210,17 @@ function DashboardWorkspace({
           type: 'success',
           title: `Sinkronisasi "${dataset.name}" berhasil`,
           details: [
-            `${parseResult.meta.validRows} baris terbaru dimuat dari Google Spreadsheet.`,
+            `${parseResult.meta.validRows} baris terbaru valid & diterima dari Google Spreadsheet.`,
             ...parseResult.warnings,
           ],
         });
       } else {
         setNotification({
           type: 'error',
-          title: `Struktur "${dataset.name}" berubah saat sinkronisasi`,
+          title: `Sinkronisasi "${dataset.name}" ditolak — data tidak layak`,
           details: [
             ...parseResult.errors.slice(0, 3),
-            'Buka ulang menu Link Sheet untuk menyesuaikan pemetaan kolom.',
+            'Data sebelumnya tetap dipertahankan. Perbaiki isi Sheet atau buka Link Sheet untuk meninjau.',
           ],
         });
       }

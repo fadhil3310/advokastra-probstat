@@ -15,14 +15,48 @@ function resolveCsvConfig(options = {}) {
       Array.isArray(options.requiredColumns) && options.requiredColumns.length > 0
         ? options.requiredColumns
         : [],
+    domains,
     lookups: {
       prodi: createLookup(domains.prodi),
       kategori: createLookup(domains.kategori),
       urgensi: createLookup(domains.urgensi),
       status: createLookup(domains.status),
     },
+    strictDomains: Boolean(options.strictDomains),
     pendingStatus: String(options.pendingStatus ?? ''),
   };
+}
+
+/**
+ * Memeriksa apakah nilai angkatan valid secara domain/rentang tahun mahasiswa aktif
+ * (mendukung nilai di `domains.angkatan` serta tahun cohort di sekitarnya).
+ * @param {string} rawValue
+ * @param {string[]} [angkatanDomain]
+ * @returns {{ valid: boolean, exactDomain: boolean }}
+ */
+export function validateCohortYear(rawValue, angkatanDomain = []) {
+  const trimmed = String(rawValue ?? '').trim();
+  if (!/^\d{4}$/.test(trimmed)) {
+    return { valid: false, exactDomain: false };
+  }
+
+  const domainStrings = (Array.isArray(angkatanDomain) ? angkatanDomain : []).map(String);
+  if (domainStrings.includes(trimmed)) {
+    return { valid: true, exactDomain: true };
+  }
+
+  const domainYears = domainStrings
+    .map((item) => Number(item))
+    .filter((yr) => Number.isInteger(yr) && yr >= 1990 && yr <= 2100);
+
+  const year = Number(trimmed);
+  if (domainYears.length > 0) {
+    const minYear = Math.min(...domainYears) - 2;
+    const maxYear = Math.max(...domainYears) + 2;
+    return { valid: year >= minYear && year <= maxYear, exactDomain: false };
+  }
+
+  return { valid: year >= 1990 && year <= 2100, exactDomain: false };
 }
 
 /**
@@ -184,7 +218,8 @@ function canonicalizeValue(raw, lookupMap) {
  * }>}
  */
 export async function parseAspirasiCSV(input, options = {}) {
-  const { requiredColumns, lookups, pendingStatus } = resolveCsvConfig(options);
+  const { requiredColumns, domains, lookups, strictDomains, pendingStatus } =
+    resolveCsvConfig(options);
   if (requiredColumns.length === 0) {
     throw new Error('Konfigurasi requiredColumns dari Firestore belum tersedia.');
   }
@@ -289,6 +324,7 @@ export async function parseAspirasiCSV(input, options = {}) {
   const stagedRows = [];
   let minTimestamp = Infinity;
   let hasMissingWeek = !headers.includes('minggu_ke');
+  let invalidRowCount = 0;
 
   rows.forEach((rawRow, index) => {
     const csvLine = index + 2; // +1 header, +1 1-based index
@@ -298,9 +334,11 @@ export async function parseAspirasiCSV(input, options = {}) {
 
     if (rowMissing.length > 0) {
       errors.push(`Baris ${csvLine}: Kolom wajib kosong (${rowMissing.join(', ')}).`);
+      invalidRowCount += 1;
       return;
     }
 
+    let rowHasError = false;
     const parsedDate = parseNormalizedDate(rawRow.tanggal, {
       preferMonthFirst: Boolean(options.preferMonthFirst),
     });
@@ -308,10 +346,8 @@ export async function parseAspirasiCSV(input, options = {}) {
       errors.push(
         `Baris ${csvLine}: Format tanggal "${rawRow.tanggal}" tidak valid (gunakan YYYY-MM-DD).`
       );
-      return;
-    }
-
-    if (parsedDate.timestamp < minTimestamp) {
+      rowHasError = true;
+    } else if (parsedDate.timestamp < minTimestamp) {
       minTimestamp = parsedDate.timestamp;
     }
 
@@ -321,6 +357,34 @@ export async function parseAspirasiCSV(input, options = {}) {
     const urgensi = canonicalizeValue(rawRow.urgensi, lookups.urgensi);
     const status = canonicalizeValue(rawRow.status, lookups.status);
 
+    if (strictDomains) {
+      const domainFields = [
+        ['prodi', prodi, lookups.prodi, domains.prodi],
+        ['kategori', kategori, lookups.kategori, domains.kategori],
+        ['urgensi', urgensi, lookups.urgensi, domains.urgensi],
+        ['status', status, lookups.status, domains.status],
+      ];
+
+      for (const [fieldName, resolvedVal, lookupMap, allowedList] of domainFields) {
+        if (lookupMap.size > 0 && !lookupMap.has(resolvedVal.toLowerCase())) {
+          errors.push(
+            `Baris ${csvLine}: Nilai ${fieldName} "${rawRow[fieldName]}" tidak valid (harus salah satu dari: ${(allowedList ?? []).join(', ')}).`
+          );
+          rowHasError = true;
+        }
+      }
+
+      if (!validateCohortYear(angkatan, domains.angkatan).valid) {
+        const exampleList = Array.isArray(domains.angkatan) && domains.angkatan.length > 0
+          ? domains.angkatan.join(', ')
+          : '4 digit tahun (mis. 2024)';
+        errors.push(
+          `Baris ${csvLine}: Nilai angkatan "${rawRow.angkatan}" tidak valid (gunakan tahun angkatan valid, mis. ${exampleList}).`
+        );
+        rowHasError = true;
+      }
+    }
+
     let mingguKe = null;
     if (headers.includes('minggu_ke') && String(rawRow.minggu_ke ?? '').trim() !== '') {
       const parsedWeek = Number(String(rawRow.minggu_ke).trim());
@@ -328,9 +392,10 @@ export async function parseAspirasiCSV(input, options = {}) {
         errors.push(
           `Baris ${csvLine}: Nilai minggu_ke "${rawRow.minggu_ke}" harus berupa bilangan bulat >= 1.`
         );
-        return;
+        rowHasError = true;
+      } else {
+        mingguKe = parsedWeek;
       }
-      mingguKe = parsedWeek;
     } else {
       hasMissingWeek = true;
     }
@@ -350,9 +415,15 @@ export async function parseAspirasiCSV(input, options = {}) {
         errors.push(
           `Baris ${csvLine}: Nilai durasi_hari "${rawRow.durasi_hari}" harus berupa bilangan bulat non-negatif atau kosong.`
         );
-        return;
+        rowHasError = true;
+      } else {
+        durasiHari = parsedDur;
       }
-      durasiHari = parsedDur;
+    }
+
+    if (rowHasError || !parsedDate) {
+      invalidRowCount += 1;
+      return;
     }
 
     const rawId = String(rawRow.id ?? '').trim();
@@ -385,6 +456,7 @@ export async function parseAspirasiCSV(input, options = {}) {
       meta: {
         totalRows: rows.length,
         validRows: 0,
+        invalidRowCount,
         delimiter: actualDelimiter,
         missingColumns: [],
         autoCalculatedWeeks: false,
@@ -419,6 +491,7 @@ export async function parseAspirasiCSV(input, options = {}) {
     meta: {
       totalRows: rows.length,
       validRows: normalizedData.length,
+      invalidRowCount: 0,
       delimiter: actualDelimiter,
       missingColumns: [],
       autoCalculatedWeeks,
