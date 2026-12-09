@@ -4,7 +4,6 @@ import {
   analyzeTopCategory,
   calculateDescriptive,
 } from '../../utils/statsEngine';
-import MathFormula from '../MathFormula';
 import TopCategoryPanel from './TopCategoryPanel';
 import {
   BASE_CHART_FONT,

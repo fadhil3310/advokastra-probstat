@@ -6,6 +6,24 @@ Dokumen ini merupakan log terpusat untuk mencatat seluruh pengerjaan task, keput
 
 ---
 
+## [Task #31] — 2026-12-10 01:47 WIB (Branch `main`)
+
+### Ringkasan Perubahan
+Menyiapkan konfigurasi rewrite SPA untuk deployment Vercel (`vercel.json`) serta membersihkan 1 unused import pada `OverviewView.jsx` agar linter bersih dengan 0 warning dan 0 error.
+
+### Detail Perubahan Source Code
+1. **`vercel.json`** *(File Baru)*:
+   - Menambahkan aturan `rewrites` semua rute (`/(.*)`) ke `/index.html` agar navigasi langsung dan refresh halaman pada `/login`, `/signup`, maupun `/dashboard` tidak menghasilkan 404 saat di-hosting di Vercel.
+2. **`src/components/dashboard/OverviewView.jsx`**:
+   - Menghapus import `MathFormula` yang tidak terpakai pada baris 7.
+
+### Hasil Verifikasi
+- `npm test`: **22/22 test lulus** (`0 failed`).
+- `npm run lint` (`oxlint`): **0 warning dan 0 error** (`43 files`).
+- `npm run build` (`vite build`): **sukses** dalam 1.24s (`2212 modules transformed`).
+
+---
+
 ## [Task #30] — 2026-12-10 00:27 WIB (Branch `main`)
 
 ### Ringkasan Perubahan
