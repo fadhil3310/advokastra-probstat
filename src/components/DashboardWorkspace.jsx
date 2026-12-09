@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 import DatasetDrawer from './DatasetDrawer';
 import LogoutConfirmModal from './LogoutConfirmModal';
@@ -11,6 +11,7 @@ import OverviewView from './dashboard/OverviewView';
 import PoissonView from './dashboard/PoissonView';
 import ProportionView from './dashboard/ProportionView';
 import RegressionView from './dashboard/RegressionView';
+import { loadAccountDataset, saveAccountDataset } from '../services/firestoreService';
 import { downloadCSVTemplate, parseAspirasiCSV } from '../utils/csvHelper';
 
 const ANALYSIS_VIEWS = {
@@ -23,6 +24,16 @@ const ANALYSIS_VIEWS = {
 };
 
 const EMPTY_ROWS = [];
+
+function accountDatasetError(error) {
+  if (error?.code === 'permission-denied') {
+    return 'Akses dataset akun ditolak. Periksa aturan Cloud Firestore.';
+  }
+  if (error?.code === 'unavailable') {
+    return 'Cloud Firestore tidak dapat dijangkau. Periksa koneksi lalu coba lagi.';
+  }
+  return error?.message || 'Dataset akun gagal diproses.';
+}
 
 function DashboardWorkspace({
   visible,
@@ -41,14 +52,40 @@ function DashboardWorkspace({
   openPanel,
   onPanelChange,
 }) {
-  const [dataset, setDataset] = useState(null);
-  const [isImporting, setIsImporting] = useState(false);
+  const [savedDataset, setSavedDataset] = useState(undefined);
+  const [datasetSource, setDatasetSource] = useState('account');
+  const [loadError, setLoadError] = useState(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [importMessage, setImportMessage] = useState(null);
   const [notification, setNotification] = useState(null);
+  const sessionRef = useRef(null);
 
+  const { uid } = authUser;
   const { analysisConfig, csvTemplate } = applicationConfig;
+  const isLoadingDataset = savedDataset === undefined && loadError === null;
+  const isImporting = importMessage !== null;
+  const isImportDisabled = isImporting || isLoadingDataset || isSigningOut;
+  const dataset = datasetSource === 'demo'
+    ? demoDataset
+    : datasetSource === 'account' ? savedDataset : null;
   const rows = dataset?.rows ?? EMPTY_ROWS;
-  const datasetName = dataset?.name ?? 'Belum ada dataset';
+  const datasetName = datasetSource === 'demo'
+    ? `Demo · ${demoDataset.name}`
+    : dataset?.name ?? 'Belum ada dataset';
   const AnalysisView = ANALYSIS_VIEWS[activeTab];
+
+  useEffect(() => {
+    const session = new AbortController();
+    sessionRef.current = session;
+    loadAccountDataset(uid, session.signal)
+      .then((saved) => {
+        if (!session.signal.aborted) setSavedDataset(saved);
+      })
+      .catch((error) => {
+        if (!session.signal.aborted) setLoadError(accountDatasetError(error));
+      });
+    return () => session.abort();
+  }, [uid, loadAttempt]);
 
   const contextLabel = useMemo(() => {
     if (rows.length === 0) return '';
@@ -58,43 +95,50 @@ function DashboardWorkspace({
   }, [rows]);
 
   const handleImportCSV = async (file) => {
-    if (isImporting) return;
-    setIsImporting(true);
+    const signal = sessionRef.current?.signal;
+    if (isImportDisabled || !signal || signal.aborted) return;
+    setImportMessage('Memproses file CSV...');
     try {
-      const [result] = await Promise.all([
-        parseAspirasiCSV(file, {
-          domains: analysisConfig.domains,
-          requiredColumns: csvTemplate.requiredColumns,
-          pendingStatus: analysisConfig.semantics.pendingStatus,
-        }),
-        new Promise((resolve) => setTimeout(resolve, 480)),
-      ]);
+      const result = await parseAspirasiCSV(file, {
+        domains: analysisConfig.domains,
+        requiredColumns: csvTemplate.requiredColumns,
+        pendingStatus: analysisConfig.semantics.pendingStatus,
+      });
+      if (signal.aborted) return;
 
-      if (result.success) {
-        setDataset({ rows: result.data, name: file.name });
-        setNotification({
-          type: 'success',
-          title: `Berhasil mengimpor "${file.name}"`,
-          details: [
-            `${result.meta.validRows} baris valid dimuat (delimiter "${result.meta.delimiter}").`,
-            ...result.warnings,
-          ],
-        });
-      } else {
+      if (!result.success) {
         setNotification({
           type: 'error',
           title: `Gagal memvalidasi CSV "${file.name}"`,
           details: result.errors,
         });
+        return;
       }
+
+      const imported = { rows: result.data, name: file.name };
+      setImportMessage('Menyimpan dataset ke akun...');
+      await saveAccountDataset(uid, imported, signal);
+      if (signal.aborted) return;
+      setSavedDataset(imported);
+      setDatasetSource('account');
+      setLoadError(null);
+      setNotification({
+        type: 'success',
+        title: `Berhasil mengimpor "${file.name}"`,
+        details: [
+          `${result.meta.validRows} baris disimpan ke akun Anda.`,
+          ...result.warnings,
+        ],
+      });
     } catch (error) {
+      if (signal.aborted) return;
       setNotification({
         type: 'error',
-        title: `Terjadi kesalahan saat membaca "${file.name}"`,
-        details: [error?.message || 'File CSV tidak dapat diproses.'],
+        title: `Gagal mengimpor "${file.name}"`,
+        details: [accountDatasetError(error)],
       });
     } finally {
-      setIsImporting(false);
+      if (!signal.aborted) setImportMessage(null);
     }
   };
 
@@ -125,12 +169,21 @@ function DashboardWorkspace({
       return;
     }
 
-    setDataset({ name: `Demo · ${demoDataset.name}`, rows: demoDataset.rows, isDemo: true });
+    setDatasetSource('demo');
     setNotification(null);
   };
 
+  const handleRestoreDataset = () => {
+    setDatasetSource('account');
+    setNotification(null);
+    if (loadError) {
+      setLoadError(null);
+      setLoadAttempt((attempt) => attempt + 1);
+    }
+  };
+
   const handleClearDataset = () => {
-    setDataset(null);
+    setDatasetSource('empty');
     setNotification(null);
     onPanelChange(null);
   };
@@ -155,14 +208,14 @@ function DashboardWorkspace({
 
   return (
     <div className={`ios-page ${pageAnimationClass} app-atmosphere flex min-h-screen flex-col text-[#0D1B2D] md:flex-row`}>
-      <TopProgressBar active={isImporting} message={isImporting ? 'Memproses file CSV...' : null} />
+      <TopProgressBar active={isImporting} message={importMessage} />
       <Sidebar
         activeTab={activeTab}
         onSelectTab={onSelectTab}
         onBackToLanding={onBackToLanding}
         onLogout={() => onPanelChange('logout')}
         onImportCSV={handleImportCSV}
-        isImporting={isImporting}
+        isImportDisabled={isImportDisabled}
         onOpenDrawer={() => onPanelChange('dataset')}
         isMobileOpen={openPanel === 'navigation'}
         onCloseMobile={() => onPanelChange(null)}
@@ -177,11 +230,15 @@ function DashboardWorkspace({
             menuTitle={menuTitle}
             contextLabel={contextLabel}
             isImporting={isImporting}
+            isImportDisabled={isImportDisabled}
             isDemoLoading={!demoDataset && !demoError}
             onOpenMobileNav={() => onPanelChange('navigation')}
             onImportCSV={handleImportCSV}
             onDownloadTemplate={handleDownloadTemplate}
-            onLoadDemo={dataset?.isDemo ? undefined : handleLoadDemo}
+            onLoadDemo={datasetSource === 'demo' ? undefined : handleLoadDemo}
+            onRestoreDataset={datasetSource !== 'account' && (savedDataset || loadError)
+              ? handleRestoreDataset
+              : undefined}
             onClearDataset={dataset ? handleClearDataset : undefined}
           />
 
@@ -220,11 +277,28 @@ function DashboardWorkspace({
             <div key={activeTab} className={`ios-dashboard-content ${tabAnimationClass}`}>
               {dataset ? (
                 <AnalysisView dataset={rows} datasetName={datasetName} analysisConfig={analysisConfig} />
+              ) : datasetSource === 'account' && isLoadingDataset ? (
+                <p role="status" className="dash-card-subtle rounded-xl px-6 py-12 text-center text-sm text-slate-600">
+                  Memuat dataset akun...
+                </p>
+              ) : datasetSource === 'account' && loadError ? (
+                <div className="dash-card-subtle rounded-xl px-6 py-12 text-center">
+                  <h2 className="text-sm font-semibold text-[#0D1B2D]">Dataset akun belum dapat dimuat</h2>
+                  <p role="alert" className="mt-2 text-sm text-slate-600">{loadError}</p>
+                  <button
+                    type="button"
+                    onClick={handleRestoreDataset}
+                    disabled={isImporting}
+                    className="glass-button glass-button-light glass-button-sm mt-4 cursor-pointer rounded-lg px-3 py-2 text-xs font-medium text-slate-700"
+                  >
+                    Coba Lagi
+                  </button>
+                </div>
               ) : (
                 <div className="dash-card-subtle rounded-xl px-6 py-12 text-center">
                   <h2 className="text-sm font-semibold text-[#0D1B2D]">Belum ada dataset</h2>
                   <p className="mt-2 text-sm text-slate-600">
-                    Impor CSV untuk menganalisis data Anda, atau pilih Muat Demo untuk mencoba dasbor.
+                    Impor CSV untuk menyimpan dan menganalisis data Anda, atau pilih Muat Demo untuk mencoba dasbor.
                   </p>
                 </div>
               )}

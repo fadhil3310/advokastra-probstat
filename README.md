@@ -36,9 +36,11 @@ Aplikasi memakai rute `/`, `/login`, `/signup`, dan `/dashboard`. Saat menyajika
 
 Pilih **Daftar** di halaman masuk untuk membuat akun Email/Password di Firebase Authentication. Setelah pendaftaran berhasil, aplikasi langsung membuka dashboard.
 
-Dashboard dimulai dengan dataset kosong pada setiap sesi akun. Pilih **Import CSV** untuk menganalisis berkas Anda, **Muat Demo** untuk memakai dataset simulasi dari Firestore, atau **Kosongkan** untuk melepas dataset aktif. Pratinjau beranda menggunakan dataset simulasi.
+**Import CSV** menyimpan dataset ke akun Firebase yang sedang aktif. Impor baru yang berhasil menggantikan dataset tersimpan sebelumnya. Dashboard otomatis memuat dataset tersimpan saat masuk atau memuat ulang, termasuk saat masuk dari perangkat lain.
 
-Impor CSV tersedia di memori selama sesi akun pada tab yang sama. Keluar, berganti akun, atau memuat ulang halaman akan menghapus impor dari sesi aplikasi.
+**Muat Demo** menampilkan dataset simulasi, dan **Kosongkan** mengosongkan tampilan analisis. Pilih **Dataset Akun** untuk kembali ke dataset tersimpan. Pratinjau beranda menggunakan dataset simulasi.
+
+Penyimpanan akun memerlukan aturan `firestore.rules` terbaru. Deploy aturan tersebut dengan perintah pada langkah 6 saat memperbarui aplikasi.
 
 ## Impor Data Aspirasi
 
