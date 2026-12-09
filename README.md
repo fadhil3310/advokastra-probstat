@@ -36,15 +36,17 @@ Aplikasi memakai rute `/`, `/login`, `/signup`, dan `/dashboard`. Saat menyajika
 
 Pilih **Daftar** di halaman masuk untuk membuat akun Email/Password di Firebase Authentication. Setelah pendaftaran berhasil, aplikasi langsung membuka dashboard.
 
-**Import CSV** menyimpan dataset ke akun Firebase yang sedang aktif. Impor baru yang berhasil menggantikan dataset tersimpan sebelumnya. Dashboard otomatis memuat dataset tersimpan saat masuk atau memuat ulang, termasuk saat masuk dari perangkat lain.
+**Import CSV** dan **Link Sheet** menyimpan dataset ke akun Firebase yang sedang aktif. Impor baru yang berhasil menggantikan dataset tersimpan sebelumnya. Dashboard otomatis memuat dataset tersimpan saat masuk atau memuat ulang, termasuk saat masuk dari perangkat lain.
 
-**Muat Demo** menampilkan dataset simulasi, dan **Kosongkan** mengosongkan tampilan analisis. Pilih **Dataset Akun** untuk kembali ke dataset tersimpan. Pratinjau beranda menggunakan dataset simulasi.
+**Kosongkan** menghapus dataset CSV atau Google Sheets yang sedang ditampilkan dari akun setelah Anda mengonfirmasi. Saat dataset simulasi aktif, **Kosongkan** menutup tampilan demo. Pilih **Dataset Akun** untuk kembali ke dataset tersimpan dari tampilan demo. Pratinjau beranda menggunakan dataset simulasi.
 
 Penyimpanan akun memerlukan aturan `firestore.rules` terbaru. Deploy aturan tersebut dengan perintah pada langkah 6 saat memperbarui aplikasi.
 
 ## Impor Data Aspirasi
 
 Gunakan **Import CSV** di dashboard untuk memuat data aspirasi. Untuk data dari Google Forms, ekspor respons sebagai CSV dan sesuaikan kolomnya dengan template sebelum mengimpor.
+
+Untuk Google Sheets, buka **Link Sheet**, tempel tautan yang dapat diakses sebagai pengakses lihat, lalu tinjau pemetaan kolom dan pilih **Simpan ke Akun**. Dashboard memuat baris yang terakhir disimpan. Pilih **Refresh** untuk mengambil dan menyimpan data terbaru dengan pemetaan yang sama.
 
 Kolom `deskripsi` tersedia di template CSV dan bisa dicari di Explorer Dataset. CSV lama tetap bisa diimpor meski kolom ini kosong atau tidak tersedia.
 

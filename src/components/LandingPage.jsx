@@ -750,13 +750,30 @@ function LandingPage({
 
         {/* Footer */}
         <footer className="relative z-10 border-t border-slate-200/70 bg-white/75 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-5xl flex-col justify-between gap-4 px-6 py-6 text-xs text-slate-500 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-2">
-              <BrandMark className="h-4 w-4 shrink-0" />
-              <span className="font-medium text-slate-700">Advokastra Analytics</span>
-              <span>· BEM UPI Kampus Cibiru</span>
+          <div className="mx-auto max-w-5xl px-6 py-6 text-xs text-slate-500">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-2">
+                <BrandMark className="h-4 w-4 shrink-0" />
+                <span className="font-medium text-slate-700">Advokastra Analytics</span>
+                <span>· BEM UPI Kampus Cibiru</span>
+              </div>
+              <p>Proyek Akhir Mata Kuliah Probabilitas &amp; Statistika</p>
             </div>
-            <p>Proyek Akhir Mata Kuliah Probabilitas &amp; Statistika</p>
+
+            <div className="mt-5 grid gap-4 border-t border-slate-200/70 pt-5 text-slate-600 sm:grid-cols-2">
+              <div>
+                <h2 className="font-semibold text-slate-700">Tim Pengembang</h2>
+                <ul role="list" className="mt-2 space-y-1">
+                  <li>Ahmad Hidayat (NIM 2410482)</li>
+                  <li>Virgiano Fadhil (NIM 2409439)</li>
+                  <li>Fikri Raditya Hutama (NIM 2408727)</li>
+                </ul>
+              </div>
+              <div>
+                <h2 className="font-semibold text-slate-700">Dosen Pengampu</h2>
+                <p className="mt-2">Muh. Asriadi AM, S.Pd., M.Pd.</p>
+              </div>
+            </div>
           </div>
         </footer>
       </div>

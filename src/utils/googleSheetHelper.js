@@ -220,7 +220,7 @@ export function parseRawSheetCsv(csvText) {
 /**
  * Mengambil CSV dari link Google Spreadsheet publik melalui browser (`fetch`).
  * @param {string} rawUrl
- * @param {{ fetchImpl?: typeof fetch, gid?: string | null }} [options]
+ * @param {{ fetchImpl?: typeof fetch, gid?: string | null, signal?: AbortSignal }} [options]
  */
 export async function fetchGoogleSheetCsv(rawUrl, options = {}) {
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
@@ -238,8 +238,10 @@ export async function fetchGoogleSheetCsv(rawUrl, options = {}) {
     response = await fetchImpl(parsedUrl.csvUrl, {
       method: 'GET',
       credentials: 'omit',
+      signal: options.signal,
     });
   } catch {
+    options.signal?.throwIfAborted();
     throw new Error(
       'Gagal terhubung ke Google Spreadsheet. Pastikan koneksi internet aktif dan akses Sheet diatur ke "Siapa saja yang memiliki link → Pengakses lihat (Viewer)".'
     );

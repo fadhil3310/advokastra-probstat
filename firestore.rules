@@ -18,6 +18,17 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    function validSheetConfig(config) {
+      return config is map
+        && config.keys().hasOnly(['url', 'gid', 'mapping', 'defaultValues', 'preferMonthFirst'])
+        && config.url is string
+        && config.url.matches('^https://docs[.]google[.]com/spreadsheets/.*$')
+        && (config.gid == null || config.gid is string)
+        && config.mapping is map
+        && config.defaultValues is map
+        && config.preferMonthFirst is bool;
+    }
+
     match /users/{uid}/report_summaries/{summaryId} {
       allow get: if ownsAccount(uid);
       allow create: if ownsAccount(uid)
@@ -29,15 +40,25 @@ service cloud.firestore {
     }
 
     match /users/{uid}/datasets/current {
-      allow get: if ownsAccount(uid);
+      allow get, delete: if ownsAccount(uid);
       allow create, update: if ownsAccount(uid)
-        && request.resource.data.keys().hasOnly(['importId', 'name', 'rowCount', 'chunkCount', 'schemaVersion'])
+        && request.resource.data.keys().hasOnly(['importId', 'name', 'rowCount', 'chunkCount', 'schemaVersion', 'sheetConfig'])
         && request.resource.data.importId is string
         && request.resource.data.importId.matches('^[A-Za-z0-9]{20}$')
         && request.resource.data.name is string && request.resource.data.name.size() > 0
         && request.resource.data.rowCount is int && request.resource.data.rowCount > 0
         && request.resource.data.chunkCount is int && request.resource.data.chunkCount > 0
-        && request.resource.data.schemaVersion == 1;
+        && request.resource.data.schemaVersion == 1
+        && (!('sheetConfig' in request.resource.data) || validSheetConfig(request.resource.data.sheetConfig));
+
+      match /deletions/{importId} {
+        allow read, delete: if ownsAccount(uid);
+        allow create, update: if ownsAccount(uid)
+          && importId.matches('^[A-Za-z0-9]{20}$')
+          && request.resource.data.keys().hasOnly(['chunkCount'])
+          && request.resource.data.chunkCount is int
+          && request.resource.data.chunkCount > 0;
+      }
 
       match /imports/{importId}/chunks/{chunkId} {
         allow read, delete: if ownsAccount(uid);

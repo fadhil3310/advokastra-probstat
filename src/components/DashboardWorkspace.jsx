@@ -2,10 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
-  Database,
   FileUp,
   Link2,
-  RotateCcw,
   Trash2,
   X,
 } from 'lucide-react';
@@ -24,7 +22,7 @@ import ProportionView from './dashboard/ProportionView';
 import RegressionView from './dashboard/RegressionView';
 import SettingsView from './dashboard/SettingsView';
 import useReportSummaries from '../hooks/useReportSummaries';
-import { loadAccountDataset, saveAccountDataset } from '../services/firestoreService';
+import { deleteAccountDataset, loadAccountDataset, saveAccountDataset } from '../services/firestoreService';
 import { downloadCSVTemplate, parseAspirasiCSV } from '../utils/csvHelper';
 import {
   fetchGoogleSheetCsv,
@@ -70,11 +68,11 @@ function DashboardWorkspace({
   onPanelChange,
 }) {
   const [savedDataset, setSavedDataset] = useState(undefined);
-  const [sheetDataset, setSheetDataset] = useState(null);
   const [datasetSource, setDatasetSource] = useState('account');
   const [loadError, setLoadError] = useState(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [importMessage, setImportMessage] = useState(null);
+  const [isDeletingDataset, setIsDeletingDataset] = useState(false);
   const [pendingCsvImport, setPendingCsvImport] = useState(null);
   const [notification, setNotification] = useState(null);
   const [llmSettings, setLlmSettings] = useState(null);
@@ -86,13 +84,11 @@ function DashboardWorkspace({
   const { analysisConfig, csvTemplate } = applicationConfig;
   const isLoadingDataset = savedDataset === undefined && loadError === null;
   const isImporting = importMessage !== null;
-  const isImportDisabled = isImporting || isLoadingDataset || isSigningOut;
+  const isImportDisabled = isImporting || isDeletingDataset || isLoadingDataset || isSigningOut;
 
   let dataset = null;
   if (datasetSource === 'demo') {
     dataset = demoDataset;
-  } else if (datasetSource === 'sheet') {
-    dataset = sheetDataset;
   } else if (datasetSource === 'account') {
     dataset = savedDataset;
   }
@@ -104,7 +100,6 @@ function DashboardWorkspace({
       : dataset?.name ?? 'Belum ada dataset';
   const AnalysisView = ANALYSIS_VIEWS[activeTab];
   const isSettings = activeTab === 'settings';
-  const hasTemporarySheet = datasetSource === 'sheet' && Boolean(sheetDataset);
 
   useEffect(() => {
     const session = new AbortController();
@@ -119,17 +114,6 @@ function DashboardWorkspace({
     return () => session.abort();
   }, [uid, loadAttempt]);
 
-  // Peringatkan hanya jika data Google Sheet sementara di memori tab belum tergantikan
-  useEffect(() => {
-    if (!hasTemporarySheet) return undefined;
-    const handleBeforeUnload = (event) => {
-      event.preventDefault();
-      event.returnValue = '';
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [hasTemporarySheet]);
-
   const contextLabel = useMemo(() => {
     if (rows.length === 0) return '';
     const weeks = new Set(rows.map((row) => row.minggu_ke)).size;
@@ -137,17 +121,21 @@ function DashboardWorkspace({
     return `Periode: ${weeks} Minggu · ${prodis} Prodi`;
   }, [rows]);
 
+  const persistDataset = async (imported, signal, options) => {
+    setImportMessage('Menyimpan dataset ke akun...');
+    const importId = await saveAccountDataset(uid, imported, signal, options);
+    if (signal.aborted) return false;
+    setSavedDataset({ ...imported, importId });
+    setDatasetSource('account');
+    setLoadError(null);
+    return true;
+  };
+
   const commitCsvImport = async (fileName, result, signal) => {
     if (!signal || signal.aborted) return;
-    setImportMessage('Menyimpan dataset ke akun...');
     try {
       const imported = { rows: result.data, name: fileName };
-      await saveAccountDataset(uid, imported, signal);
-      if (signal.aborted) return;
-      setSavedDataset(imported);
-      setSheetDataset(null);
-      setDatasetSource('account');
-      setLoadError(null);
+      if (!(await persistDataset(imported, signal))) return;
       setPendingCsvImport(null);
       onPanelChange(null);
       setNotification({
@@ -194,9 +182,7 @@ function DashboardWorkspace({
         return;
       }
 
-      const needsConfirmation =
-        hasTemporarySheet || Boolean(savedDataset && savedDataset.rows?.length > 0);
-      if (needsConfirmation) {
+      if (savedDataset) {
         parsedForConfirm = { fileName: file.name, result };
         return;
       }
@@ -254,7 +240,7 @@ function DashboardWorkspace({
     }
   };
 
-  const applyLoadDemo = () => {
+  const handleLoadDemo = () => {
     if (!demoDataset) {
       setNotification({
         type: 'error',
@@ -265,26 +251,12 @@ function DashboardWorkspace({
       return;
     }
 
-    setSheetDataset(null);
     setDatasetSource('demo');
     setNotification(null);
     onPanelChange(null);
   };
 
-  const handleLoadDemo = () => {
-    if (!demoDataset) {
-      applyLoadDemo();
-      return;
-    }
-    if (hasTemporarySheet) {
-      onPanelChange('confirm-demo');
-      return;
-    }
-    applyLoadDemo();
-  };
-
-  const applyRestoreDataset = () => {
-    setSheetDataset(null);
+  const handleRestoreDataset = () => {
     setDatasetSource('account');
     setNotification(null);
     onPanelChange(null);
@@ -294,22 +266,45 @@ function DashboardWorkspace({
     }
   };
 
-  const handleRestoreDataset = () => {
-    if (hasTemporarySheet) {
-      onPanelChange('confirm-restore');
+  const handleClearDataset = async () => {
+    if (isDeletingDataset || isImporting || isSigningOut) return;
+    if (datasetSource === 'demo') {
+      setDatasetSource('empty');
+      setNotification(null);
+      onPanelChange(null);
       return;
     }
-    applyRestoreDataset();
+
+    const signal = sessionRef.current?.signal;
+    if (!savedDataset || !signal || signal.aborted) return;
+
+    setIsDeletingDataset(true);
+    try {
+      const { cleanupPending } = await deleteAccountDataset(uid, savedDataset.importId, signal);
+      if (signal.aborted) return;
+      setSavedDataset(null);
+      onPanelChange(null);
+      setNotification({
+        type: 'success',
+        title: 'Dataset akun dikosongkan',
+        details: cleanupPending
+          ? ['Pembersihan sisa data akan dilanjutkan saat dashboard dimuat kembali.']
+          : [],
+      });
+    } catch (error) {
+      if (signal.aborted) return;
+      onPanelChange(null);
+      setNotification({
+        type: 'error',
+        title: 'Gagal menghapus dataset akun',
+        details: [accountDatasetError(error)],
+      });
+    } finally {
+      if (!signal.aborted) setIsDeletingDataset(false);
+    }
   };
 
-  const handleClearDataset = () => {
-    setSheetDataset(null);
-    setDatasetSource('empty');
-    setNotification(null);
-    onPanelChange(null);
-  };
-
-  const handleApplyGoogleSheet = ({
+  const handleApplyGoogleSheet = async ({
     rows: sheetRows,
     name,
     meta,
@@ -317,28 +312,36 @@ function DashboardWorkspace({
     adjustments = [],
     sheetConfig,
   }) => {
-    setSheetDataset({ rows: sheetRows, name, sheetConfig });
-    setDatasetSource('sheet');
-    onPanelChange(null);
-    setNotification({
-      type: 'success',
-      title: `Berhasil memuat "${name}" dari Google Spreadsheet`,
-      details: [
-        `${meta?.validRows ?? sheetRows.length} baris valid diterima sementara di tab ini (dataset tersimpan di akun tidak ditimpa).`,
-        ...adjustments.slice(0, 2),
-        ...warnings,
-      ],
-    });
+    const signal = sessionRef.current?.signal;
+    if (isImportDisabled || !signal || signal.aborted) return;
+
+    try {
+      if (!(await persistDataset({ rows: sheetRows, name, sheetConfig }, signal))) return;
+      onPanelChange(null);
+      setNotification({
+        type: 'success',
+        title: `Berhasil menyimpan "${name}" dari Google Spreadsheet`,
+        details: [
+          `${meta?.validRows ?? sheetRows.length} baris disimpan ke akun Anda.`,
+          ...adjustments.slice(0, 2),
+          ...warnings,
+        ],
+      });
+    } catch (error) {
+      if (!signal.aborted) throw new Error(accountDatasetError(error));
+    } finally {
+      if (!signal.aborted) setImportMessage(null);
+    }
   };
 
   const handleRefreshSheet = async () => {
-    const sheetConfig = sheetDataset?.sheetConfig;
+    const { importId, name, sheetConfig } = dataset ?? {};
     const signal = sessionRef.current?.signal;
     if (!sheetConfig || isImportDisabled || !signal || signal.aborted) return;
 
     setImportMessage('Menyinkronkan Google Spreadsheet...');
     try {
-      const fetched = await fetchGoogleSheetCsv(sheetConfig.url, { gid: sheetConfig.gid });
+      const fetched = await fetchGoogleSheetCsv(sheetConfig.url, { gid: sheetConfig.gid, signal });
       if (signal.aborted) return;
 
       const missingMappedHeaders = Object.values(sheetConfig.mapping ?? {}).filter(
@@ -351,7 +354,7 @@ function DashboardWorkspace({
       if (missingMappedHeaders.length > 0) {
         setNotification({
           type: 'error',
-          title: `Sinkronisasi "${sheetDataset.name}" ditolak — struktur kolom berubah`,
+          title: `Sinkronisasi "${name}" ditolak — struktur kolom berubah`,
           details: [
             `Kolom berikut tidak lagi ditemukan di Sheet: ${missingMappedHeaders.join(', ')}.`,
             'Data sebelumnya tetap dipertahankan. Buka menu Link Sheet untuk meninjau ulang pemetaan.',
@@ -370,34 +373,34 @@ function DashboardWorkspace({
       });
       if (signal.aborted) return;
 
-      if (parseResult.success) {
-        setSheetDataset((prev) =>
-          prev ? { ...prev, rows: parseResult.data } : prev
-        );
-        setNotification({
-          type: 'success',
-          title: `Sinkronisasi "${sheetDataset.name}" berhasil`,
-          details: [
-            `${parseResult.meta.validRows} baris terbaru valid & diterima dari Google Spreadsheet.`,
-            ...parseResult.warnings,
-          ],
-        });
-      } else {
+      if (!parseResult.success) {
         setNotification({
           type: 'error',
-          title: `Sinkronisasi "${sheetDataset.name}" ditolak — data tidak layak`,
+          title: `Sinkronisasi "${name}" ditolak — data tidak layak`,
           details: [
             ...parseResult.errors.slice(0, 3),
             'Data sebelumnya tetap dipertahankan. Perbaiki isi Sheet atau buka Link Sheet untuk meninjau.',
           ],
         });
+        return;
       }
+
+      const refreshed = { name, rows: parseResult.data, sheetConfig };
+      if (!(await persistDataset(refreshed, signal, { expectedImportId: importId }))) return;
+      setNotification({
+        type: 'success',
+        title: `Sinkronisasi "${name}" berhasil`,
+        details: [
+          `${parseResult.meta.validRows} baris terbaru disimpan ke akun Anda.`,
+          ...parseResult.warnings,
+        ],
+      });
     } catch (error) {
       if (signal.aborted) return;
       setNotification({
         type: 'error',
         title: 'Gagal menyinkronkan Google Spreadsheet',
-        details: [error?.message || 'Spreadsheet tidak dapat diakses saat ini.'],
+        details: [accountDatasetError(error)],
       });
     } finally {
       if (!signal.aborted) setImportMessage(null);
@@ -421,10 +424,11 @@ function DashboardWorkspace({
   if (!visible) return null;
 
   const NotificationIcon = notification?.type === 'error' ? AlertCircle : CheckCircle2;
+  const refreshSheet = dataset?.sheetConfig ? handleRefreshSheet : undefined;
 
   return (
     <div className={`ios-page ${pageAnimationClass} app-atmosphere flex min-h-screen flex-col text-[#0D1B2D] md:flex-row`}>
-      <TopProgressBar active={isImporting} message={importMessage} />
+      <TopProgressBar active={isImporting || isDeletingDataset} message={importMessage} />
       <Sidebar
         activeTab={activeTab}
         onSelectTab={onSelectTab}
@@ -432,7 +436,7 @@ function DashboardWorkspace({
         onLogout={() => onPanelChange('logout')}
         onImportCSV={handleImportCSV}
         onOpenSheetModal={() => onPanelChange('sheet')}
-        onRefreshSheet={hasTemporarySheet && sheetDataset?.sheetConfig ? handleRefreshSheet : undefined}
+        onRefreshSheet={refreshSheet}
         isImporting={isImporting}
         isImportDisabled={isImportDisabled}
         onOpenDrawer={() => onPanelChange('dataset')}
@@ -455,7 +459,7 @@ function DashboardWorkspace({
             onOpenMobileNav={() => onPanelChange('navigation')}
             onImportCSV={handleImportCSV}
             onOpenSheetModal={() => onPanelChange('sheet')}
-            onRefreshSheet={hasTemporarySheet && sheetDataset?.sheetConfig ? handleRefreshSheet : undefined}
+            onRefreshSheet={refreshSheet}
             onDownloadTemplate={handleDownloadTemplate}
             onLoadDemo={datasetSource === 'demo' ? undefined : handleLoadDemo}
             onRestoreDataset={
@@ -534,7 +538,7 @@ function DashboardWorkspace({
                 <div className="dash-card-subtle rounded-xl px-6 py-12 text-center">
                   <h2 className="text-sm font-semibold text-[#0D1B2D]">Belum ada dataset</h2>
                   <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-slate-600 sm:text-sm">
-                    Impor CSV untuk menyimpan dan menganalisis data Anda, tempel tautan Google Spreadsheet, atau muat dataset demo untuk mencoba dasbor.
+                    Impor CSV atau Google Spreadsheet untuk menyimpan data ke akun Anda. Pilih Muat Demo untuk mencoba dasbor.
                   </p>
                   <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
                     <button
@@ -573,51 +577,14 @@ function DashboardWorkspace({
         <GoogleSheetModal
           analysisConfig={analysisConfig}
           csvTemplate={csvTemplate}
-          initialUrl={sheetDataset?.sheetConfig?.url ?? ''}
-          initialName={sheetDataset?.sheetConfig?.datasetName ?? ''}
-          existingCustomDatasetName={hasTemporarySheet ? sheetDataset.name : ''}
+          initialUrl={savedDataset?.sheetConfig?.url ?? ''}
+          initialName={savedDataset?.sheetConfig ? savedDataset.name : ''}
+          savedDatasetName={savedDataset?.name ?? ''}
+          isSaving={isImporting}
           onClose={() => onPanelChange(null)}
           onApplyDataset={handleApplyGoogleSheet}
         />
       )}
-
-      <ConfirmModal
-        isOpen={openPanel === 'confirm-demo'}
-        icon={Database}
-        title="Ganti Google Sheet sementara dengan Data Demo?"
-        description={(
-          <>
-            Data sementara{' '}
-            <span className="font-medium text-slate-800">
-              {datasetName} ({rows.length} baris)
-            </span>{' '}
-            beserta pemetaan Google Sheet-nya akan ditutup dari tampilan dan digantikan oleh dataset demo.
-          </>
-        )}
-        closeLabel="Tutup konfirmasi muat demo"
-        confirmLabel="Ya, Muat Demo"
-        onCancel={() => onPanelChange(null)}
-        onConfirm={applyLoadDemo}
-      />
-
-      <ConfirmModal
-        isOpen={openPanel === 'confirm-restore'}
-        icon={RotateCcw}
-        title="Beralih ke Dataset Akun tersimpan?"
-        description={(
-          <>
-            Data Google Sheet sementara{' '}
-            <span className="font-medium text-slate-800">
-              {datasetName} ({rows.length} baris)
-            </span>{' '}
-            di tab ini akan ditutup untuk memulihkan dataset tersimpan di akun Anda.
-          </>
-        )}
-        closeLabel="Tutup konfirmasi pulihkan dataset akun"
-        confirmLabel="Ya, Pulihkan Dataset Akun"
-        onCancel={() => onPanelChange(null)}
-        onConfirm={applyRestoreDataset}
-      />
 
       <ConfirmModal
         isOpen={openPanel === 'confirm-csv' && Boolean(pendingCsvImport)}
@@ -637,12 +604,6 @@ function DashboardWorkspace({
                   <span className="font-medium text-slate-800">{savedDataset.name}</span>)
                 </>
               ) : null}
-              {hasTemporarySheet ? (
-                <>
-                  {' '}serta menutup tautan Google Sheet sementara (
-                  <span className="font-medium text-slate-800">{sheetDataset.name}</span>)
-                </>
-              ) : null}
               .
             </>
           ) : null
@@ -655,24 +616,22 @@ function DashboardWorkspace({
 
       <ConfirmModal
         isOpen={openPanel === 'clear'}
+        isPending={isDeletingDataset}
+        pendingLabel="Menghapus dataset..."
         icon={Trash2}
-        title="Kosongkan tampilan dataset aktif?"
+        title={datasetSource === 'demo' ? 'Kosongkan tampilan demo?' : 'Hapus dataset akun?'}
         description={(
           <>
-            Tampilan{' '}
             <span className="font-medium text-slate-800">
               {datasetName} ({rows.length} baris)
             </span>{' '}
-            akan dikosongkan.{' '}
-            {datasetSource === 'sheet'
-              ? 'Data Google Sheet sementara di tab ini akan dihapus dari memori.'
-              : datasetSource === 'demo'
-                ? 'Anda dapat memuat ulang dataset demo kapan saja.'
-                : 'Dataset yang sudah tersimpan di akun tetap dapat dimuat kembali lewat tombol Dataset Akun.'}
+            {datasetSource === 'demo'
+              ? 'akan ditutup. Anda dapat memuat ulang dataset demo kapan saja.'
+              : 'akan dihapus dari akun Anda. Untuk menggunakannya kembali, impor ulang dari sumbernya.'}
           </>
         )}
         closeLabel="Tutup konfirmasi kosongkan dataset"
-        confirmLabel="Ya, Kosongkan"
+        confirmLabel={datasetSource === 'demo' ? 'Ya, Kosongkan' : 'Ya, Hapus Dataset'}
         onCancel={() => onPanelChange(null)}
         onConfirm={handleClearDataset}
       />

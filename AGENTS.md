@@ -15,8 +15,9 @@
 | `datasets/default/aspirations/{id}` | One demo aspiration record per document. Document ID and `id` should match. |
 | `app_config/analysis` | `domains`, selector options, domain semantics, and default analysis parameters. |
 | `app_config/csv_template` | Template filename, columns, required columns, and sample rows. |
-| `users/{uid}/datasets/current` | Metadata for the account's latest successful CSV import (`name`, `rowCount`, `schemaVersion`, `importId`, `chunkCount`). |
+| `users/{uid}/datasets/current` | Metadata for the account's latest successful import (`name`, `rowCount`, `schemaVersion`, `importId`, `chunkCount`). Google Sheets imports also store `sheetConfig` with the export URL, tab, column mapping, defaults, and date order. |
 | `users/{uid}/datasets/current/imports/{importId}/chunks/{index}` | Numbered UTF-8 chunks of the normalized aspiration rows serialized as JSON bytes. |
+| `users/{uid}/datasets/current/deletions/{importId}` | Remaining chunk count for confirmed deletion of a large import. Cleanup resumes on the next account dataset load. |
 | `users/{uid}/report_summaries/{summaryId}` | Generated summary text keyed by a SHA-256 fingerprint of the category, program, and matching report contents. |
 
 Aspiration fields are `id`, `tanggal`, `minggu_ke`, `prodi`, `angkatan`, `kategori`, `urgensi`, `status`, nullable `durasi_hari`, and optional string `deskripsi`. The client treats missing descriptions as empty. The CSV template includes `deskripsi`, and legacy CSV files can omit it.
@@ -28,8 +29,7 @@ Aspiration fields are `id`, `tanggal`, `minggu_ke`, `prodi`, `angkatan`, `katego
 - Runtime data access belongs in `src/services/firestoreService.js`; Firebase initialization belongs in `src/lib/firebase.js`.
 - Pass Firestore-loaded configuration into helpers/components. Do not reintroduce duplicate arrays for prodi, category, urgency, status, confidence levels, or alpha levels.
 - The public landing preview uses only the demo dataset. Signed-in workspaces restore the current Firebase UID's saved dataset and load the demo on request.
-- Successful CSV imports replace the account's saved dataset after Firestore commits the import. Keep demo and workspace clearing actions local to the current view.
-- Google Spreadsheet link imports (`sheet` source) remain temporary in-memory analysis datasets scoped to the current Firebase UID and browser tab; do not persist them to Firestore automatically unless explicitly requested.
+- Successful CSV imports and confirmed Google Sheets imports replace the account's saved dataset after Firestore commits the import. Manual Sheet refresh saves validated rows only if the account still uses the dataset being refreshed. Confirmed clearing deletes the displayed account dataset from Firestore. Clearing the demo closes its view.
 - The workspace keeps the LLM API key in memory. Summary generation is initiated by the signed-in user and sends group statistics and bounded report excerpts to the selected provider. Reuse cached summaries when the group contents match.
 - Do not place service-account JSON or private keys in the repository. `.env.local`, `.env`, and service-account files are ignored.
 
@@ -58,5 +58,5 @@ npm run lint
 npm run build
 ```
 
-When Firebase credentials are available, also verify email/password registration and sign-in, anonymous sign-in, Firestore loading, CSV import and restore, template download, loading and clearing the demo, and account switches in the same browser.
+When Firebase credentials are available, also verify email/password registration and sign-in, anonymous sign-in, Firestore loading, CSV and Google Sheets import and restore, manual Sheet refresh, template download, deleting an account dataset, loading and clearing the demo, and account switches in the same browser.
 

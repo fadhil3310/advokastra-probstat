@@ -169,9 +169,9 @@ function TopHeader({
         {onClearDataset && (
           <button
             type="button"
-            disabled={isImporting}
+            disabled={isImportDisabled}
             onClick={onClearDataset}
-            title="Kosongkan tampilan analisis"
+            title="Kosongkan dataset aktif"
             aria-label="Kosongkan"
             className="glass-button glass-button-light glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-50 sm:px-3"
           >

@@ -79,7 +79,8 @@ function GoogleSheetModal({
   csvTemplate,
   initialUrl = '',
   initialName = '',
-  existingCustomDatasetName = '',
+  savedDatasetName = '',
+  isSaving = false,
   onClose,
   onApplyDataset,
 }) {
@@ -97,6 +98,7 @@ function GoogleSheetModal({
   const [datasetLabel, setDatasetLabel] = useState(initialName);
   const [isFetching, setIsFetching] = useState(false);
   const [fetchError, setFetchError] = useState(null);
+  const [saveError, setSaveError] = useState(null);
   const [rawSheet, setRawSheet] = useState(null);
   const [inspection, setInspection] = useState(null);
   const [mapping, setMapping] = useState({});
@@ -110,6 +112,7 @@ function GoogleSheetModal({
     evaluation: null,
   });
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
+  const isBusy = isFetching || isSaving;
 
   const validationSeqRef = useRef(0);
 
@@ -140,7 +143,7 @@ function GoogleSheetModal({
   );
 
   const requestCloseModal = () => {
-    if (isFetching) return;
+    if (isBusy) return;
     if (shouldConfirmDiscard) {
       setShowDiscardConfirm(true);
     } else {
@@ -150,7 +153,7 @@ function GoogleSheetModal({
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape' && !isFetching && !showDiscardConfirm) {
+      if (event.key === 'Escape' && !isBusy && !showDiscardConfirm) {
         if (shouldConfirmDiscard) {
           setShowDiscardConfirm(true);
         } else {
@@ -160,7 +163,7 @@ function GoogleSheetModal({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isFetching, shouldConfirmDiscard, showDiscardConfirm, onClose]);
+  }, [isBusy, shouldConfirmDiscard, showDiscardConfirm, onClose]);
 
   const runEvaluation = async (
     sheetData,
@@ -212,13 +215,15 @@ function GoogleSheetModal({
   const evaluation = evaluationState.evaluation;
   const canAccept =
     workflowState === SHEET_WORKFLOW_STATES.ACCEPTED_READY &&
+    urlCheck?.csvUrl === rawSheet?.parsedUrl.csvUrl &&
     Boolean(evaluation?.parseResult?.success);
 
   const handleFetchSheet = async (event) => {
     event.preventDefault();
-    if (isFetching) return;
+    if (isBusy) return;
 
     setFetchError(null);
+    setSaveError(null);
     setIsFetching(true);
     try {
       const fetched = await fetchGoogleSheetCsv(sheetUrl);
@@ -276,26 +281,30 @@ function GoogleSheetModal({
     runEvaluation(rawSheet, inspection, mapping, defaultValues, preferMdy);
   };
 
-  const handleConfirmImport = () => {
-    if (!canAccept || !rawSheet) return;
+  const handleConfirmImport = async () => {
+    if (!canAccept || isBusy || showDiscardConfirm) return;
     const finalName =
       datasetLabel.trim() || rawSheet.parsedUrl.shortLabel || 'Google Sheet';
 
-    onApplyDataset({
-      rows: evaluation.parseResult.data,
-      name: finalName,
-      meta: evaluation.parseResult.meta,
-      warnings: evaluation.parseResult.warnings,
-      adjustments: evaluation.adjustments,
-      sheetConfig: {
-        url: sheetUrl.trim(),
-        datasetName: finalName,
-        gid: rawSheet.parsedUrl.gid ?? null,
-        mapping,
-        defaultValues,
-        preferMonthFirst,
-      },
-    });
+    setSaveError(null);
+    try {
+      await onApplyDataset({
+        rows: evaluation.parseResult.data,
+        name: finalName,
+        meta: evaluation.parseResult.meta,
+        warnings: evaluation.parseResult.warnings,
+        adjustments: evaluation.adjustments,
+        sheetConfig: {
+          url: rawSheet.parsedUrl.csvUrl,
+          gid: rawSheet.parsedUrl.gid ?? null,
+          mapping,
+          defaultValues,
+          preferMonthFirst,
+        },
+      });
+    } catch (error) {
+      setSaveError(error?.message || 'Google Spreadsheet belum dapat disimpan.');
+    }
   };
 
   const handleDownloadNormalizedCsv = () => {
@@ -341,7 +350,7 @@ function GoogleSheetModal({
                 Impor Link Google Spreadsheet
               </h2>
               <p className="truncate text-[11px] text-slate-500">
-                Sesuaikan kolom otomatis dari isi Sheet, validasi domain, dan muat ke workspace.
+                Tinjau pemetaan kolom dan simpan data yang valid ke akun Anda.
               </p>
             </div>
           </div>
@@ -356,7 +365,7 @@ function GoogleSheetModal({
 
             <button
               type="button"
-              disabled={isFetching}
+              disabled={isBusy}
               onClick={requestCloseModal}
               className="glass-button glass-button-light glass-button-sm inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-600 hover:text-[#0D1B2D] disabled:cursor-not-allowed disabled:opacity-50"
               aria-label="Tutup dialog Google Sheet"
@@ -384,7 +393,7 @@ function GoogleSheetModal({
                     id="gsheet-url-input"
                     type="url"
                     required
-                    disabled={isFetching}
+                    disabled={isBusy}
                     value={sheetUrl}
                     onChange={(e) => {
                       setSheetUrl(e.target.value);
@@ -406,7 +415,7 @@ function GoogleSheetModal({
                 <input
                   id="gsheet-label-input"
                   type="text"
-                  disabled={isFetching}
+                  disabled={isBusy}
                   value={datasetLabel}
                   onChange={(e) => setDatasetLabel(e.target.value)}
                   placeholder="Respon Form Nov"
@@ -433,7 +442,7 @@ function GoogleSheetModal({
 
               <button
                 type="submit"
-                disabled={isFetching || !sheetUrl.trim()}
+                disabled={isBusy || !sheetUrl.trim()}
                 className="glass-button glass-button-dark glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isFetching && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
@@ -571,6 +580,7 @@ function GoogleSheetModal({
                   </label>
                   <select
                     id="gsheet-date-order"
+                    disabled={isBusy}
                     value={preferMonthFirst ? 'mdy' : 'dmy'}
                     onChange={(e) => handleDateOrderChange(e.target.value === 'mdy')}
                     className="dash-input h-7 rounded-md px-2 text-[11px]"
@@ -625,6 +635,7 @@ function GoogleSheetModal({
 
                       <select
                         id={`map-${field}`}
+                        disabled={isBusy}
                         value={mappedValue}
                         onChange={(e) => handleMappingChange(field, e.target.value)}
                         className="dash-input h-8 w-full rounded-lg px-2.5 text-xs"
@@ -653,6 +664,7 @@ function GoogleSheetModal({
                           </span>
                           <select
                             aria-label={`Nilai default untuk ${field}`}
+                              disabled={isBusy}
                             value={defaultValues[field] ?? ''}
                             onChange={(e) => handleDefaultValueChange(field, e.target.value)}
                             className="dash-input h-7 flex-1 rounded-md px-2 text-[11px]"
@@ -742,10 +754,18 @@ function GoogleSheetModal({
 
         {/* Footer Modal */}
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 bg-white/60 px-5 py-3.5 backdrop-blur-sm">
+          {saveError && <p role="alert" className="w-full text-xs text-red-700">{saveError}</p>}
+          {canAccept && savedDatasetName && (
+            <p className="w-full text-[11px] text-slate-600">
+              Penyimpanan akan menggantikan dataset akun{' '}
+              <strong className="font-medium text-slate-700">{savedDatasetName}</strong>.
+            </p>
+          )}
           <div>
             {canAccept && (
               <button
                 type="button"
+                disabled={isBusy}
                 onClick={handleDownloadNormalizedCsv}
                 className="glass-button glass-button-light glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-slate-700"
               >
@@ -756,15 +776,9 @@ function GoogleSheetModal({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {canAccept && existingCustomDatasetName && (
-              <span className="hidden text-[11px] text-slate-500 sm:inline">
-                Mengganti <strong className="font-medium text-slate-700">{existingCustomDatasetName}</strong>
-              </span>
-            )}
-
             <button
               type="button"
-              disabled={isFetching}
+              disabled={isBusy}
               onClick={requestCloseModal}
               className="glass-button glass-button-light glass-button-sm inline-flex h-8 cursor-pointer items-center justify-center rounded-lg px-3 text-xs font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -773,12 +787,13 @@ function GoogleSheetModal({
 
             <button
               type="button"
-              disabled={!canAccept}
+              disabled={!canAccept || isBusy}
               onClick={handleConfirmImport}
               className="glass-button glass-button-dark glass-button-sm inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-4 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-55"
             >
+              {isSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
               <span>
-                {existingCustomDatasetName ? 'Ganti & Muat ke Dashboard' : 'Muat ke Dashboard'}
+                {isSaving ? 'Menyimpan...' : savedDatasetName ? 'Simpan & Ganti' : 'Simpan ke Akun'}
               </span>
             </button>
           </div>
@@ -794,7 +809,7 @@ function GoogleSheetModal({
           rawSheet ? (
             <>
               Data dari Sheet ({rawSheet.rows.length} baris) beserta penyesuaian
-              pemetaan kolom belum dimuat ke dashboard dan akan hilang.
+              pemetaan kolom belum disimpan ke akun dan akan hilang.
             </>
           ) : null
         }

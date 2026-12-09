@@ -53,6 +53,12 @@ function isDatasetImport(metadata) {
     Number.isSafeInteger(metadata.chunkCount) && metadata.chunkCount > 0;
 }
 
+function deleteImportChunks(transaction, chunksRef, start, end) {
+  for (let index = start; index < end; index += 1) {
+    transaction.delete(doc(chunksRef, chunkId(index)));
+  }
+}
+
 async function discardImport(db, uid, datasetRef, metadata) {
   if (!isDatasetImport(metadata)) return;
 
@@ -65,19 +71,51 @@ async function discardImport(db, uid, datasetRef, metadata) {
       requireAccount(uid);
       if (current.data()?.importId === metadata.importId) return true;
 
-      for (let index = start; index < end; index += 1) {
-        transaction.delete(doc(chunksRef, chunkId(index)));
-      }
+      deleteImportChunks(transaction, chunksRef, start, end);
       return false;
     });
     if (isCurrent) return;
   }
 }
 
+async function finishDatasetDeletion(db, uid, datasetRef, deletionRef, signal) {
+  const chunksRef = importChunks(datasetRef, deletionRef.id);
+  let hasMoreChunks = true;
+  while (hasMoreChunks) {
+    hasMoreChunks = await runTransaction(db, async (transaction) => {
+      requireAccount(uid, signal);
+      const deletion = await transaction.get(deletionRef);
+      requireAccount(uid, signal);
+      if (!deletion.exists()) return false;
+
+      const { chunkCount } = deletion.data();
+      if (!isDatasetImport({ importId: deletionRef.id, chunkCount })) {
+        throw new Error('Pembersihan dataset akun tidak valid.');
+      }
+      const start = Math.max(0, chunkCount - CHUNKS_PER_COMMIT);
+      deleteImportChunks(transaction, chunksRef, start, chunkCount);
+      if (start > 0) {
+        transaction.update(deletionRef, { chunkCount: start });
+      } else {
+        transaction.delete(deletionRef);
+      }
+      return start > 0;
+    });
+  }
+}
+
+async function resumeDatasetDeletions(db, uid, datasetRef, signal) {
+  const deletions = await getDocsFromServer(collection(datasetRef, 'deletions'));
+  await Promise.allSettled(deletions.docs.map(({ ref }) =>
+    finishDatasetDeletion(db, uid, datasetRef, ref, signal)
+  ));
+}
+
 export async function loadAccountDataset(uid, signal) {
   const db = requireFirestore();
   requireAccount(uid, signal);
   const datasetRef = doc(db, 'users', uid, 'datasets', 'current');
+  void resumeDatasetDeletions(db, uid, datasetRef, signal).catch(() => {});
   let snapshot = await getDocFromServer(datasetRef);
 
   // Another device can replace the import between reading its metadata and its chunks.
@@ -105,7 +143,12 @@ export async function loadAccountDataset(uid, signal) {
       if (!Array.isArray(rows) || rows.length !== rowCount) {
         throw new Error('Jumlah baris dataset akun tidak sesuai.');
       }
-      return { name, rows: rows.map((row) => normalizeAspirasi(row)) };
+      return {
+        importId,
+        name,
+        rows: rows.map((row) => normalizeAspirasi(row)),
+        sheetConfig: metadata.sheetConfig ?? null,
+      };
     }
 
     snapshot = await getDocFromServer(datasetRef);
@@ -119,7 +162,7 @@ export async function loadAccountDataset(uid, signal) {
   throw new Error('Dataset akun sedang diperbarui. Coba muat kembali.');
 }
 
-export async function saveAccountDataset(uid, { name, rows }, signal) {
+export async function saveAccountDataset(uid, { name, rows, sheetConfig }, signal, { expectedImportId } = {}) {
   const db = requireFirestore();
   requireAccount(uid, signal);
   const datasetRef = doc(db, 'users', uid, 'datasets', 'current');
@@ -129,6 +172,7 @@ export async function saveAccountDataset(uid, { name, rows }, signal) {
   const chunkCount = Math.ceil(bytes.length / CHUNK_BYTES);
   const lastBatchStart = Math.floor((chunkCount - 1) / CHUNKS_PER_COMMIT) * CHUNKS_PER_COMMIT;
   const metadata = { importId, name, rowCount: rows.length, chunkCount, schemaVersion: DATASET_SCHEMA_VERSION };
+  if (sheetConfig) metadata.sheetConfig = sheetConfig;
 
   const writeChunks = (transaction, start, end) => {
     for (let index = start; index < end; index += 1) {
@@ -156,6 +200,9 @@ export async function saveAccountDataset(uid, { name, rows }, signal) {
       requireAccount(uid, signal);
       const previous = await transaction.get(datasetRef);
       requireAccount(uid, signal);
+      if (expectedImportId && previous.data()?.importId !== expectedImportId) {
+        throw new Error('Dataset akun sudah berubah. Muat ulang dashboard sebelum menyinkronkan kembali.');
+      }
       writeChunks(transaction, lastBatchStart, chunkCount);
       transaction.set(datasetRef, metadata);
       return previous.data();
@@ -168,6 +215,49 @@ export async function saveAccountDataset(uid, { name, rows }, signal) {
   if (previousImport?.importId !== importId) {
     void discardImport(db, uid, datasetRef, previousImport).catch(() => {});
   }
+  return importId;
+}
+
+export async function deleteAccountDataset(uid, importId, signal) {
+  const db = requireFirestore();
+  requireAccount(uid, signal);
+  const datasetRef = doc(db, 'users', uid, 'datasets', 'current');
+  const deletionRef = doc(datasetRef, 'deletions', importId);
+
+  const needsCleanup = await runTransaction(db, async (transaction) => {
+    requireAccount(uid, signal);
+    const current = await transaction.get(datasetRef);
+    requireAccount(uid, signal);
+    if (!current.exists()) return true;
+
+    const metadata = current.data();
+    if (metadata.importId !== importId) {
+      throw new Error('Dataset akun sudah berubah. Muat ulang dashboard sebelum menghapus dataset.');
+    }
+    if (!isDatasetImport(metadata)) {
+      throw new Error('Format dataset akun tidak didukung.');
+    }
+
+    transaction.delete(datasetRef);
+    if (metadata.chunkCount > CHUNKS_PER_COMMIT) {
+      // Keep the cleanup progress after removing the dataset from the account.
+      transaction.set(deletionRef, { chunkCount: metadata.chunkCount });
+      return true;
+    }
+
+    deleteImportChunks(transaction, importChunks(datasetRef, importId), 0, metadata.chunkCount);
+    return false;
+  });
+
+  if (needsCleanup) {
+    try {
+      await finishDatasetDeletion(db, uid, datasetRef, deletionRef, signal);
+    } catch {
+      // The next account load resumes this deletion from the last committed batch.
+      return { cleanupPending: true };
+    }
+  }
+  return { cleanupPending: false };
 }
 
 export async function loadReportSummary(uid, summaryId, signal) {
