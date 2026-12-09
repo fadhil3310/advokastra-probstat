@@ -6,6 +6,59 @@ Dokumen ini merupakan log terpusat untuk mencatat seluruh pengerjaan task, keput
 
 ---
 
+## [Task #19] — 2026-12-09 20:45 WIB
+**Judul:** Penukaran Posisi Panel Distribusi dan Hasil Kategori Aspirasi Terbanyak di `OverviewView`
+
+1. **Tata Letak Overview (`src/components/dashboard/OverviewView.jsx`)**:
+   - Menukar posisi blok grafik batang `Distribusi {activeDimLabel}` + `Durasi Penanganan` agar tampil tepat di bawah strip KPI, dan memindahkan `<TopCategoryPanel />` (**Hasil Kategori Aspirasi Terbanyak**) ke bawah baris grafik.
+   - Tujuannya agar perubahan tab pemilih dimensi (`Kategori Aspirasi`, `Program Studi`, `Angkatan`, `Tingkat Urgensi`, `Status Penanganan`) langsung terlihat efeknya pada KPI dan grafik di bagian atas layar.
+2. **Verifikasi**:
+   - `npm test`: **12/12 subtest lulus** (`fail 0`).
+   - `npm run lint`: **0 error** (`5` warning bawaan pada 32 file).
+   - `npm run build`: **sukses** (`vite build` selesai dalam 3.26s).
+
+---
+
+## [Task #18] — 2026-12-09 20:40 WIB
+**Judul:** Hasil Kategori Aspirasi Terbanyak pada Overview (`TopCategoryPanel`) & Merge dengan `origin/main`
+
+1. **Engine Statistik (`src/utils/statsEngine.js`)**:
+   - Menambahkan fungsi `analyzeTopCategory(data, semantics = {})` yang memanfaatkan `calculateDescriptive` untuk mengekstrak kategori terbanyak (`topCategory`), indikator seri/multimodal (`isTie`, `tiedCategories`), selisih dengan posisi #2 (`runnerUpGap`), serta daftar `topCategories` (maksimal 3 teratas).
+   - Menghitung breakdown khusus di dalam kategori terbanyak (`topProdi`, `highUrgencyCount`, `highUrgencyPct`, `completedCount`, `completedPct`, `inProgressCount`, `pendingCount`, `avgDuration`, `durationSampleCount`).
+   - Menyusun daftar `recentItems` (5 item teratas dengan prioritas entri yang memiliki `deskripsi`, lalu urgensi tinggi, lalu tanggal terbaru) untuk menampilkan ringkasan aspirasi beserta `deskripsi` dari Firestore maupun CSV impor.
+2. **Komponen & Integrasi Overview (`TopCategoryPanel.jsx`, `OverviewView.jsx`)**:
+   - Membuat `src/components/dashboard/TopCategoryPanel.jsx` dengan layout 2 kolom (kiri: metrik dampak & bar perbandingan Top 3; kanan: 5 sampel aspirasi terkait + teks `deskripsi`).
+   - Menghubungkan `analyzeTopCategory` dan `<TopCategoryPanel />` ke `src/components/dashboard/OverviewView.jsx` menggunakan `useMemo` tepat di bawah strip KPI.
+3. **Merge dengan Pembaruan Tim (`origin/main` @ `9ecb20b`)**:
+   - Menggabungkan fitur `deskripsi` aspirasi (`AspirasiForm`, `firestoreService.js`, `csvHelper.js`, `DatasetExplorerView`, `DatasetDrawer`, dan fixture 90 aspirasi), menyelesaikan bentrokan log di `DEVELOPMENT_LOG.md`, serta memastikan `src/App.jsx` memuat navigasi `AspirasiForm` sekaligus `LogoutConfirmModal` secara bersih.
+4. **Unit Test & Verifikasi**:
+   - Menambahkan unit test `analyzeTopCategory` di `tests/statsEngine.test.js` (dataset kosong, kasus seri/multimodal, entri dengan/tanpa `deskripsi`, dan 90 baris `defaultDataset` yang kini sudah berisi `deskripsi`).
+   - `npm test`: **12/12 subtest lulus** (`fail 0`).
+   - `npm run lint`: **0 error** (`5` warning *unused-vars* bawaan pada 32 file).
+   - `npm run build`: **sukses** (`vite build` selesai dalam 14.65s).
+
+---
+
+## [Task #17] — 2026-12-09 17:30 WIB
+**Judul:** Penambahan Popup Konfirmasi Keluar (`LogoutConfirmModal.jsx`)
+
+### Ringkasan Pekerjaan
+1. Membuat komponen modal konfirmasi keluar `src/components/LogoutConfirmModal.jsx` yang konsisten dengan estetika Dub.co Clean + aksen `#F97316` (kartu `rounded-2xl border-zinc-200 bg-white`, backdrop `bg-zinc-950/20 backdrop-blur-[2px]`, tombol `Batal` & `Ya, Keluar` dengan state loading `Loader2`, dukungan tombol `Escape`, serta klik di luar kartu untuk menutup).
+2. Menghubungkan tombol `Keluar` di `Sidebar.jsx` melalui `src/App.jsx` (`isLogoutModalOpen`, `isLoggingOut`, `handleConfirmLogout`) agar sesi Firebase hanya diakhiri setelah pengguna mengonfirmasi.
+
+### Perubahan Source Code
+| Status | Path File | Ringkasan Perubahan & Simbol Utama |
+| :--- | :--- | :--- |
+| Ditambah | `src/components/LogoutConfirmModal.jsx` | Komponen `LogoutConfirmModal` lengkap dengan dukungan keyboard `Escape`, klik backdrop, indikator akun aktif, dan loading spinner saat `signOut`. |
+| Diubah | `src/App.jsx` | Menambahkan state `isLogoutModalOpen` & `isLoggingOut`, mengubah `handleLogout` menjadi `handleConfirmLogout`, mengarahkan `Sidebar.onLogout` untuk membuka modal, serta merender `<LogoutConfirmModal />`. |
+
+### Verifikasi
+- `npm test` (`node --test tests/*.test.js`): **11/11 lulus** (`pass 11`, `fail 0`).
+- `npm run lint` (`oxlint`): **0 error** pada 30 file (`12` warning *unused-vars* bawaan `origin/main`).
+- `npm run build` (`vite build`): **berhasil**.
+
+---
+
 ## [Task #16] — 2026-12-09
 
 ### Resolusi Merge Formulir Aspirasi

@@ -5,6 +5,7 @@ import AspirasiForm from './components/AspirasiForm';
 import DatasetDrawer from './components/DatasetDrawer';
 import LandingPage from './components/LandingPage';
 import LoginPage from './components/LoginPage';
+import LogoutConfirmModal from './components/LogoutConfirmModal';
 import Sidebar from './components/Sidebar';
 import TopHeader from './components/TopHeader';
 import TopProgressBar from './components/TopProgressBar';
@@ -73,6 +74,8 @@ function App() {
   const [isImporting, setIsImporting] = useState(false);
   const [routeLoadingMessage, setRouteLoadingMessage] = useState(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [notification, setNotification] = useState(null);
 
   const viewTransitionRef = useRef(null);
@@ -238,17 +241,25 @@ function App() {
     });
   };
 
-  const handleLogout = async () => {
+  const handleConfirmLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
     setRouteLoadingMessage('Mengakhiri sesi...');
     try {
       await logoutFirebaseUser();
-      flushSync(() => setRouteLoadingMessage(null));
+      flushSync(() => {
+        setRouteLoadingMessage(null);
+        setIsLogoutModalOpen(false);
+        setIsLoggingOut(false);
+      });
       transitionToView('landing', () => {
         setAuthUser(null);
         setPendingTab('overview');
         setIsDrawerOpen(false);
       });
     } catch (error) {
+      setIsLoggingOut(false);
+      setIsLogoutModalOpen(false);
       setRouteLoadingMessage(null);
       setNotification({
         type: 'error',
@@ -428,7 +439,7 @@ function App() {
             onBackToLanding={() =>
               transitionToView('landing')
             }
-            onLogout={handleLogout}
+            onLogout={() => setIsLogoutModalOpen(true)}
             onImportCSV={(file) => handleImportCSV(file)}
             onOpenDrawer={() => setIsDrawerOpen(true)}
             authUser={authUser}
@@ -505,6 +516,20 @@ function App() {
             onClose={() => setIsDrawerOpen(false)}
             dataset={dataset}
             datasetName={datasetSource.name}
+          />
+
+          <LogoutConfirmModal
+            isOpen={isLogoutModalOpen}
+            isLoggingOut={isLoggingOut}
+            accountLabel={
+              authUser?.isGuest
+                ? 'Tamu Penguji'
+                : authUser?.email || 'Pengurus Advokastra'
+            }
+            onCancel={() => {
+              if (!isLoggingOut) setIsLogoutModalOpen(false);
+            }}
+            onConfirm={handleConfirmLogout}
           />
         </div>
       )}

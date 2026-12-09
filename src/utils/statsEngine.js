@@ -694,3 +694,146 @@ export function calculatePoisson(data, targetX, categoryFilter = 'ALL') {
     interpretation,
   };
 }
+
+/**
+ * Menganalisis kategori aspirasi dengan frekuensi terbanyak (modus kategori) beserta
+ * sebaran prodi, urgensi, status, durasi rata-rata, dan daftar laporan terkait (termasuk `deskripsi` jika tersedia).
+ *
+ * @param {Array<Object>} data Dataset aspirasi mahasiswa
+ * @param {Object} [semantics] Label semantik status & urgensi dari konfigurasi analisis
+ * @returns {Object} Ringkasan kategori terbanyak, top 3 kategori, rincian dampak, dan item laporan terkait
+ */
+export function analyzeTopCategory(data, semantics = {}) {
+  if (!Array.isArray(data)) {
+    throw new TypeError('Parameter "data" harus berupa array.');
+  }
+
+  const highUrgency = semantics.highUrgency || 'Tinggi';
+  const completedStatus = semantics.completedStatus || 'Selesai';
+  const inProgressStatus = semantics.inProgressStatus || 'Dalam Proses';
+  const pendingStatus = semantics.pendingStatus || 'Belum Diproses';
+
+  const categoryDesc = calculateDescriptive(data, 'kategori');
+  if (categoryDesc.totalCount === 0 || categoryDesc.frequencies.length === 0) {
+    return {
+      hasData: false,
+      totalCount: 0,
+      topCategory: null,
+      runnerUpGap: 0,
+      isTie: false,
+      tiedCategories: [],
+      topCategories: [],
+      breakdown: {
+        topProdi: null,
+        highUrgencyCount: 0,
+        highUrgencyPct: 0,
+        completedCount: 0,
+        completedPct: 0,
+        inProgressCount: 0,
+        pendingCount: 0,
+        avgDuration: null,
+        durationSampleCount: 0,
+      },
+      hasDescriptions: false,
+      recentItems: [],
+      totalCategoryItems: 0,
+    };
+  }
+
+  const primary = categoryDesc.frequencies[0];
+  const runnerUp = categoryDesc.frequencies[1] ?? null;
+  const runnerUpGap = runnerUp ? primary.count - runnerUp.count : primary.count;
+
+  const topCategories = categoryDesc.frequencies.slice(0, 3).map((item) => ({
+    value: item.value,
+    count: item.count,
+    relativeFreq: item.relativeFreq,
+    isTop: categoryDesc.mode.values.includes(item.value),
+  }));
+
+  const categoryRows = data.filter(
+    (row) => String(row?.kategori ?? '') === primary.value
+  );
+  const categoryCount = categoryRows.length;
+
+  const prodiDesc = calculateDescriptive(categoryRows, 'prodi');
+  const topProdiEntry = prodiDesc.frequencies[0] ?? null;
+
+  let highUrgencyCount = 0;
+  let completedCount = 0;
+  let inProgressCount = 0;
+  let pendingCount = 0;
+
+  for (const row of categoryRows) {
+    if (String(row?.urgensi ?? '') === highUrgency) highUrgencyCount += 1;
+    const status = String(row?.status ?? '');
+    if (status === completedStatus) completedCount += 1;
+    else if (status === inProgressStatus) inProgressCount += 1;
+    else if (status === pendingStatus) pendingCount += 1;
+  }
+
+  const sortedItems = [...categoryRows].sort((a, b) => {
+    const descA = String(a?.deskripsi ?? '').trim() ? 1 : 0;
+    const descB = String(b?.deskripsi ?? '').trim() ? 1 : 0;
+    if (descB !== descA) return descB - descA;
+
+    const urgA = String(a?.urgensi ?? '') === highUrgency ? 1 : 0;
+    const urgB = String(b?.urgensi ?? '') === highUrgency ? 1 : 0;
+    if (urgB !== urgA) return urgB - urgA;
+
+    return String(b?.tanggal ?? '').localeCompare(String(a?.tanggal ?? ''), 'id');
+  });
+
+  const recentItems = sortedItems.slice(0, 5).map((row) => ({
+    id: String(row?.id ?? ''),
+    tanggal: String(row?.tanggal ?? ''),
+    prodi: String(row?.prodi ?? ''),
+    angkatan: String(row?.angkatan ?? ''),
+    urgensi: String(row?.urgensi ?? ''),
+    status: String(row?.status ?? ''),
+    durasi_hari:
+      typeof row?.durasi_hari === 'number' && Number.isFinite(row.durasi_hari)
+        ? row.durasi_hari
+        : null,
+    deskripsi: String(row?.deskripsi ?? '').trim(),
+  }));
+
+  const hasDescriptions = categoryRows.some(
+    (row) => String(row?.deskripsi ?? '').trim().length > 0
+  );
+
+  return {
+    hasData: true,
+    totalCount: categoryDesc.totalCount,
+    topCategory: {
+      value: primary.value,
+      count: primary.count,
+      relativeFreq: primary.relativeFreq,
+    },
+    runnerUpGap,
+    isTie: categoryDesc.mode.isMultimodal,
+    tiedCategories: categoryDesc.mode.values,
+    topCategories,
+    breakdown: {
+      topProdi: topProdiEntry
+        ? {
+            value: topProdiEntry.value,
+            count: topProdiEntry.count,
+            relativeFreq: topProdiEntry.relativeFreq,
+          }
+        : null,
+      highUrgencyCount,
+      highUrgencyPct: categoryCount > 0 ? (highUrgencyCount / categoryCount) * 100 : 0,
+      completedCount,
+      completedPct: categoryCount > 0 ? (completedCount / categoryCount) * 100 : 0,
+      inProgressCount,
+      pendingCount,
+      avgDuration: prodiDesc.durasiStats.mean,
+      durationSampleCount: prodiDesc.durasiStats.count,
+    },
+    hasDescriptions,
+    recentItems,
+    totalCategoryItems: categoryCount,
+  };
+}
+

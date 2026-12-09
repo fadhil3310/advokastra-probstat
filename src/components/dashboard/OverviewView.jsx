@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Bar } from 'react-chartjs-2';
-import { calculateDescriptive } from '../../utils/statsEngine';
+import {
+  analyzeTopCategory,
+  calculateDescriptive,
+} from '../../utils/statsEngine';
 import MathFormula from '../MathFormula';
+import TopCategoryPanel from './TopCategoryPanel';
 import {
   BASE_CHART_FONT,
   BASE_TOOLTIP_STYLE,
@@ -21,6 +25,11 @@ function OverviewView({ dataset = [], analysisConfig }) {
   const descriptive = useMemo(
     () => calculateDescriptive(dataset, selectedField),
     [dataset, selectedField]
+  );
+
+  const topCategorySummary = useMemo(
+    () => analyzeTopCategory(dataset, analysisConfig.semantics),
+    [dataset, analysisConfig.semantics]
   );
 
   const urgencySummary = useMemo(() => {
@@ -259,6 +268,13 @@ function OverviewView({ dataset = [], analysisConfig }) {
           </div> */}
         </div>
       </div>
+
+      {/* Hasil Kategori Aspirasi Terbanyak */}
+      <TopCategoryPanel
+        summary={topCategorySummary}
+        highUrgency={highUrgency}
+        completedStatus={completedStatus}
+      />
 
       {/* Tabel Distribusi Frekuensi */}
       <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
