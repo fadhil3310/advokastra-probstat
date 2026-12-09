@@ -130,7 +130,7 @@ function OverviewView({ dataset = [], analysisConfig }) {
                 key={option.value}
                 type="button"
                 onClick={() => setSelectedField(option.value)}
-                className={`glass-button glass-button-sm cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium ${
+                className={`glass-button glass-button-sm cursor-pointer rounded-lg px-2.5 py-1.5 text-[11px] font-medium sm:px-3 sm:text-xs ${
                   isActive
                     ? 'glass-button-dark text-white'
                     : 'glass-button-light text-slate-700 hover:text-[#0D1B2D]'
@@ -148,13 +148,13 @@ function OverviewView({ dataset = [], analysisConfig }) {
       </div>
 
       {/* KPI Strip Utama */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="dash-card dash-card-hover rounded-xl p-4">
-          <p className="text-xs font-medium text-slate-500">Total Aspirasi</p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#0D1B2D]">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="dash-card dash-card-hover rounded-xl p-3.5 sm:p-4">
+          <p className="text-[11px] font-medium text-slate-500 sm:text-xs">Total Aspirasi</p>
+          <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[#0D1B2D] sm:mt-2 sm:text-2xl">
             {descriptive.totalCount}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-[11px] text-slate-500 sm:text-xs">
             <span className="font-mono tabular-nums text-slate-700">
               {statusSummary.doneCount}
             </span>{' '}
@@ -162,51 +162,51 @@ function OverviewView({ dataset = [], analysisConfig }) {
           </p>
         </div>
 
-        <div className="dash-card dash-card-hover rounded-xl p-4">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-medium text-slate-500">
+        <div className="dash-card dash-card-hover rounded-xl p-3.5 sm:p-4">
+          <div className="flex items-center justify-between gap-1">
+            <p className="truncate text-[11px] font-medium text-slate-500 sm:text-xs">
               Modus ({activeDimLabel})
             </p>
-            <span className="h-1.5 w-1.5 rounded-full bg-[#F97316]" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F97316]" aria-hidden="true" />
           </div>
-          <p className="mt-2 truncate text-base font-semibold text-[#0D1B2D]" title={descriptive.mode.label}>
+          <p className="mt-1.5 truncate text-sm font-semibold text-[#0D1B2D] sm:mt-2 sm:text-base" title={descriptive.mode.label}>
             {descriptive.mode.label}
           </p>
-          <p className="mt-1 font-mono text-xs tabular-nums text-slate-500">
+          <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-500 sm:text-xs">
             {topMode
               ? `${descriptive.mode.count} kasus (${topMode.relativeFreq.toFixed(1)}%)`
               : '0 kasus'}
           </p>
         </div>
 
-        <div className="dash-card dash-card-hover rounded-xl p-4">
-          <p className="text-xs font-medium text-slate-500">
+        <div className="dash-card dash-card-hover rounded-xl p-3.5 sm:p-4">
+          <p className="truncate text-[11px] font-medium text-slate-500 sm:text-xs">
             Rata-rata Durasi Tindak Lanjut
           </p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#0D1B2D]">
+          <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[#0D1B2D] sm:mt-2 sm:text-2xl">
             {durasiStats.mean !== null ? `${durasiStats.mean.toFixed(1)} hr` : '—'}
           </p>
-          <p className="mt-1 font-mono text-xs tabular-nums text-slate-500">
-            Median: {durasiStats.median !== null ? `${durasiStats.median} hr` : '—'} · n={durasiStats.count}
+          <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-500 sm:text-xs">
+            Med: {durasiStats.median !== null ? `${durasiStats.median} hr` : '—'} · n={durasiStats.count}
           </p>
         </div>
 
-        <div className="dash-card dash-card-hover rounded-xl p-4">
-          <p className="text-xs font-medium text-slate-500">
+        <div className="dash-card dash-card-hover rounded-xl p-3.5 sm:p-4">
+          <p className="text-[11px] font-medium text-slate-500 sm:text-xs">
             Urgensi {highUrgency}
           </p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#0D1B2D]">
+          <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[#0D1B2D] sm:mt-2 sm:text-2xl">
             {urgencySummary.highCount}
           </p>
-          <p className="mt-1 font-mono text-xs tabular-nums text-slate-500">
-            {urgencySummary.highPct.toFixed(1)}% dari total laporan
+          <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-500 sm:text-xs">
+            {urgencySummary.highPct.toFixed(1)}% laporan
           </p>
         </div>
       </div>
 
       {/* Grafik Batang + Statistik Numerik Durasi */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="dash-card rounded-xl p-5 lg:col-span-7">
+        <div className="dash-card rounded-xl p-4 sm:p-5 lg:col-span-7">
           <div className="mb-4 flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-[#0D1B2D]">
               Distribusi {activeDimLabel}
@@ -217,12 +217,12 @@ function OverviewView({ dataset = [], analysisConfig }) {
             </span>
           </div>
 
-          <div className="h-64">
+          <div className="h-56 sm:h-64">
             <Bar data={chartData} options={chartOptions} />
           </div>
         </div>
 
-        <div className="dash-card flex flex-col justify-between rounded-xl p-5 lg:col-span-5">
+        <div className="dash-card flex flex-col justify-between rounded-xl p-4 sm:p-5 lg:col-span-5">
           <div>
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-[#0D1B2D]">
@@ -281,11 +281,11 @@ function OverviewView({ dataset = [], analysisConfig }) {
 
       {/* Tabel Distribusi Frekuensi */}
       <div className="dash-card overflow-hidden rounded-xl">
-        <div className="flex items-center justify-between border-b border-slate-200/70 px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-slate-200/70 px-4 py-3 sm:px-5 sm:py-3.5">
           <h2 className="text-sm font-semibold text-[#0D1B2D]">
             Tabel Distribusi Frekuensi ({activeDimLabel})
           </h2>
-          <span className="font-mono text-xs tabular-nums text-slate-500">
+          <span className="shrink-0 font-mono text-xs tabular-nums text-slate-500">
             Total N = {descriptive.totalCount}
           </span>
         </div>
@@ -294,12 +294,12 @@ function OverviewView({ dataset = [], analysisConfig }) {
           <table className="w-full border-collapse text-left text-xs">
             <thead className="border-b border-slate-200/80 bg-slate-100/55 text-[11px] font-medium text-slate-500">
               <tr>
-                <th className="px-5 py-2.5">Nilai {activeDimLabel}</th>
-                <th className="px-4 py-2.5">Proporsi Visual</th>
-                <th className="px-4 py-2.5 text-right">Frekuensi (fᵢ)</th>
-                <th className="px-4 py-2.5 text-right">Relatif (%)</th>
-                <th className="px-4 py-2.5 text-right">Kumulatif (Fᵢ)</th>
-                <th className="px-5 py-2.5 text-right">Kumulatif (%)</th>
+                <th className="px-4 py-2.5 sm:px-5">Nilai {activeDimLabel}</th>
+                <th className="px-3 py-2.5 sm:px-4">Proporsi Visual</th>
+                <th className="px-3 py-2.5 text-right whitespace-nowrap sm:px-4">Frekuensi (fᵢ)</th>
+                <th className="px-3 py-2.5 text-right whitespace-nowrap sm:px-4">Relatif (%)</th>
+                <th className="px-3 py-2.5 text-right whitespace-nowrap sm:px-4">Kumulatif (Fᵢ)</th>
+                <th className="px-4 py-2.5 text-right whitespace-nowrap sm:px-5">Kumulatif (%)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200/55">
@@ -307,7 +307,7 @@ function OverviewView({ dataset = [], analysisConfig }) {
                 const isMode = descriptive.mode.values.includes(row.value);
                 return (
                   <tr key={row.value} className="transition-colors hover:bg-white/75">
-                    <td className="px-5 py-3 font-medium text-[#0D1B2D]">
+                    <td className="px-4 py-3 font-medium whitespace-nowrap text-[#0D1B2D] sm:px-5">
                       <span className="inline-flex items-center gap-2">
                         <span>{row.value}</span>
                         {isMode && (
@@ -318,7 +318,7 @@ function OverviewView({ dataset = [], analysisConfig }) {
                         )}
                       </span>
                     </td>
-                    <td className="w-44 px-4 py-3">
+                    <td className="min-w-28 px-3 py-3 sm:w-44 sm:px-4">
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/60">
                         <div
                           className={`h-full rounded-full ${
@@ -328,16 +328,16 @@ function OverviewView({ dataset = [], analysisConfig }) {
                         />
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-[#0D1B2D]">
+                    <td className="px-3 py-3 text-right font-mono whitespace-nowrap tabular-nums text-[#0D1B2D] sm:px-4">
                       {row.count}
                     </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-600">
+                    <td className="px-3 py-3 text-right font-mono whitespace-nowrap tabular-nums text-slate-600 sm:px-4">
                       {row.relativeFreq.toFixed(2)}%
                     </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-600">
+                    <td className="px-3 py-3 text-right font-mono whitespace-nowrap tabular-nums text-slate-600 sm:px-4">
                       {row.cumulativeCount}
                     </td>
-                    <td className="px-5 py-3 text-right font-mono tabular-nums text-slate-600">
+                    <td className="px-4 py-3 text-right font-mono whitespace-nowrap tabular-nums text-slate-600 sm:px-5">
                       {row.cumulativeFreq.toFixed(2)}%
                     </td>
                   </tr>

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   Activity,
   Database,
@@ -7,11 +7,12 @@ import {
   PieChart,
   Table2,
   TrendingUp,
+  X,
 } from 'lucide-react';
 import BrandMark from './BrandMark';
 
 /**
- * Sidebar navigasi tetap kiri bergaya app.dub.co + Linear (lebar w-64).
+ * Sidebar navigasi tetap kiri (desktop) dan slide-over drawer (mobile).
  */
 function Sidebar({
   activeTab,
@@ -20,11 +21,24 @@ function Sidebar({
   onLogout,
   onImportCSV,
   onOpenDrawer,
+  isMobileOpen = false,
+  onCloseMobile,
   authUser = null,
   datasetName = '',
   rowCount = 0,
 }) {
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!isMobileOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        onCloseMobile?.();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMobileOpen, onCloseMobile]);
 
   const displayName = datasetName;
   const profileLabel = authUser?.isGuest
@@ -89,14 +103,17 @@ function Sidebar({
     event.target.value = '';
   };
 
-  return (
-    <aside className="relative z-10 flex w-full shrink-0 flex-col justify-between p-3 md:sticky md:top-0 md:h-screen md:w-64">
+  const renderSidebarContent = (isMobileDrawer = false) => (
+    <>
       <div>
         {/* Header Brand + Workspace Switcher Pill */}
         <div className="flex items-center justify-between gap-2 px-2 py-1.5">
           <button
             type="button"
-            onClick={onBackToLanding}
+            onClick={() => {
+              onCloseMobile?.();
+              onBackToLanding();
+            }}
             className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left transition-opacity hover:opacity-80"
             title="Kembali ke halaman awal"
           >
@@ -106,9 +123,21 @@ function Sidebar({
             </span>
           </button>
 
-          <span className="glass-chip shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
-            UPI Cibiru · 5B
-          </span>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <span className="glass-chip rounded-md px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
+              UPI Cibiru · 5B
+            </span>
+            {isMobileDrawer && (
+              <button
+                type="button"
+                onClick={onCloseMobile}
+                className="glass-button glass-button-light glass-button-sm inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-600 hover:text-[#0D1B2D]"
+                aria-label="Tutup menu navigasi"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Menu Navigasi Terkelompok */}
@@ -126,7 +155,10 @@ function Sidebar({
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => onSelectTab(item.id)}
+                      onClick={() => {
+                        onSelectTab(item.id);
+                        onCloseMobile?.();
+                      }}
                       aria-current={isActive ? 'page' : undefined}
                       className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] transition-all ${
                         isActive
@@ -202,7 +234,10 @@ function Sidebar({
             </button>
             <button
               type="button"
-              onClick={onOpenDrawer}
+              onClick={() => {
+                onCloseMobile?.();
+                onOpenDrawer();
+              }}
               className="cursor-pointer text-[11px] font-medium text-slate-500 transition-colors hover:text-slate-800"
             >
               Pratinjau →
@@ -221,7 +256,10 @@ function Sidebar({
 
           <button
             type="button"
-            onClick={onLogout}
+            onClick={() => {
+              onCloseMobile?.();
+              onLogout();
+            }}
             className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-slate-500 transition-all hover:bg-white/90 hover:text-[#0D1B2D]"
             title="Keluar dari sesi dan kembali ke halaman awal"
             aria-label="Keluar"
@@ -231,7 +269,33 @@ function Sidebar({
           </button>
         </div>
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      <aside className="relative z-10 hidden w-64 shrink-0 flex-col justify-between p-3 md:sticky md:top-0 md:flex md:h-screen">
+        {renderSidebarContent(false)}
+      </aside>
+
+      {isMobileOpen && (
+        <div
+          className="fixed inset-0 z-50 flex md:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu navigasi dashboard"
+        >
+          <div
+            className="animate-overlay-in fixed inset-0 bg-slate-950/30 backdrop-blur-[2px]"
+            onClick={onCloseMobile}
+            aria-hidden="true"
+          />
+          <aside className="dash-shell relative z-10 flex h-full w-72 max-w-[85vw] flex-col justify-between overflow-y-auto rounded-r-2xl p-3.5">
+            {renderSidebarContent(true)}
+          </aside>
+        </div>
+      )}
+    </>
   );
 }
 

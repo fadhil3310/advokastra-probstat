@@ -116,76 +116,58 @@ function ChiSquareView({ dataset = [], analysisConfig }) {
       </div>
 
       {/* Ringkasan Statistik Uji */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div
-          className={`dash-card dash-card-hover rounded-xl p-4 ${
-            chi.isSignificant
-              ? 'ring-1 ring-orange-300/60'
-              : 'ring-1 ring-teal-300/50'
-          }`}
-        >
-          <p className="text-xs font-medium text-slate-500">χ² Hitung</p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#0D1B2D]">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="dash-card dash-card-hover rounded-xl p-3.5 sm:p-4">
+          <p className="text-[11px] font-medium text-slate-500 sm:text-xs">χ² Hitung</p>
+          <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[#0D1B2D] sm:mt-2 sm:text-2xl">
             {chi.chiSquareStat.toFixed(3)}
           </p>
-          <p className="mt-1 font-mono text-xs tabular-nums text-slate-500">
+          <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-500 sm:text-xs">
             N = {chi.grandTotal} observasi
           </p>
         </div>
 
-        <div
-          className={`dash-card dash-card-hover rounded-xl p-4 ${
-            chi.isSignificant
-              ? 'ring-1 ring-orange-300/60'
-              : 'ring-1 ring-teal-300/50'
-          }`}
-        >
-          <p className="text-xs font-medium text-slate-500">
+        <div className="dash-card dash-card-hover rounded-xl p-3.5 sm:p-4">
+          <p className="text-[11px] font-medium text-slate-500 sm:text-xs">
             χ² Tabel (Kritis)
           </p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#0D1B2D]">
+          <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[#0D1B2D] sm:mt-2 sm:text-2xl">
             {chi.criticalValue !== null ? chi.criticalValue.toFixed(3) : '—'}
           </p>
-          <p className="mt-1 font-mono text-xs tabular-nums text-slate-500">
+          <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-500 sm:text-xs">
             df = {chi.df} · α = {chi.alpha}
           </p>
         </div>
 
-        <div
-          className={`dash-card dash-card-hover rounded-xl p-4 ${
-            chi.isSignificant
-              ? 'ring-1 ring-orange-300/60'
-              : 'ring-1 ring-teal-300/50'
-          }`}
-        >
-          <p className="text-xs font-medium text-slate-500">p-Value</p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#0D1B2D]">
+        <div className="dash-card dash-card-hover rounded-xl p-3.5 sm:p-4">
+          <p className="text-[11px] font-medium text-slate-500 sm:text-xs">p-Value</p>
+          <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[#0D1B2D] sm:mt-2 sm:text-2xl">
             {chi.pValue.toFixed(4)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-[11px] text-slate-500 sm:text-xs">
             {chi.pValue < chi.alpha ? `p < ${chi.alpha}` : `p ≥ ${chi.alpha}`}
           </p>
         </div>
 
         <div
-          className={`dash-card dash-card-hover rounded-xl p-4 ${
+          className={`dash-card dash-card-hover rounded-xl p-3.5 sm:p-4 ${
             chi.isSignificant
               ? 'ring-1 ring-orange-300/60'
               : 'ring-1 ring-teal-300/50'
           }`}
         >
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-medium text-slate-500">Keputusan Uji</p>
+          <div className="flex items-center justify-between gap-1">
+            <p className="text-[11px] font-medium text-slate-500 sm:text-xs">Keputusan Uji</p>
             <span
-              className={`h-2 w-2 rounded-full ${
+              className={`h-2 w-2 shrink-0 rounded-full ${
                 chi.isSignificant ? 'bg-[#F97316]' : 'bg-[#0D9488]'
               }`}
             />
           </div>
-          <p className="mt-2 text-base font-semibold text-[#0D1B2D]">
+          <p className="mt-1.5 text-sm font-semibold text-[#0D1B2D] sm:mt-2 sm:text-base">
             {chi.isSignificant ? 'Tolak H₀ (Signifikan)' : 'Gagal Tolak H₀'}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-[11px] text-slate-500 sm:text-xs">
             {chi.isSignificant
               ? 'Ada asosiasi signifikan'
               : 'Tidak ada asosiasi cukup'}
@@ -195,7 +177,7 @@ function ChiSquareView({ dataset = [], analysisConfig }) {
 
       {/* Kesimpulan & Rumus */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="dash-card rounded-xl p-5 lg:col-span-8">
+        <div className="dash-card rounded-xl p-4 sm:p-5 lg:col-span-8">
           <h2 className="text-sm font-semibold text-[#0D1B2D]">
             Kesimpulan Uji Hipotesis ({rowLabelTitle} vs {colLabelTitle})
           </h2>
@@ -213,7 +195,7 @@ function ChiSquareView({ dataset = [], analysisConfig }) {
           )}
         </div>
 
-        <div className="dash-card-subtle flex flex-col justify-center rounded-xl p-4 text-[#0D1B2D] lg:col-span-4">
+        <div className="dash-card-subtle flex flex-col justify-center overflow-x-auto rounded-xl p-4 text-[#0D1B2D] lg:col-span-4">
           <MathFormula
             latex={String.raw`\chi^2 = \sum_{i=1}^{r}\sum_{j=1}^{c} \frac{(O_{ij} - E_{ij})^2}{E_{ij}}`}
             displayMode
@@ -227,12 +209,12 @@ function ChiSquareView({ dataset = [], analysisConfig }) {
       {/* Tabel Kontingensi O_ij dan E_ij */}
       {chi.isValid && (
         <div className="dash-card overflow-hidden rounded-xl">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 px-4 py-3 sm:px-5 sm:py-3.5">
             <h3 className="text-sm font-semibold text-[#0D1B2D]">
               Tabel Kontingensi ({rowLabelTitle} × {colLabelTitle})
             </h3>
 
-            <div className="dash-pill-track inline-flex gap-1 rounded-xl p-1 text-xs">
+            <div className="dash-pill-track grid w-full grid-cols-3 gap-1 rounded-xl p-1 text-xs sm:inline-flex sm:w-auto">
               {[
                 { id: 'combined', label: 'O / E' },
                 { id: 'observed', label: 'Observasi (O)' },

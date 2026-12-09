@@ -74,6 +74,7 @@ function App() {
   const [isImporting, setIsImporting] = useState(false);
   const [routeLoadingMessage, setRouteLoadingMessage] = useState(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [notification, setNotification] = useState(null);
@@ -157,6 +158,7 @@ function App() {
     const direction = PAGE_DEPTH[nextView] > PAGE_DEPTH[view] ? 'forward' : 'back';
 
     runIOSViewTransition('page', direction, (useFallback) => {
+      setIsMobileNavOpen(false);
       if (afterSwitch) afterSwitch();
       setPageMotion({ direction, fallback: useFallback });
       setView(nextView);
@@ -167,6 +169,7 @@ function App() {
   };
 
   const handleSelectTab = (tabId) => {
+    setIsMobileNavOpen(false);
     if (tabId === activeTab || !MENU_TITLES[tabId]) return;
     const direction =
       TAB_ORDER.indexOf(tabId) > TAB_ORDER.indexOf(activeTab) ? 'forward' : 'back';
@@ -442,24 +445,27 @@ function App() {
             onLogout={() => setIsLogoutModalOpen(true)}
             onImportCSV={(file) => handleImportCSV(file)}
             onOpenDrawer={() => setIsDrawerOpen(true)}
+            isMobileOpen={isMobileNavOpen}
+            onCloseMobile={() => setIsMobileNavOpen(false)}
             authUser={authUser}
             datasetName={datasetSource.name}
             rowCount={dataset.length}
           />
 
-          <div className="relative z-10 flex min-w-0 flex-1 p-2.5 md:pl-0">
-            <main className="dash-shell flex min-h-full w-full flex-1 flex-col rounded-2xl">
+          <div className="relative z-10 flex min-w-0 flex-1 p-1.5 sm:p-2.5 md:pl-0">
+            <main className="dash-shell flex min-h-full w-full flex-1 flex-col rounded-xl sm:rounded-2xl">
               <TopHeader
                 menuTitle={currentMenuTitle}
                 contextLabel={contextLabel}
                 isDefaultDataset={datasetSource.isDefault}
                 isImporting={isImporting}
+                onOpenMobileNav={() => setIsMobileNavOpen(true)}
                 onImportCSV={(file) => handleImportCSV(file)}
                 onDownloadTemplate={handleDownloadTemplate}
                 onResetDataset={handleResetDataset}
               />
 
-              <div className="flex-1 p-6">
+              <div className="flex-1 p-3.5 sm:p-6">
                 {notification && (
                   <div
                     role="status"

@@ -96,7 +96,7 @@ function PoissonView({ dataset = [], analysisConfig }) {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Simulator & Metrik Poisson */}
         <div className="space-y-4 lg:col-span-4">
-          <div className="dash-card space-y-3.5 rounded-xl p-5">
+          <div className="dash-card space-y-3.5 rounded-xl p-4 sm:p-5">
             <h2 className="text-sm font-semibold text-[#0D1B2D]">
               Simulator Kedatangan Mingguan
             </h2>
@@ -158,7 +158,7 @@ function PoissonView({ dataset = [], analysisConfig }) {
             </div>
           </div>
 
-          <div className="dash-card rounded-xl p-5">
+          <div className="dash-card rounded-xl p-4 sm:p-5">
             <div className="grid grid-cols-2 gap-2.5">
               <div className="dash-card-subtle dash-card-hover rounded-lg p-3">
                 <p className="text-[11px] text-slate-500">Laju Rata-rata (λ)</p>
@@ -201,7 +201,7 @@ function PoissonView({ dataset = [], analysisConfig }) {
               </div>
             </div>
 
-            <div className="dash-card-subtle mt-4 rounded-lg px-3 py-2 text-[#0D1B2D]">
+            <div className="dash-card-subtle mt-4 overflow-x-auto rounded-lg px-3 py-2 text-[#0D1B2D]">
               <MathFormula
                 latex={String.raw`P(X = x) = \frac{\lambda^x e^{-\lambda}}{x!}`}
                 displayMode
@@ -211,7 +211,7 @@ function PoissonView({ dataset = [], analysisConfig }) {
         </div>
 
         {/* Grafik PMF Poisson */}
-        <div className="dash-card flex flex-col justify-between rounded-xl p-5 lg:col-span-8">
+        <div className="dash-card flex flex-col justify-between rounded-xl p-4 sm:p-5 lg:col-span-8">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-[#0D1B2D]">
               Distribusi Massa Probabilitas (PMF)
@@ -221,7 +221,7 @@ function PoissonView({ dataset = [], analysisConfig }) {
             </span>
           </div>
 
-          <div className="mt-4 h-72">
+          <div className="mt-4 h-60 sm:h-72">
             <Bar data={chartData} options={chartOptions} />
           </div>
 

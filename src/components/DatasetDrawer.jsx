@@ -37,12 +37,12 @@ function DatasetDrawer({
       />
 
       <div className="dash-shell relative z-10 flex h-full w-full max-w-4xl flex-col rounded-l-2xl border-l border-white/80">
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200/70 px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-slate-200/70 px-4 py-2 sm:px-6">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <h2 className="truncate text-sm font-semibold text-[#0D1B2D]">
               Data Mentah Aspirasi
             </h2>
-            <span className="glass-chip rounded-md px-2 py-0.5 font-mono text-[11px] tabular-nums text-slate-600">
+            <span className="glass-chip max-w-[55vw] truncate rounded-md px-2 py-0.5 font-mono text-[11px] tabular-nums text-slate-600">
               {datasetName} · {dataset.length} baris
             </span>
           </div>

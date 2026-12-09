@@ -6,6 +6,24 @@ Dokumen ini merupakan log terpusat untuk mencatat seluruh pengerjaan task, keput
 
 ---
 
+## [Task #23] — 2026-12-09 21:30 WIB (Branch `feat/ui-landing-tone`)
+**Judul:** Penyempurnaan UI Responsif Mobile & Mobile Navigation Drawer pada Dashboard
+
+1. **Mobile Navbar & Navigation Drawer (`Sidebar.jsx`, `TopHeader.jsx`, `App.jsx`)**:
+   - Mengubah `Sidebar.jsx` menjadi sidebar tetap khusus desktop (`hidden md:flex`) dan slide-over drawer overlay untuk layar mobile (`isMobileOpen` + dukungan tombol `Escape` + tombol tutup `X`).
+   - Mengintegrasikan tombol pemicu drawer hamburger (`Menu`) ke dalam `TopHeader.jsx` (`sticky top-0` di mobile) bersama tombol aksi kompak (`Template CSV` & `Reset` tampil sebagai tombol ikon di layar `< sm`, serta `Import CSV` satu baris anti-wrap) sehingga navbar mobile tidak lagi tertumpuk oleh daftar menu sidebar di atas halaman.
+   - Menyesuaikan padding shell dashboard di `src/App.jsx` (`p-1.5 sm:p-2.5`, area konten `p-3.5 sm:p-6`).
+2. **Responsivitas Modul & Overflow (`OverviewView.jsx`, `TopCategoryPanel.jsx`, `DatasetExplorerView.jsx`, `DatasetDrawer.jsx`, `ProportionView.jsx`, `ChiSquareView.jsx`, `RegressionView.jsx`, `PoissonView.jsx`)**:
+   - Mengatur strip KPI `OverviewView` dan `ChiSquareView` menjadi grid 2 kolom kompak di mobile (`grid-cols-2 lg:grid-cols-4`) dan menyesuaikan tinggi chart (`h-56`/`h-60 sm:h-64`/`h-72`).
+   - Menambahkan `overflow-x-auto` pada seluruh wadah rumus `MathFormula` di `ProportionView`, `ChiSquareView`, `RegressionView`, dan `PoissonView` agar rumus panjang tidak menyebabkan scroll horizontal halaman.
+   - Memperbaiki susunan footer pagination `DatasetExplorerView`, toggle kontingensi `ChiSquareView` (`grid-cols-3 sm:inline-flex`), pembungkus header `DatasetDrawer`, serta chip sampel `TopCategoryPanel` di viewport sempit.
+3. **Verifikasi**:
+   - `npm test`: **12/12 subtest lulus** (`fail 0`).
+   - `npm run lint`: **0 error** (`5` warning bawaan pada 32 file).
+   - `npm run build`: **sukses** (`vite build` selesai dalam 2.67s).
+
+---
+
 ## [Task #22] — 2026-12-09 21:20 WIB (Branch `feat/ui-landing-tone`)
 **Judul:** Polish Detail Grafik, Tabel, Aksen Status, & Responsivitas Header (Fase 3)
 

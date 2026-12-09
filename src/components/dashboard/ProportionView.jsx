@@ -51,7 +51,7 @@ function ProportionView({ dataset = [], analysisConfig }) {
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Panel Parameter Kiri */}
-        <div className="dash-card flex flex-col justify-between rounded-xl p-5 lg:col-span-4">
+        <div className="dash-card flex flex-col justify-between rounded-xl p-4 sm:p-5 lg:col-span-4">
           <div className="space-y-4">
             <h2 className="text-sm font-semibold text-[#0D1B2D]">
               Parameter
@@ -125,7 +125,7 @@ function ProportionView({ dataset = [], analysisConfig }) {
             </div>
           </div>
 
-          <div className="dash-card-subtle mt-5 rounded-lg px-3 py-2.5 text-[#0D1B2D]">
+          <div className="dash-card-subtle mt-5 overflow-x-auto rounded-lg px-3 py-2.5 text-[#0D1B2D]">
             <MathFormula
               latex={String.raw`\hat{p} \pm z_{\alpha/2}\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}`}
               displayMode
@@ -136,11 +136,11 @@ function ProportionView({ dataset = [], analysisConfig }) {
         {/* Output Metrik & Visualisasi Interval Kanan */}
         <div className="space-y-4 lg:col-span-8">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="dash-card dash-card-hover rounded-xl p-4">
+            <div className="dash-card dash-card-hover rounded-xl p-3.5 sm:p-4">
               <p className="text-[11px] font-medium text-slate-500">
                 Proporsi Sampel (p̂)
               </p>
-              <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[#0D1B2D]">
+              <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-[#0D1B2D] sm:text-xl">
                 {pHatPct.toFixed(2)}%
               </p>
               <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-500">
@@ -148,11 +148,11 @@ function ProportionView({ dataset = [], analysisConfig }) {
               </p>
             </div>
 
-            <div className="dash-card dash-card-hover rounded-xl p-4">
+            <div className="dash-card dash-card-hover rounded-xl p-3.5 sm:p-4">
               <p className="text-[11px] font-medium text-slate-500">
                 Standard Error (SE)
               </p>
-              <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[#0D1B2D]">
+              <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-[#0D1B2D] sm:text-xl">
                 {(ci.SE * 100).toFixed(2)}%
               </p>
               <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-500">
@@ -160,11 +160,11 @@ function ProportionView({ dataset = [], analysisConfig }) {
               </p>
             </div>
 
-            <div className="dash-card dash-card-hover rounded-xl p-4">
+            <div className="dash-card dash-card-hover rounded-xl p-3.5 sm:p-4">
               <p className="text-[11px] font-medium text-slate-500">
                 Margin of Error (ME)
               </p>
-              <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[#0D1B2D]">
+              <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-[#0D1B2D] sm:text-xl">
                 ±{(ci.ME * 100).toFixed(2)}%
               </p>
               <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-500">
@@ -172,7 +172,7 @@ function ProportionView({ dataset = [], analysisConfig }) {
               </p>
             </div>
 
-            <div className="dash-card dash-card-hover rounded-xl p-4">
+            <div className="dash-card dash-card-hover rounded-xl p-3.5 sm:p-4">
               <div className="flex items-center justify-between">
                 <p className="text-[11px] font-medium text-slate-500">
                   Selang Kepercayaan
@@ -189,7 +189,7 @@ function ProportionView({ dataset = [], analysisConfig }) {
           </div>
 
           {/* Visualisasi Rentang Interval */}
-          <div className="dash-card rounded-xl p-5">
+          <div className="dash-card rounded-xl p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-[#0D1B2D]">
                 Rentang Estimasi Populasi ({(ci.confidenceLevel * 100).toFixed(0)}% CI)

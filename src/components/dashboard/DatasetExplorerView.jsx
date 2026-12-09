@@ -290,14 +290,14 @@ function DatasetExplorerView({
           </table>
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-200/65 bg-slate-100/45 px-4 py-2.5 text-xs text-slate-500">
+        <div className="flex flex-col gap-2.5 border-t border-slate-200/65 bg-slate-100/45 px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:py-2.5">
           <span className="font-mono text-[11px] tabular-nums">
             {filteredRows.length === 0
               ? '0 baris'
               : `Menampilkan ${startIdx + 1}–${Math.min(startIdx + pageSize, filteredRows.length)} dari ${filteredRows.length} baris`}
           </span>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center justify-between gap-1.5 sm:justify-end">
             <button
               type="button"
               disabled={safePage <= 1}

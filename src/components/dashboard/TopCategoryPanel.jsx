@@ -29,7 +29,7 @@ function TopCategoryPanel({
   return (
     <section
       aria-label="Hasil Kategori Aspirasi Terbanyak"
-      className="dash-card rounded-xl p-5"
+      className="dash-card rounded-xl p-4 sm:p-5"
     >
       {/* Header Ringkas */}
       <div className="flex flex-col gap-3 border-b border-slate-200/70 pb-4 sm:flex-row sm:items-center sm:justify-between">
@@ -203,7 +203,7 @@ function TopCategoryPanel({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                       {item.urgensi && (
                         <span
                           className={`rounded-md border px-1.5 py-0.5 text-[10px] font-medium ${

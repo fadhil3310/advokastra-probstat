@@ -151,7 +151,7 @@ function RegressionView({ dataset = [], analysisConfig }) {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Kontrol & Ringkasan Model */}
         <div className="space-y-4 lg:col-span-4">
-          <div className="dash-card space-y-3.5 rounded-xl p-5">
+          <div className="dash-card space-y-3.5 rounded-xl p-4 sm:p-5">
             <h2 className="text-sm font-semibold text-[#0D1B2D]">
               Parameter Regresi Mingguan
             </h2>
@@ -204,7 +204,7 @@ function RegressionView({ dataset = [], analysisConfig }) {
             </div>
           </div>
 
-          <div className="dash-card rounded-xl p-5">
+          <div className="dash-card rounded-xl p-4 sm:p-5">
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-slate-500">
                 Persamaan Regresi Linear
@@ -221,7 +221,7 @@ function RegressionView({ dataset = [], analysisConfig }) {
               </span>
             </div>
 
-            <p className="mt-2 font-mono text-lg font-semibold tabular-nums text-[#0D1B2D]">
+            <p className="mt-2 font-mono text-base font-semibold tabular-nums text-[#0D1B2D] sm:text-lg">
               {regression.equation}
             </p>
 
@@ -253,7 +253,7 @@ function RegressionView({ dataset = [], analysisConfig }) {
               </div>
             </div>
 
-            <div className="dash-card-subtle mt-4 rounded-lg px-3 py-2 text-[#0D1B2D]">
+            <div className="dash-card-subtle mt-4 overflow-x-auto rounded-lg px-3 py-2 text-[#0D1B2D]">
               <MathFormula
                 latex={String.raw`b = \frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sum (x_i-\bar{x})^2}, \quad \hat{y} = a + bx`}
                 displayMode
@@ -263,12 +263,12 @@ function RegressionView({ dataset = [], analysisConfig }) {
         </div>
 
         {/* Grafik Regresi & Proyeksi */}
-        <div className="dash-card flex flex-col justify-between rounded-xl p-5 lg:col-span-8">
+        <div className="dash-card flex flex-col justify-between rounded-xl p-4 sm:p-5 lg:col-span-8">
           <h2 className="text-sm font-semibold text-[#0D1B2D]">
             Tren Mingguan &amp; Proyeksi
           </h2>
 
-          <div className="mt-4 h-72">
+          <div className="mt-4 h-60 sm:h-72">
             <Line data={chartData} options={chartOptions} />
           </div>
 
@@ -283,7 +283,7 @@ function RegressionView({ dataset = [], analysisConfig }) {
 
       {/* Kartu Prediksi Minggu Ke Depan & Tabel Mingguan */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="dash-card rounded-xl p-5 lg:col-span-5">
+        <div className="dash-card rounded-xl p-4 sm:p-5 lg:col-span-5">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-[#0D1B2D]">
               Proyeksi {predictAhead} Minggu Ke Depan
